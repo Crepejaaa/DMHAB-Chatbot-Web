@@ -127,10 +127,10 @@
       "21": "I felt that life was meaningless"
     },
     "phqa": {
-      "title": "Follow-up Assessment (PHQ-A)",
-      "heroDesc": "Nong Muk would like to ask a few short follow-up questions to better understand how you have been feeling over the past 2 weeks.",
-      "heading": "Over the past 2 weeks, how often have you experienced the following?",
-      "instruction": "Read each statement and tick the box that best describes you. There are no right or wrong answers.",
+      "title": "Let's talk a little more about how you feel",
+      "heroDesc": "Nong Muk would like to ask a few more short questions, so we can understand and support you better. Your answers are kept confidential.",
+      "heading": "Over the past 2 weeks, how often have you felt this way?",
+      "instruction": "Pick the answer that best matches how you feel. There's no right or wrong answer.",
       "opt": {
         "0": "Not at all",
         "1": "Several days",
@@ -147,13 +147,6 @@
         "7": "Trouble concentrating on things, such as watching TV, listening to the radio, or doing focused work",
         "8": "Moving or speaking so slowly that other people could have noticed, or being so restless you couldn't sit still",
         "9": "Thoughts that you would be better off dead or of hurting yourself"
-      },
-      "extraHeading": "2 additional quick questions",
-      "yes": "Yes",
-      "no": "No",
-      "extra": {
-        "1": "Over the past month, have you had serious thoughts of wanting to die or feeling you would be better off dead?",
-        "2": "At any point in your life, have you ever attempted to hurt yourself or end your life?"
       },
       "disclaimer": "This assessment is for initial screening only and is not a medical diagnosis. If you feel distressed, you can call the mental health hotline 1323 24/7."
     }
