@@ -72,7 +72,6 @@
                 :badgeText="$t('assessmentHelp.defaultTitle')"
               >
                 <div class="space-y-3 text-xs sm:text-sm text-slate-700">
-                  <p class="leading-relaxed" v-html="$t('assessment.intro')"></p>
 
                   <!-- Steps of Assessment -->
                   <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-2 text-xs">
