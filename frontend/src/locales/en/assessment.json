@@ -78,7 +78,7 @@
     "phqaDisclaimer": "This assessment is for initial screening only and is not a medical diagnosis."
   },
   "assessment": {
-    "title": "DASS-21 Mental Health Assessment",
+    "title": "DASS-21 ",
     "guideTitle": "DASS-21 assessment guide and steps",
     "intro": "The <b class=\"text-[#045F54]\">DASS-21</b> screens your mood, anxiety and stress levels. The result is an initial screening only, not a diagnosis.",
     "stepsTitle": "How to complete the assessment (4 steps):",
@@ -86,10 +86,6 @@
     "step2": "<b>Step 2:</b> Tick the box that best describes you over the past week. There are no right or wrong answers.",
     "step3": "<b>Step 3 (important):</b> <u>You must answer all 21 statements</u>. Otherwise the submit button stays disabled.",
     "step4": "<b>Step 4:</b> Once everything is answered, press <b>\"Submit Assessment\"</b> at the bottom to see your results and initial suggestions.",
-    "structTitle": "The assessment covers 3 areas:",
-    "struct1": "<b>1. Depression:</b> feeling down, hopeless, or losing interest",
-    "struct2": "<b>2. Anxiety:</b> feeling afraid, a racing heart, or panic",
-    "struct3": "<b>3. Stress:</b> feeling tense, irritable, or unable to relax",
     "hotline": "Mental health hotline (free, 24 hrs):",
     "heroDesc": "Your digital companion for a better life<br /> Explore your depression, anxiety and stress levels over the past week",
     "question": "Question",
