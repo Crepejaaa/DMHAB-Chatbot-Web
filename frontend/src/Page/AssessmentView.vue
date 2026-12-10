@@ -317,6 +317,7 @@ const submitAssessment = async () => {
   else if (maxSeverity === 2) level = 'MODERATE'
 
   assessmentStore.setFullResult({
+    source: 'DASS21',
     level,
     answers: { ...answers.value },
     dimensions,

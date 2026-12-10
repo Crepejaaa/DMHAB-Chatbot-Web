@@ -37,6 +37,11 @@ const router = createRouter({
       component: () => import('../Page/AssessmentView.vue')
     },
     {
+      path: '/assessment/phq-a',
+      name: 'assessment-phq-a',
+      component: () => import('../Page/PhqAAssessmentView.vue')
+    },
+    {
       path: '/services',
       name: 'services',
       component: () => import('../Page/ServicesView.vue')
@@ -124,7 +129,7 @@ const router = createRouter({
 router.beforeEach((to, from) => {
 
   // 👇 จุดแก้ที่ 2: ลบ '/admin' ออกจาก publicPages เพื่อไม่ให้คนธรรมดาแอบพิมพ์ URL เข้ามา
-  const publicPages = ['/', '/login', '/register', '/forgot-password', '/reset-password', '/services', '/services/:id', '/blog', '/blog/:id', '/about', '/contact', '/assessment', '/profile']
+  const publicPages = ['/', '/login', '/register', '/forgot-password', '/reset-password', '/services', '/services/:id', '/blog', '/blog/:id', '/about', '/contact', '/assessment', '/assessment/phq-a', '/profile']
 
   // ตรวจสอบว่าหน้าที่ไปเป็น public page หรือไม่ (รองรับ dynamic route)
   const isPublic = publicPages.some(page => {
