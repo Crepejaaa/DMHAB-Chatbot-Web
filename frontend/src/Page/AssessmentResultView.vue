@@ -8,11 +8,19 @@
         <h1 class="text-3xl font-extrabold text-gray-900 text-center mb-6">{{ $t('assessmentResult.title') }}</h1>
         
         <div class="text-center mb-8">
-          <div class="inline-flex flex-col items-center justify-center h-32 w-32 rounded-full mb-4" :class="scoreColorClass">
-            <span class="text-4xl font-bold text-white leading-none">{{ totalScore }}</span>
-            <span class="text-xs font-medium text-white/90 mt-1">{{ $t('assessmentResult.scoreTotal') }}</span>
+          <h2 class="text-lg font-bold text-gray-800 mb-4">{{ $t('assessmentResult.dassTitle') }}</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+            <div
+              v-for="dim in dimensionCards"
+              :key="dim.key"
+              class="rounded-2xl border p-4 text-center"
+              :class="dim.cardClass"
+            >
+              <p class="text-sm font-semibold text-gray-700 mb-1">{{ dim.label }}</p>
+              <p class="text-xl font-extrabold" :class="dim.textClass">{{ dim.levelLabel }}</p>
+            </div>
           </div>
-          <p class="text-xl font-bold text-gray-800 mb-3">{{ statusText }}</p>
+          <p class="text-xs text-gray-500 mb-6 leading-relaxed">{{ $t('assessmentResult.dassNote') }}</p>
           <h2 class="text-2xl font-semibold text-gray-800">{{ suggestionTitle }}</h2>
           <p class="mt-4 text-lg text-gray-600">{{ suggestionDetail }}</p>
         </div>
@@ -169,24 +177,27 @@ const showEmergencyModal = ref(false)
 const showTermsModal = ref(false)
 const isAccepted = ref(false)
 
-const totalScore = computed(() => {
-  const r = assessmentResult.value || {}
-  const q2Yes = Object.values(r.q2Answers || {}).filter(v => v === 1).length
-  return q2Yes + (r.q9Score ?? 0) + (r.q8Score ?? 0)
-})
+// DASS-21: แสดงผลแยกรายด้าน ไม่รวมเป็นคะแนนรวม
+const SEVERITY_STYLES = [
+  { card: 'border-green-200 bg-green-50', text: 'text-green-700' },
+  { card: 'border-lime-200 bg-lime-50', text: 'text-lime-700' },
+  { card: 'border-yellow-200 bg-yellow-50', text: 'text-yellow-700' },
+  { card: 'border-orange-200 bg-orange-50', text: 'text-orange-700' },
+  { card: 'border-rose-300 bg-rose-50', text: 'text-rose-700' },
+]
 
-const scoreColorClass = computed(() => {
-  if (assessmentResult.value.level === 'NORMAL') return 'bg-green-500'
-  if (assessmentResult.value.level === 'MODERATE') return 'bg-yellow-500'
-  if (assessmentResult.value.level === 'SEVERE') return 'bg-rose-600'
-  return 'bg-gray-500'
-})
-
-const scoreText = computed(() => {
-  if (assessmentResult.value.level === 'NORMAL') return t('assessmentResult.levelNormal')
-  if (assessmentResult.value.level === 'MODERATE') return t('assessmentResult.levelModerate')
-  if (assessmentResult.value.level === 'SEVERE') return t('assessmentResult.levelSevere')
-  return t('assessmentResult.levelUnknown')
+const dimensionCards = computed(() => {
+  const dims = assessmentResult.value.dimensions || {}
+  return ['depression', 'anxiety', 'stress'].map((key) => {
+    const severity = Math.min(Math.max(Number(dims[key]?.severity) || 0, 0), 4)
+    return {
+      key,
+      label: t(`assessmentResult.dim.${key}`),
+      levelLabel: t(`assessmentResult.severity.${severity}`),
+      cardClass: SEVERITY_STYLES[severity].card,
+      textClass: SEVERITY_STYLES[severity].text,
+    }
+  })
 })
 
 const isSevere = computed(() => assessmentResult.value.level === 'SEVERE')
@@ -194,10 +205,6 @@ const isSevere = computed(() => assessmentResult.value.level === 'SEVERE')
 const goBack = () => {
   router.push('/')
 }
-
-const statusText = computed(() => {
-  return t('assessmentResult.status', { level: scoreText.value })
-})
 
 const suggestionTitle = computed(() => {
   if (assessmentResult.value.level === 'NORMAL') return t('assessmentResult.titleNormal')
