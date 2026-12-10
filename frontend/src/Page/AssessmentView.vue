@@ -87,14 +87,6 @@
                     </ol>
                   </div>
 
-                  <!-- 3 Sections Overview -->
-                  <div class="bg-emerald-50/80 p-3 rounded-2xl border border-emerald-200/80 space-y-1.5 text-xs text-emerald-950">
-                    <div class="font-bold text-emerald-800">{{ $t('assessment.structTitle') }}</div>
-                    <p v-html="$t('assessment.struct1')"></p>
-                    <p v-html="$t('assessment.struct2')"></p>
-                    <p v-html="$t('assessment.struct3')"></p>
-                  </div>
-
                   <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
                     <span>{{ $t('assessment.hotline') }}</span>
                     <a href="tel:1323" class="font-bold text-emerald-700 hover:underline flex items-center gap-1">
