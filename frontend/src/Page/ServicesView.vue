@@ -89,15 +89,23 @@
             
             <!-- ปุ่มเข้าใช้งาน หรือ ดูรายละเอียด -->
             <div class="flex flex-col sm:flex-row items-center gap-3">
-              <router-link 
-                v-if="service.route"
-                :to="service.route" 
+              <button
+                v-if="service.route && service.id === 'assessment'"
+                type="button"
+                @click="startAssessment"
+                class="bg-gradient-to-r from-[#045F54] to-[#0D9488] text-white px-6 py-2 rounded-full text-sm font-semibold hover:opacity-90 transition shadow-md inline-block"
+              >
+                {{ service.buttonText || $t('services.getStarted') }}
+              </button>
+              <router-link
+                v-else-if="service.route"
+                :to="service.route"
                 class="bg-gradient-to-r from-[#045F54] to-[#0D9488] text-white px-6 py-2 rounded-full text-sm font-semibold hover:opacity-90 transition shadow-md inline-block"
               >
                 {{ service.buttonText || $t('services.getStarted') }}
               </router-link>
-              <router-link 
-                :to="'/services/' + service.id" 
+              <router-link
+                :to="'/services/' + service.id"
                 :class="service.route ? 'text-xs text-gray-300 hover:text-white underline underline-offset-4 transition' : 'bg-gradient-to-r from-[#045F54] to-[#0D9488] text-white px-8 py-2 rounded-full text-sm font-semibold hover:opacity-90 transition shadow-md inline-block'"
               >
                 {{ service.route ? $t('services.viewDetails') : (service.buttonText || $t('services.seeDetail')) }}
@@ -147,20 +155,99 @@
       </div>
     </footer>
 
+    <!-- Popup ถามก่อนเริ่มแบบประเมิน: เล่นมินิเกมก่อนหรือไม่ (เหมือนหน้าหลัก) -->
+    <div
+      v-if="showGamePopup"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+    >
+      <div class="relative bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-7 text-center border-t-4 border-[#0D9488] modal-surface">
+        <button
+          type="button"
+          @click="showGamePopup = false"
+          class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center cursor-pointer transition active:scale-95"
+          :title="$t('assessmentHelp.close')"
+          :aria-label="$t('assessmentHelp.close')"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div class="mx-auto flex items-center justify-center h-14 w-14 rounded-full bg-teal-50 border border-teal-200 text-2xl mb-4">
+          🎮
+        </div>
+
+        <h3 class="text-lg sm:text-xl font-extrabold text-[#1E293B] mb-2">
+          {{ $t('home.gamePopup.title') }}
+        </h3>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
+          {{ $t('home.gamePopup.description') }}
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button
+            type="button"
+            @click="skipGameAndAssess"
+            class="flex-1 px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors"
+          >
+            {{ $t('home.gamePopup.skipBtn') }}
+          </button>
+          <button
+            type="button"
+            @click="playGameBeforeAssessment"
+            class="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-[#045F54] to-[#0D9488] hover:from-[#0D9488] hover:to-[#059669] text-white text-sm font-semibold shadow-md transition-all"
+          >
+            {{ $t('home.gamePopup.playBtn') }}
+          </button>
+        </div>
+      </div>
+    </div>
+
   </div>
 </template>
 
 <script setup>
-import { inject, computed } from 'vue'
+import { inject, computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import ProfileMenu from '../components/ProfileMenu.vue'
 import AdminNavLink from '../components/AdminNavLink.vue'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 import { useI18n } from 'vue-i18n'
+import { useAuthStore } from '../stores/authStore'
 
 const { t } = useI18n()
+const router = useRouter()
+const authStore = useAuthStore()
 
 // ดึง State ควบคุมโหมดตาบอดสีที่ Provide มาจาก Component หลัก (App.vue)
 const isDarkMode = inject('isDarkMode')
+
+// ปุ่ม "เริ่มประเมิน": เปิด Popup ถามก่อนว่าจะเล่นมินิเกมก่อนทำแบบประเมินหรือไม่ (เหมือนหน้าหลัก)
+const showGamePopup = ref(false)
+const startAssessment = () => {
+  showGamePopup.value = true
+}
+
+// นำทางไปปลายทาง ถ้ายังไม่ล็อกอิน ให้ไปหน้า Login ก่อน (พร้อม redirect กลับมาปลายทางเดิม)
+const navigateWithAuth = (path) => {
+  if (authStore.isAuthenticated || localStorage.getItem('token')) {
+    router.push(path)
+  } else {
+    router.push({ path: '/login', query: { redirect: path } })
+  }
+}
+
+// เลือก "เล่นเกมก่อน": ไปหน้ามินิเกม พร้อมบอกว่าเล่นจบแล้วให้พาไปหน้าแบบประเมินต่ออัตโนมัติ
+const playGameBeforeAssessment = () => {
+  showGamePopup.value = false
+  navigateWithAuth('/activity-tracker?next=assessment')
+}
+
+// เลือก "ข้าม": ไปหน้าแบบประเมินตามปกติ
+const skipGameAndAssess = () => {
+  showGamePopup.value = false
+  navigateWithAuth('/assessment')
+}
 
 // ข้อมูลสำหรับวนลูปสร้างการ์ด (ช่วยให้โค้ดส่วน Template สะอาดขึ้น)
 const servicesList = computed(() => ([

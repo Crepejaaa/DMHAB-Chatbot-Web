@@ -72,7 +72,6 @@
                 :badgeText="$t('assessmentHelp.defaultTitle')"
               >
                 <div class="space-y-3 text-xs sm:text-sm text-slate-700">
-                  <p class="leading-relaxed" v-html="$t('assessment.intro')"></p>
 
                   <!-- Steps of Assessment -->
                   <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-2 text-xs">
@@ -85,14 +84,6 @@
                       <li class="text-amber-800 font-semibold bg-amber-50/80 p-1.5 rounded-lg border border-amber-200/60" v-html="$t('assessment.step3')"></li>
                       <li v-html="$t('assessment.step4')"></li>
                     </ol>
-                  </div>
-
-                  <!-- 3 Sections Overview -->
-                  <div class="bg-emerald-50/80 p-3 rounded-2xl border border-emerald-200/80 space-y-1.5 text-xs text-emerald-950">
-                    <div class="font-bold text-emerald-800">{{ $t('assessment.structTitle') }}</div>
-                    <p v-html="$t('assessment.struct1')"></p>
-                    <p v-html="$t('assessment.struct2')"></p>
-                    <p v-html="$t('assessment.struct3')"></p>
                   </div>
 
                   <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
@@ -113,47 +104,54 @@
     <!-- 2. Main Content Container -->
     <main class="flex-1 w-full max-w-4xl mx-auto px-6 -mt-6 relative z-20 space-y-10 pb-16">
 
-      <!-- ===== Section 2Q ===== -->
+      <!-- ===== DASS-21 ===== -->
       <section class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
         <div class="px-8 pt-8 pb-4">
-          <h2 class="text-lg font-bold text-[#1E293B]">{{ $t('assessment.q2Heading') }}</h2>
+          <h2 class="text-lg font-bold text-[#1E293B] mb-2">{{ $t('assessment.dassHeading') }}</h2>
+          <p class="text-sm text-[#64748B] leading-relaxed">{{ $t('assessment.dassInstruction') }}</p>
         </div>
 
-        <div class="overflow-x-auto px-8 pb-8">
-          <table class="w-full text-sm border-collapse">
+        <div class="overflow-x-auto px-4 sm:px-8 pb-8">
+          <table class="w-full text-sm border-collapse min-w-[640px]">
             <thead>
               <tr class="bg-[#F0FDF4]">
                 <th class="text-left py-3 px-4 font-semibold text-[#1E293B] border border-gray-200 rounded-tl-lg">{{ $t('assessment.question') }}</th>
-                <th class="py-3 px-6 font-semibold text-[#1E293B] border border-gray-200 text-center w-24">{{ $t('assessment.yes') }}</th>
-                <th class="py-3 px-6 font-semibold text-[#1E293B] border border-gray-200 text-center w-24 rounded-tr-lg">{{ $t('assessment.no') }}</th>
+                <th
+                  v-for="opt in dassOptions"
+                  :key="opt.value"
+                  class="py-3 px-2 font-semibold text-[#1E293B] border border-gray-200 text-center text-xs w-24 leading-snug"
+                >{{ opt.label }}</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(q, idx) in q2Questions" :key="q.id" :class="idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'">
+              <tr
+                v-for="(q, idx) in dassQuestions"
+                :key="q.id"
+                :class="idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'"
+              >
                 <td class="py-4 px-4 border border-gray-200 text-[#374151] leading-relaxed">{{ idx + 1 }}. {{ q.text }}</td>
-                <td class="py-4 border border-gray-200 text-center">
+                <td
+                  v-for="opt in dassOptions"
+                  :key="opt.value"
+                  class="py-4 border border-gray-200 text-center"
+                >
                   <button
                     type="button"
-                    @click="q2Answers[q.id] = 1"
+                    role="radio"
+                    :aria-checked="answers[q.id] === opt.value"
+                    :aria-label="opt.label"
+                    @click="answers[q.id] = opt.value"
                     :class="[
-                      'w-14 h-9 rounded-full font-bold text-xs transition-all flex items-center justify-center mx-auto shadow-sm cursor-pointer',
-                      q2Answers[q.id] === 1
-                        ? 'bg-[#0D9488] text-white ring-2 ring-[#0D9488]/40 scale-105'
-                        : 'bg-[#F1F5F9] text-[#64748B] hover:bg-[#E2E8F0]'
+                      'w-7 h-7 rounded-full border-2 transition-all flex items-center justify-center mx-auto cursor-pointer',
+                      answers[q.id] === opt.value
+                        ? 'border-[#0D9488] bg-[#0D9488] ring-2 ring-[#0D9488]/30'
+                        : 'border-slate-300 bg-white hover:border-[#0D9488]/60'
                     ]"
-                  >{{ $t('assessment.yes') }}</button>
-                </td>
-                <td class="py-4 border border-gray-200 text-center">
-                  <button
-                    type="button"
-                    @click="q2Answers[q.id] = 0"
-                    :class="[
-                      'w-14 h-9 rounded-full font-bold text-xs transition-all flex items-center justify-center mx-auto shadow-sm cursor-pointer',
-                      q2Answers[q.id] === 0
-                        ? 'bg-[#0D9488] text-white ring-2 ring-[#0D9488]/40 scale-105'
-                        : 'bg-[#F1F5F9] text-[#64748B] hover:bg-[#E2E8F0]'
-                    ]"
-                  >{{ $t('assessment.no') }}</button>
+                  >
+                    <svg v-if="answers[q.id] === opt.value" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </button>
                 </td>
               </tr>
             </tbody>
@@ -161,100 +159,7 @@
         </div>
       </section>
 
-      <!-- ===== Section 9Q ===== -->
-      <section class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-        <div class="px-8 pt-8 pb-4">
-          <h2 class="text-lg font-bold text-[#1E293B] mb-2">{{ $t('assessment.q9Heading') }}</h2>
-
-          <!-- Score Legend -->
-          <div class="flex flex-wrap gap-3 mb-6">
-            <span v-for="leg in q9Legend" :key="leg.val" class="flex items-center gap-1.5 text-xs font-medium text-gray-600">
-              <span class="inline-flex w-7 h-7 rounded-full bg-[#F1F5F9] items-center justify-center font-bold text-[#0D9488]">{{ leg.val }}</span>
-              {{ leg.label }}
-            </span>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto px-8 pb-8">
-          <table class="w-full text-sm border-collapse">
-            <thead>
-              <tr class="bg-[#F0FDF4]">
-                <th class="text-left py-3 px-4 font-semibold text-[#1E293B] border border-gray-200 rounded-tl-lg">{{ $t('assessment.question') }}</th>
-                <th v-for="leg in q9Legend" :key="leg.val" class="py-3 px-4 font-semibold text-[#1E293B] border border-gray-200 text-center w-20">{{ leg.val }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(q, idx) in q9Questions" :key="q.id" :class="idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'">
-                <td class="py-4 px-4 border border-gray-200 text-[#374151] leading-relaxed">{{ idx + 1 }}. {{ q.text }}</td>
-                <td v-for="score in [0, 1, 2, 3]" :key="score" class="py-4 border border-gray-200 text-center">
-                  <button
-                    type="button"
-                    @click="q9Answers[q.id] = score"
-                    :class="[
-                      'w-9 h-9 rounded-full font-bold text-sm transition-all flex items-center justify-center mx-auto shadow-sm',
-                      q9Answers[q.id] === score
-                        ? 'bg-[#0D9488] text-white ring-2 ring-[#0D9488]/40 scale-105'
-                        : 'bg-[#F1F5F9] text-[#64748B] hover:bg-[#E2E8F0]'
-                    ]"
-                  ></button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- ===== Section 8Q ===== -->
-      <section class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-        <div class="px-8 pt-8 pb-4">
-          <h2 class="text-lg font-bold text-[#1E293B]">{{ $t('assessment.q8Heading') }}</h2>
-        </div>
-
-        <div class="overflow-x-auto px-8 pb-8">
-          <table class="w-full text-sm border-collapse">
-            <thead>
-              <tr class="bg-[#F0FDF4]">
-                <th class="text-left py-3 px-4 font-semibold text-[#1E293B] border border-gray-200 rounded-tl-lg" style="width:65%">{{ $t('assessment.question') }}</th>
-                <th class="py-3 px-4 font-semibold text-[#1E293B] border border-gray-200 text-center">{{ $t('assessment.no') }}</th>
-                <th class="py-3 px-4 font-semibold text-[#1E293B] border border-gray-200 text-center rounded-tr-lg">{{ $t('assessment.yes') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(q, idx) in q8Questions" :key="q.id" :class="idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'">
-                <td class="py-4 px-4 border border-gray-200 text-[#374151] leading-relaxed">
-                  <span class="font-semibold">{{ idx + 1 }}.</span> {{ q.text }}
-                  <span v-if="q.sub" class="block text-xs text-gray-400 mt-1 italic">({{ q.sub }})</span>
-                </td>
-                <td class="py-4 border border-gray-200 text-center">
-                  <button
-                    type="button"
-                    @click="q8Answers[q.id] = 0"
-                    :class="[
-                      'w-14 h-9 rounded-full font-bold text-xs transition-all flex items-center justify-center mx-auto shadow-sm cursor-pointer',
-                      q8Answers[q.id] === 0
-                        ? 'bg-[#0D9488] text-white ring-2 ring-[#0D9488]/40 scale-105'
-                        : 'bg-[#F1F5F9] text-[#64748B] hover:bg-[#E2E8F0]'
-                    ]"
-                  >{{ $t('assessment.no') }}</button>
-                </td>
-                <td class="py-4 border border-gray-200 text-center">
-                  <button
-                    type="button"
-                    @click="q8Answers[q.id] = q.score"
-                    :class="[
-                      'w-14 h-9 rounded-full font-bold text-xs transition-all flex items-center justify-center mx-auto shadow-sm cursor-pointer',
-                      q8Answers[q.id] === q.score
-                        ? 'bg-[#0D9488] text-white ring-2 ring-[#0D9488]/40 scale-105'
-                        : 'bg-[#F1F5F9] text-[#64748B] hover:bg-[#E2E8F0]'
-                    ]"
-                  >{{ $t('assessment.yes') }}</button>
-                </td>
-              </tr>
-            </tbody>
-
-          </table>
-        </div>
-      </section>
+      <p class="text-xs text-slate-500 text-center leading-relaxed px-4">{{ $t('assessment.dassDisclaimer') }}</p>
 
       <!-- ===== Submit Button & Completion Status ===== -->
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-5 bg-white/90 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm">
@@ -328,6 +233,7 @@
   </div>
 </template>
 
+
 <script setup>
 import { ref, inject, computed } from 'vue'
 import { useRouter } from 'vue-router'
@@ -346,90 +252,81 @@ const assessmentStore = useAssessmentStore()
 const isSaving = ref(false)
 const saveError = ref('')
 
-// ===== 2Q =====
-const q2Questions = computed(() => [
-  { id: 1, text: t('assessment.q2.1') },
-  { id: 2, text: t('assessment.q2.2') },
+// ===== DASS-21 =====
+// ตัวเลือกคำตอบ (ค่า 0-3 ใช้คำนวณภายในเท่านั้น ไม่แสดงตัวเลขให้ผู้ใช้เห็น)
+const dassOptions = computed(() => [
+  { value: 0, label: t('assessment.dassOpt.0') },
+  { value: 1, label: t('assessment.dassOpt.1') },
+  { value: 2, label: t('assessment.dassOpt.2') },
+  { value: 3, label: t('assessment.dassOpt.3') },
 ])
-const q2Answers = ref({})
 
-// ===== 9Q =====
-const q9Legend = computed(() => [
-  { val: 0, label: t('assessment.q9opt.0') },
-  { val: 1, label: t('assessment.q9opt.1') },
-  { val: 2, label: t('assessment.q9opt.2') },
-  { val: 3, label: t('assessment.q9opt.3') },
-])
-const q9Questions = computed(() => [
-  { id: 1, text: t('assessment.q9.1') },
-  { id: 2, text: t('assessment.q9.2') },
-  { id: 3, text: t('assessment.q9.3') },
-  { id: 4, text: t('assessment.q9.4') },
-  { id: 5, text: t('assessment.q9.5') },
-  { id: 6, text: t('assessment.q9.6') },
-  { id: 7, text: t('assessment.q9.7') },
-  { id: 8, text: t('assessment.q9.8') },
-  { id: 9, text: t('assessment.q9.9') },
-])
-const q9Answers = ref({})
-const q9TotalScore = computed(() => Object.values(q9Answers.value).reduce((a, b) => a + b, 0))
+// ข้อคำถาม 21 ข้อ เรียงตามแบบประเมินจริง
+const dassQuestions = computed(() =>
+  Array.from({ length: 21 }, (_, i) => ({ id: i + 1, text: t(`assessment.dass.${i + 1}`) }))
+)
 
-// ===== 8Q =====
-const q8Questions = computed(() => [
-  { id: 1, text: t('assessment.q8.1'), score: 1 },
-  { id: 2, text: t('assessment.q8.2'), score: 2 },
-  { id: 3, text: t('assessment.q8.3'), sub: t('assessment.q8.3sub'), score: 6 },
-  { id: 4, text: t('assessment.q8.4'), score: 8 },
-  { id: 5, text: t('assessment.q8.5'), score: 9 },
-  { id: 6, text: t('assessment.q8.6'), score: 4 },
-  { id: 7, text: t('assessment.q8.7'), score: 10 },
-  { id: 8, text: t('assessment.q8.8'), score: 4 },
-])
-const q8Answers = ref({})
-const q8TotalScore = computed(() => Object.values(q8Answers.value).reduce((a, b) => a + b, 0))
+// การจัดกลุ่มข้อตามด้าน (ใช้คำนวณภายใน ไม่แสดงในหน้าแบบประเมิน)
+const DIMENSION_ITEMS = {
+  depression: [3, 5, 10, 13, 16, 17, 21],
+  anxiety: [2, 4, 7, 9, 15, 19, 20],
+  stress: [1, 6, 8, 11, 12, 14, 18],
+}
+
+// เกณฑ์ความรุนแรงตามคะแนนดิบ (ไม่คูณ 2) -> ดัชนี 0=ปกติ 1=เล็กน้อย 2=ปานกลาง 3=รุนแรง 4=รุนแรงมาก
+// ค่าในอาร์เรย์คือคะแนนต่ำสุดของระดับ 1, 2, 3, 4 ตามลำดับ
+const DIMENSION_CUTOFFS = {
+  depression: [5, 7, 11, 14],
+  anxiety: [4, 6, 8, 10],
+  stress: [8, 10, 13, 17],
+}
+
+const severityIndex = (dimension, score) =>
+  DIMENSION_CUTOFFS[dimension].filter((min) => score >= min).length
+
+const answers = ref({})
 
 // ===== Validation & Progress =====
-const totalQuestionsCount = computed(() => q2Questions.value.length + q9Questions.value.length + q8Questions.value.length)
-const totalAnsweredCount = computed(() => {
-  return Object.keys(q2Answers.value).length + Object.keys(q9Answers.value).length + Object.keys(q8Answers.value).length
-})
-
-const isFormValid = computed(() => {
-  const q2Done = q2Questions.value.every(q => q2Answers.value[q.id] !== undefined)
-  const q9Done = q9Questions.value.every(q => q9Answers.value[q.id] !== undefined)
-  const q8Done = q8Questions.value.every(q => q8Answers.value[q.id] !== undefined)
-  return q2Done && q9Done && q8Done
-})
+const totalQuestionsCount = computed(() => dassQuestions.value.length)
+const totalAnsweredCount = computed(() => Object.keys(answers.value).length)
+const isFormValid = computed(() => dassQuestions.value.every((q) => answers.value[q.id] !== undefined))
 
 // ===== Submit =====
 const submitAssessment = async () => {
   if (isSaving.value || !isFormValid.value) return
 
-  const q9Score = q9TotalScore.value
-  const q8Score = q8TotalScore.value
+  // คำนวณแยกทีละด้าน (DASS-21 ไม่รวมคะแนนทั้ง 3 ด้านเป็นคะแนนรวม)
+  const dimensions = {}
+  Object.keys(DIMENSION_ITEMS).forEach((key) => {
+    const score = DIMENSION_ITEMS[key].reduce((sum, id) => sum + answers.value[id], 0)
+    dimensions[key] = { score, severity: severityIndex(key, score) }
+  })
 
+  const maxSeverity = Math.max(...Object.values(dimensions).map((d) => d.severity))
   let level = 'NORMAL'
-  if (q9Score >= 19 || q8Score >= 9) level = 'SEVERE'
-  else if (q9Score >= 7) level = 'MODERATE'
+  if (maxSeverity >= 3) level = 'SEVERE'
+  else if (maxSeverity === 2) level = 'MODERATE'
 
   assessmentStore.setFullResult({
-    score: q9Score,
+    source: 'DASS21',
     level,
-    q2Answers: { ...q2Answers.value },
-    q9Answers: { ...q9Answers.value },
-    q8Answers: { ...q8Answers.value },
-    q9Score,
-    q8Score,
-    needsQ9: Object.values(q2Answers.value).some(v => v === 1),
-    needsQ8: q9Score >= 7,
+    answers: { ...answers.value },
+    dimensions,
   })
+
+  const levelName = (key) => t(`assessmentResult.severity.${dimensions[key].severity}`)
+  const interpretation =
+    `DASS-21 | ${t('assessmentResult.dim.depression')}: ${levelName('depression')} | ` +
+    `${t('assessmentResult.dim.anxiety')}: ${levelName('anxiety')} | ` +
+    `${t('assessmentResult.dim.stress')}: ${levelName('stress')}`
 
   isSaving.value = true
   saveError.value = ''
   try {
     await axios.post('/api/assessment/save', {
-      totalScore: q9Score,
-      interpretation: level === 'SEVERE' ? 'เสี่ยงซึมเศร้ารุนแรง' : (level === 'MODERATE' ? 'มีความเครียด/เสี่ยงปานกลาง' : 'ปกติ')
+      // ไม่รวมคะแนน 3 ด้าน: เก็บค่าคะแนนดิบสูงสุดของด้านใดด้านหนึ่ง (0-21) เพื่อให้เข้ากับตารางเดิม
+      totalScore: Math.max(...Object.values(dimensions).map((d) => d.score)),
+      interpretation,
     })
     await router.push('/assessment-result')
   } catch (err) {

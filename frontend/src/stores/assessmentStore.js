@@ -3,25 +3,29 @@ import { ref } from 'vue'
 
 export const useAssessmentStore = defineStore('assessment', () => {
   const result = ref({
-    score: 0,
+    source: 'DASS21', // 'DASS21' | 'PHQA'
     level: 'NORMAL', // NORMAL, MODERATE, SEVERE
-    q2Answers: {},
-    q9Answers: {},
-    q8Answers: {},
-    q9Score: 0,
-    q8Score: 0,
-    needsQ9: false,
-    needsQ8: false,
+    answers: {},
+    // DASS-21: รายงานผลแยกรายด้าน ไม่รวมเป็นคะแนนรวม
+    // severity: 0=ปกติ 1=เล็กน้อย 2=ปานกลาง 3=รุนแรง 4=รุนแรงมาก
+    dimensions: {
+      depression: { score: 0, severity: 0 },
+      anxiety: { score: 0, severity: 0 },
+      stress: { score: 0, severity: 0 },
+    },
+    // PHQ-A: ผลคัดกรองเพิ่มเติมเมื่อพบความเสี่ยงภาวะซึมเศร้า
+    phqa: {
+      score: 0,
+      severity: 0, // 0=ไม่มี 1=เล็กน้อย 2=ปานกลาง 3=มาก 4=รุนแรง
+      suicideRisk: false,
+      answers: {},
+      extraAnswers: {},
+    },
   })
-
-  const setAssessmentResult = (score, level) => {
-    result.value.score = score
-    result.value.level = level
-  }
 
   const setFullResult = (data) => {
     Object.assign(result.value, data)
   }
 
-  return { result, setAssessmentResult, setFullResult }
+  return { result, setFullResult }
 })

@@ -76,7 +76,7 @@
     "seeDetail": "See detail",
     "cards": {
       "dailyCheckin": {
-        "title": "Daily Mental Health Check-in",
+        "title": "Daily Mind Journal",
         "description": "Record and track your daily feelings",
         "button": "Check in today"
       },
@@ -112,9 +112,9 @@
     "viewAll": "View all services",
     "data": {
       "dailyCheckin": {
-        "title": "Daily Mental Health Check-in",
+        "title": "Daily Mind Journal",
         "subtitle": "Record and track your daily feelings so you get to know yourself better every day",
-        "overview": "The daily mental health check-in service lets you easily record your mood, feelings, and stress level each day. The system analyzes your data and shows mental health trends in easy-to-read graphs, helping you see the big picture of your mental health and improve your habits where it matters.",
+        "overview": "Daily Mind Journal lets you easily record your mood, feelings, and stress level each day. The system analyzes your data and shows mental health trends in easy-to-read graphs, helping you see the big picture of your mental health and improve your habits where it matters.",
         "f1Title": "Simple mood logging",
         "f1Desc": "Pick an emoji and write a short note in just a few seconds a day",
         "f2Title": "Mental health trend graphs",
@@ -135,7 +135,7 @@
       "assessment": {
         "title": "Basic Mental Health Assessment",
         "subtitle": "Standardized stress/depression questionnaires to help you understand your mental health status",
-        "overview": "The basic mental health assessment uses academically validated standard questionnaires, such as PHQ-9 for depression and GAD-7 for anxiety, to help you understand your current mental health status. Results come with basic advice and self-care guidance.",
+        "overview": "The basic mental health assessment uses standardized questionnaires from Thailand's Department of Mental Health, Ministry of Public Health: the 2Q depression screening, the 9Q depression severity assessment, and the 8Q self-harm risk assessment, to help you understand your current mental health status. Results come with basic advice and self-care guidance.",
         "f1Title": "Standard questionnaires",
         "f1Desc": "Uses assessment tools recognized by international mental health organizations",
         "f2Title": "Instant results",

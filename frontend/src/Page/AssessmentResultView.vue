@@ -2,50 +2,150 @@
   <div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8" :class="{ 'dark-mode-page': isDarkMode }">
     <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
       <div class="px-6 py-8 sm:p-10">
-        <div class="flex justify-end mb-2">
+        <div class="flex justify-end mb-4">
           <div class="bg-[#045F54] rounded-full"><LanguageSwitcher /></div>
         </div>
-        <h1 class="text-3xl font-extrabold text-gray-900 text-center mb-6">{{ $t('assessmentResult.title') }}</h1>
-        
-        <div class="text-center mb-8">
-          <div class="inline-flex flex-col items-center justify-center h-32 w-32 rounded-full mb-4" :class="scoreColorClass">
-            <span class="text-4xl font-bold text-white leading-none">{{ totalScore }}</span>
-            <span class="text-xs font-medium text-white/90 mt-1">{{ $t('assessmentResult.scoreTotal') }}</span>
-          </div>
-          <p class="text-xl font-bold text-gray-800 mb-3">{{ statusText }}</p>
-          <h2 class="text-2xl font-semibold text-gray-800">{{ suggestionTitle }}</h2>
-          <p class="mt-4 text-lg text-gray-600">{{ suggestionDetail }}</p>
-        </div>
 
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
-          <!-- ระดับรุนแรง: ไม่เปิดให้คุยกับแชทบอท ให้โทรสายด่วนกรมสุขภาพจิตเท่านั้น -->
-          <a
-            v-if="isSevere"
-            href="tel:1323"
-            class="inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-semibold rounded-full shadow-sm text-white bg-rose-600 hover:bg-rose-700 transition-colors duration-200"
-          >
-            📞 {{ $t('assessmentResult.callDmh') }}
-          </a>
-          <!-- ระดับปกติ/ปานกลาง: เปิด Terms Modal ก่อนเข้าแชต เพื่อบังคับให้ยอมรับเงื่อนไขก่อน -->
-          <button
-            v-else
-            @click="openTermsModal"
-            class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
-          >
-            {{ $t('assessmentResult.talkToBot') }}
-          </button>
-          <button
-            type="button"
-            @click="goBack"
-            class="inline-flex items-center gap-2 px-6 py-3 text-base font-medium rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors duration-200"
-          >
-            ← {{ $t('common.backHome') }}
-          </button>
-        </div>
+        <!-- กรณีที่ 1: พบความเสี่ยงภาวะซึมเศร้าจาก DASS-21 -> ชวนทำแบบประเมิน PHQ-A โดยไม่แสดงระดับภาวะซึมเศร้า -->
+        <template v-if="isDepressionRiskInvite">
+          <div class="text-center py-4 sm:py-6">
+            <div class="mx-auto mb-5 w-20 h-20 rounded-full bg-teal-50 border-2 border-teal-200 flex items-center justify-center overflow-hidden shadow-sm">
+              <img src="/phuenjaizone-logo.jpg" :alt="$t('common.logoAlt')" class="w-full h-full object-contain" />
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-4 leading-snug">
+              {{ $t('assessmentResult.nongMukInviteTitle') }}
+            </h1>
+
+            <p class="text-base sm:text-lg text-gray-600 max-w-xl mx-auto leading-relaxed mb-8">
+              {{ $t('assessmentResult.nongMukInviteDesc') }}
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button
+                type="button"
+                @click="goToPhqA"
+                class="w-full sm:w-auto inline-flex items-center justify-center px-8 py-3.5 text-base font-bold rounded-full shadow-md text-white bg-gradient-to-r from-[#045F54] to-[#0D9488] hover:from-[#034d44] hover:to-[#0b8277] transition-all duration-200 cursor-pointer"
+              >
+                {{ $t('assessmentResult.nongMukInviteAccept') }}
+              </button>
+              <button
+                type="button"
+                @click="goBack"
+                class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 text-base font-medium rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
+              >
+                {{ $t('assessmentResult.nongMukInviteLater') }}
+              </button>
+            </div>
+          </div>
+        </template>
+
+        <!-- กรณีที่ 2: ผลแบบประเมินเพิ่มเติม PHQ-A -->
+        <template v-else-if="isPhqaResult">
+          <h1 class="text-3xl font-extrabold text-gray-900 text-center mb-6">{{ $t('assessmentResult.title') }}</h1>
+
+          <div class="text-center mb-8">
+            <p class="text-sm font-semibold text-gray-500 mb-3">{{ $t('assessmentResult.phqaResultTitle') }}</p>
+
+            <div class="inline-block rounded-2xl border px-8 py-5 mb-4" :class="phqaStyle.card">
+              <p class="text-2xl sm:text-3xl font-extrabold" :class="phqaStyle.text">
+                {{ $t(`assessmentResult.phqaLevel.${phqaSeverity}`) }}
+              </p>
+            </div>
+
+            <p class="mt-2 text-base sm:text-lg text-gray-700 max-w-xl mx-auto leading-relaxed">
+              {{ $t(`assessmentResult.phqaAdvice.${phqaSeverity}`) }}
+            </p>
+
+            <div
+              v-if="phqaSuicideRisk"
+              class="mt-5 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium max-w-xl mx-auto leading-relaxed"
+            >
+              {{ $t('assessmentResult.phqaSuicideAlert') }}
+            </div>
+
+            <p class="text-xs text-gray-500 mt-5 leading-relaxed">
+              {{ $t('assessmentResult.phqaDisclaimer') }}
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
+            <a
+              v-if="isSevere"
+              href="tel:1323"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-semibold rounded-full shadow-sm text-white bg-rose-600 hover:bg-rose-700 transition-colors duration-200"
+            >
+              📞 {{ $t('assessmentResult.callDmh') }}
+            </a>
+            <button
+              v-else
+              @click="openTermsModal"
+              class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200 cursor-pointer"
+            >
+              {{ $t('assessmentResult.talkToBot') }}
+            </button>
+            <button
+              type="button"
+              @click="goBack"
+              class="inline-flex items-center gap-2 px-6 py-3 text-base font-medium rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
+            >
+              ← {{ $t('common.backHome') }}
+            </button>
+          </div>
+        </template>
+
+        <!-- กรณีที่ 3: ผล DASS-21 ปกติ (ไม่พบความเสี่ยงภาวะซึมเศร้า) -->
+        <template v-else>
+          <h1 class="text-3xl font-extrabold text-gray-900 text-center mb-6">{{ $t('assessmentResult.title') }}</h1>
+
+          <div class="text-center mb-8">
+            <h2 class="text-lg font-bold text-gray-800 mb-4">{{ $t('assessmentResult.dassTitle') }}</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+              <div
+                v-for="dim in dimensionCards"
+                :key="dim.key"
+                class="rounded-2xl border p-4 text-center"
+                :class="dim.cardClass"
+              >
+                <p class="text-sm font-semibold text-gray-700 mb-1">{{ dim.label }}</p>
+                <p class="text-xl font-extrabold" :class="dim.textClass">{{ dim.levelLabel }}</p>
+              </div>
+            </div>
+            <p class="text-xs text-gray-500 mb-6 leading-relaxed">{{ $t('assessmentResult.dassNote') }}</p>
+            <h2 class="text-2xl font-semibold text-gray-800">{{ suggestionTitle }}</h2>
+            <p class="mt-4 text-lg text-gray-600">{{ suggestionDetail }}</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
+            <!-- ระดับรุนแรง: ไม่เปิดให้คุยกับแชทบอท ให้โทรสายด่วนกรมสุขภาพจิตเท่านั้น -->
+            <a
+              v-if="isSevere"
+              href="tel:1323"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-semibold rounded-full shadow-sm text-white bg-rose-600 hover:bg-rose-700 transition-colors duration-200"
+            >
+              📞 {{ $t('assessmentResult.callDmh') }}
+            </a>
+            <!-- ระดับปกติ/ปานกลาง: เปิด Terms Modal ก่อนเข้าแชต เพื่อบังคับให้ยอมรับเงื่อนไขก่อน -->
+            <button
+              v-else
+              @click="openTermsModal"
+              class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200 cursor-pointer"
+            >
+              {{ $t('assessmentResult.talkToBot') }}
+            </button>
+            <button
+              type="button"
+              @click="goBack"
+              class="inline-flex items-center gap-2 px-6 py-3 text-base font-medium rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
+            >
+              ← {{ $t('common.backHome') }}
+            </button>
+          </div>
+        </template>
       </div>
     </div>
 
-    <!-- Emergency Modal (โค้ดเดิมคงไว้) -->
+    <!-- Emergency Modal (แสดงเฉพาะเมื่อไม่ได้อยู่ในหน้าชวนทำ PHQ-A) -->
     <div v-if="showEmergencyModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" @click="closeModal"></div>
@@ -78,7 +178,7 @@
       </div>
     </div>
 
-    <!-- ส่วนที่เพิ่มใหม่: Terms & Privacy Consent Modal (ป๊อปอัปข้อตกลงและนโยบายความเป็นส่วนตัว) -->
+    <!-- Terms & Privacy Consent Modal (ป๊อปอัปข้อตกลงและนโยบายความเป็นส่วนตัว) -->
     <div v-if="showTermsModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="terms-modal-title" role="dialog" aria-modal="true">
       <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" @click="closeTermsModal"></div>
@@ -94,7 +194,7 @@
               <h3 class="text-xl font-bold text-gray-900" id="terms-modal-title">
                 {{ $t('assessmentResult.termsTitle') }}
               </h3>
-              
+
               <!-- ข้อความนโยบายความเป็นส่วนตัวและคำเตือนสำคัญ -->
               <div class="mt-4 text-sm text-gray-600 bg-gray-50 p-4 rounded-xl text-left border border-gray-200 max-h-48 overflow-y-auto space-y-2">
                 <p class="font-semibold text-gray-800">{{ $t('assessmentResult.privacyHeading') }}</p>
@@ -107,10 +207,10 @@
 
               <!-- Checkbox ยอมรับเงื่อนไข -->
               <div class="mt-5 flex items-center justify-center gap-2">
-                <input 
-                  type="checkbox" 
-                  id="accept-terms" 
-                  v-model="isAccepted" 
+                <input
+                  type="checkbox"
+                  id="accept-terms"
+                  v-model="isAccepted"
                   class="h-5 w-5 text-teal-600 focus:ring-teal-500 border-gray-300 rounded cursor-pointer"
                 />
                 <label for="accept-terms" class="text-sm font-medium text-gray-700 cursor-pointer select-none">
@@ -122,8 +222,8 @@
 
           <!-- ปุ่มกดดำเนินการ -->
           <div class="mt-6 sm:mt-6 flex flex-col sm:flex-row-reverse gap-3">
-            <button 
-              type="button" 
+            <button
+              type="button"
               :disabled="!isAccepted"
               :class="[
                 'w-full inline-flex justify-center rounded-full border border-transparent shadow-sm px-5 py-2.5 text-base font-medium text-white transition-all duration-200 sm:text-sm',
@@ -133,8 +233,8 @@
             >
               {{ $t('assessmentResult.enterChat') }}
             </button>
-            <button 
-              type="button" 
+            <button
+              type="button"
               class="w-full inline-flex justify-center rounded-full border border-gray-300 shadow-sm px-5 py-2.5 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm cursor-pointer"
               @click="closeTermsModal"
             >
@@ -160,44 +260,61 @@ const router = useRouter()
 const isDarkMode = inject('isDarkMode', ref(false))
 const assessmentStore = useAssessmentStore()
 
-// Use real data from store
 const assessmentResult = computed(() => assessmentStore.result)
 
 const showEmergencyModal = ref(false)
-
-// State สำหรับ Terms Modal
 const showTermsModal = ref(false)
 const isAccepted = ref(false)
 
-const totalScore = computed(() => {
-  const r = assessmentResult.value || {}
-  const q2Yes = Object.values(r.q2Answers || {}).filter(v => v === 1).length
-  return q2Yes + (r.q9Score ?? 0) + (r.q8Score ?? 0)
+const isPhqaResult = computed(() => assessmentResult.value.source === 'PHQA')
+
+// หากผล DASS-21 พบความเสี่ยงภาวะซึมเศร้า (คะแนนดิบด้านซึมเศร้า >= 5 หรือ severity >= 1)
+// ให้แสดงหน้าชวนทำ PHQ-A โดยไม่แสดงระดับภาวะซึมเศร้าให้ผู้ใช้เห็น
+const isDepressionRiskInvite = computed(() => {
+  if (isPhqaResult.value) return false
+  const depSeverity = Number(assessmentResult.value.dimensions?.depression?.severity) || 0
+  return depSeverity >= 1
 })
 
-const scoreColorClass = computed(() => {
-  if (assessmentResult.value.level === 'NORMAL') return 'bg-green-500'
-  if (assessmentResult.value.level === 'MODERATE') return 'bg-yellow-500'
-  if (assessmentResult.value.level === 'SEVERE') return 'bg-rose-600'
-  return 'bg-gray-500'
+const SEVERITY_STYLES = [
+  { card: 'border-green-200 bg-green-50', text: 'text-green-700' },
+  { card: 'border-lime-200 bg-lime-50', text: 'text-lime-700' },
+  { card: 'border-yellow-200 bg-yellow-50', text: 'text-yellow-700' },
+  { card: 'border-orange-200 bg-orange-50', text: 'text-orange-700' },
+  { card: 'border-rose-300 bg-rose-50', text: 'text-rose-700' },
+]
+
+// DASS-21: แสดงผลแยกรายด้าน ไม่รวมเป็นคะแนนรวม
+const dimensionCards = computed(() => {
+  const dims = assessmentResult.value.dimensions || {}
+  return ['depression', 'anxiety', 'stress'].map((key) => {
+    const severity = Math.min(Math.max(Number(dims[key]?.severity) || 0, 0), 4)
+    return {
+      key,
+      label: t(`assessmentResult.dim.${key}`),
+      levelLabel: t(`assessmentResult.severity.${severity}`),
+      cardClass: SEVERITY_STYLES[severity].card,
+      textClass: SEVERITY_STYLES[severity].text,
+    }
+  })
 })
 
-const scoreText = computed(() => {
-  if (assessmentResult.value.level === 'NORMAL') return t('assessmentResult.levelNormal')
-  if (assessmentResult.value.level === 'MODERATE') return t('assessmentResult.levelModerate')
-  if (assessmentResult.value.level === 'SEVERE') return t('assessmentResult.levelSevere')
-  return t('assessmentResult.levelUnknown')
-})
+// PHQ-A result helpers
+const phqaSeverity = computed(() =>
+  Math.min(Math.max(Number(assessmentResult.value.phqa?.severity) || 0, 0), 4)
+)
+const phqaStyle = computed(() => SEVERITY_STYLES[phqaSeverity.value])
+const phqaSuicideRisk = computed(() => Boolean(assessmentResult.value.phqa?.suicideRisk))
 
 const isSevere = computed(() => assessmentResult.value.level === 'SEVERE')
+
+const goToPhqA = () => {
+  router.push('/assessment/phq-a')
+}
 
 const goBack = () => {
   router.push('/')
 }
-
-const statusText = computed(() => {
-  return t('assessmentResult.status', { level: scoreText.value })
-})
 
 const suggestionTitle = computed(() => {
   if (assessmentResult.value.level === 'NORMAL') return t('assessmentResult.titleNormal')
@@ -214,7 +331,7 @@ const suggestionDetail = computed(() => {
 })
 
 onMounted(() => {
-  if (assessmentResult.value.level === 'SEVERE') {
+  if (!isDepressionRiskInvite.value && assessmentResult.value.level === 'SEVERE') {
     showEmergencyModal.value = true
   }
 })
@@ -223,20 +340,19 @@ const closeModal = () => {
   showEmergencyModal.value = false
 }
 
-// ฟังก์ชันเปิด-ปิด และดำเนินการสำหรับ Terms Modal
 const openTermsModal = () => {
   showTermsModal.value = true
 }
 
 const closeTermsModal = () => {
   showTermsModal.value = false
-  isAccepted.value = false // รีเซ็ตการติ๊กเมื่อปิด
+  isAccepted.value = false
 }
 
 const proceedToChat = () => {
   if (isAccepted.value) {
     showTermsModal.value = false
-    router.push('/chat') // เปลี่ยนหน้าไปยังแชทบอท
+    router.push('/chat')
   }
 }
 </script>
