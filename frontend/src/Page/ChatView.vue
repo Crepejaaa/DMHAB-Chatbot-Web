@@ -733,9 +733,8 @@
                 </div>
               </section>
 
-              <!-- กล่อง "สิ่งเล็ก ๆ ที่ลองทำ" + วันนัดติดตาม + ปุ่มไปหน้าเช็กอิน -->
+              <!-- กล่อง "สิ่งเล็ก ๆ ที่ลองทำ" + วันนัดติดตาม + ปุ่มไปหน้าเช็กอิน (แสดงทุกครั้งในหน้าสรุป) -->
               <section
-                v-if="summaryDetail.recommendedActivities?.length || summaryDetail.nextCheckInDate"
                 class="bg-white border border-teal-100 rounded-2xl p-4 sm:p-5"
               >
                 <h3 class="text-sm font-bold text-[#045F54] mb-1">{{ $t('chat.advice.activitiesBoxTitle') }}</h3>
