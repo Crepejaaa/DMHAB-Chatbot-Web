@@ -24,6 +24,31 @@
     "chip7": "รู้สึกเบื่อหน่าย",
     "noVoiceSupport": "เบราว์เซอร์ของคุณไม่รองรับการสั่งงานด้วยเสียง",
     "ttsUnavailable": "อุปกรณ์นี้ไม่มีเสียงอ่านภาษาไทยติดตั้งไว้ ลองเปิดใช้งานเสียงไทยในตั้งค่าเบราว์เซอร์/อุปกรณ์",
+    "ttsGuide": {
+      "title": "ยังไม่มีเสียงอ่านภาษาไทยบนอุปกรณ์นี้",
+      "subtitle": "ติดตั้งเสียงภาษาไทยตามขั้นตอนของระบบที่คุณใช้งาน เพื่อให้น้องมุกอ่านข้อความเป็นเสียงภาษาไทยได้",
+      "officialLink": "ดูวิธีจากผู้ผลิต",
+      "restartNote": "ติดตั้งเสร็จแล้ว ให้ปิดและเปิดเบราว์เซอร์ใหม่",
+      "close": "ปิดหน้าต่าง",
+      "platforms": {
+        "windows": {
+          "name": "Windows 10 / 11",
+          "steps": "กด Windows + Ctrl + N เพื่อเปิดการตั้งค่า Narrator → ในหัวข้อ Narrator's voice เลือก Add legacy voices (จะพาไปหน้า Speech) → ในหัวข้อ Manage voices เลือก Add voices → เลือก Thai แล้วกด Add (เสียงไทยของ Windows ชื่อ Pattara)"
+        },
+        "android": {
+          "name": "Android",
+          "steps": "เปิด Settings → Accessibility → Text-to-speech output → เลือก Install voice data → เลือกภาษาไทย (ชื่อเมนูอาจต่างกันตามยี่ห้อ สามารถค้นคำว่า \"Text-to-speech\" ในหน้า Settings ได้)"
+        },
+        "ios": {
+          "name": "iPhone / iPad",
+          "steps": "เปิด Settings → Accessibility → Read & Speak (รุ่นเก่าชื่อ Spoken Content) → Voices → เลือกภาษาไทย (Thai)"
+        },
+        "mac": {
+          "name": "Mac",
+          "steps": "เปิดเมนู Apple > System Settings → Accessibility → Read & Speak (รุ่นเก่าชื่อ Spoken Content) → คลิกปุ่มข้อมูล (i) ข้าง System voice → เลือกภาษาไทยในแถบด้านข้างแล้วคลิกชื่อเสียงเพื่อดาวน์โหลด → กด Done"
+        }
+      }
+    },
     "greeting": "สวัสดีค่ะ น้องมุกห่วงใยอยู่ที่นี่เพื่อรับฟังคุณนะ วันนี้คุณรู้สึกอย่างไรบ้าง?",
     "sessionExpired": "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่",
     "sendFailed": "การส่งข้อความล้มเหลว กรุณาลองใหม่อีกครั้ง",

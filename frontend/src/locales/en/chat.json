@@ -24,6 +24,31 @@
     "chip7": "I feel bored and fed up",
     "noVoiceSupport": "Your browser does not support voice input",
     "ttsUnavailable": "This device doesn't have a Thai voice installed. Try enabling Thai text-to-speech in your browser/device settings.",
+    "ttsGuide": {
+      "title": "No Thai voice installed on this device",
+      "subtitle": "Install a Thai voice using the steps for your system so Nong Mook can read Thai messages aloud.",
+      "officialLink": "View official guide",
+      "restartNote": "After installing, close and reopen your browser.",
+      "close": "Close",
+      "platforms": {
+        "windows": {
+          "name": "Windows 10 / 11",
+          "steps": "Press Windows + Ctrl + N to open Narrator settings → Under Narrator's voice, select Add legacy voices (opens Speech settings) → Under Manage voices, select Add voices → Select Thai and click Add (Windows Thai voice is named Pattara)."
+        },
+        "android": {
+          "name": "Android",
+          "steps": "Open Settings → Accessibility → Text-to-speech output → Select Install voice data → Choose Thai (menu names vary by device; you can search \"Text-to-speech\" in Settings)."
+        },
+        "ios": {
+          "name": "iPhone / iPad",
+          "steps": "Open Settings → Accessibility → Read & Speak (called Spoken Content on older iOS) → Voices → Select Thai."
+        },
+        "mac": {
+          "name": "Mac",
+          "steps": "Choose Apple menu > System Settings → Accessibility → Read & Speak (called Spoken Content on older macOS) → Click the info button next to System voice → Select Thai in the sidebar, click a voice to download it, then click Done."
+        }
+      }
+    },
     "greeting": "Hi, Nong Mook is here to listen to you. How are you feeling today?",
     "sessionExpired": "Your session has expired. Please log in again.",
     "sendFailed": "Failed to send the message. Please try again.",

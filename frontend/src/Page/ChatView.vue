@@ -5,12 +5,176 @@
       isDarkMode ? 'dark-mode-page' : ''
     ]"
   >
-    <!-- TTS Unavailable Notice Banner -->
+    <!-- TTS Thai Voice Installation Guide Panel (persistent, closable, 400px + Dark Mode) -->
     <div
       v-if="ttsUnavailableNotice"
-      class="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-xs px-4 py-2 rounded-full shadow-lg"
+      class="fixed inset-0 z-[115] overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tts-guide-title"
     >
-      {{ t('chat.ttsUnavailable') }}
+      <div class="flex min-h-screen items-center justify-center p-3 sm:p-4">
+        <div
+          class="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px]"
+          aria-hidden="true"
+          @click="ttsUnavailableNotice = false"
+        ></div>
+
+        <div
+          :class="[
+            'relative z-10 w-full max-w-md rounded-2xl border p-4 sm:p-5 shadow-2xl transition-colors',
+            isDarkMode
+              ? 'bg-[#0f172a] border-teal-700/80 text-slate-100'
+              : 'bg-white border-teal-200 text-slate-900'
+          ]"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3
+                id="tts-guide-title"
+                :class="[
+                  'text-base font-extrabold leading-snug',
+                  isDarkMode ? 'text-teal-200' : 'text-[#045F54]'
+                ]"
+              >
+                {{ t('chat.ttsGuide.title') }}
+              </h3>
+              <p
+                :class="[
+                  'mt-1 text-xs leading-relaxed',
+                  isDarkMode ? 'text-slate-300' : 'text-slate-600'
+                ]"
+              >
+                {{ t('chat.ttsGuide.subtitle') }}
+              </p>
+            </div>
+            <button
+              type="button"
+              @click="ttsUnavailableNotice = false"
+              :aria-label="t('chat.ttsGuide.close')"
+              :class="[
+                'shrink-0 rounded-lg p-1.5 transition-colors cursor-pointer',
+                isDarkMode
+                  ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-100'
+                  : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
+              ]"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Detected OS Guide -->
+          <div
+            v-if="detectedTtsPlatform !== 'unknown'"
+            :class="[
+              'mt-3.5 rounded-xl border p-3.5 space-y-2.5',
+              isDarkMode
+                ? 'bg-slate-800/90 border-slate-700'
+                : 'bg-teal-50/70 border-teal-200/80'
+            ]"
+          >
+            <p
+              :class="[
+                'text-xs font-bold',
+                isDarkMode ? 'text-teal-300' : 'text-[#045F54]'
+              ]"
+            >
+              {{ t(`chat.ttsGuide.platforms.${detectedTtsPlatform}.name`) }}
+            </p>
+            <p
+              :class="[
+                'text-xs leading-relaxed',
+                isDarkMode ? 'text-slate-200' : 'text-slate-700'
+              ]"
+            >
+              {{ t(`chat.ttsGuide.platforms.${detectedTtsPlatform}.steps`) }}
+            </p>
+            <a
+              :href="TTS_PLATFORM_DOCS[detectedTtsPlatform]"
+              target="_blank"
+              rel="noopener"
+              :class="[
+                'inline-flex items-center gap-1 text-xs font-semibold underline transition-colors',
+                isDarkMode
+                  ? 'text-teal-300 hover:text-teal-200'
+                  : 'text-[#0D9488] hover:text-[#045F54]'
+              ]"
+            >
+              <span>{{ t('chat.ttsGuide.officialLink') }}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <!-- Unknown OS Fallback: All platforms collapsible -->
+          <div v-else class="mt-3.5 space-y-2">
+            <details
+              v-for="platformKey in TTS_PLATFORM_KEYS"
+              :key="platformKey"
+              :class="[
+                'rounded-xl border p-3',
+                isDarkMode
+                  ? 'bg-slate-800/90 border-slate-700'
+                  : 'bg-slate-50 border-slate-200'
+              ]"
+            >
+              <summary
+                :class="[
+                  'cursor-pointer text-xs font-bold select-none',
+                  isDarkMode ? 'text-teal-300' : 'text-[#045F54]'
+                ]"
+              >
+                {{ t(`chat.ttsGuide.platforms.${platformKey}.name`) }}
+              </summary>
+              <p
+                :class="[
+                  'mt-2 text-xs leading-relaxed',
+                  isDarkMode ? 'text-slate-200' : 'text-slate-700'
+                ]"
+              >
+                {{ t(`chat.ttsGuide.platforms.${platformKey}.steps`) }}
+              </p>
+              <a
+                :href="TTS_PLATFORM_DOCS[platformKey]"
+                target="_blank"
+                rel="noopener"
+                :class="[
+                  'mt-2 inline-flex items-center gap-1 text-xs font-semibold underline transition-colors',
+                  isDarkMode
+                    ? 'text-teal-300 hover:text-teal-200'
+                    : 'text-[#0D9488] hover:text-[#045F54]'
+                ]"
+              >
+                <span>{{ t('chat.ttsGuide.officialLink') }}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </details>
+          </div>
+
+          <p
+            :class="[
+              'mt-3 text-xs leading-relaxed',
+              isDarkMode ? 'text-amber-300/90' : 'text-amber-800'
+            ]"
+          >
+            {{ t('chat.ttsGuide.restartNote') }}
+          </p>
+
+          <button
+            type="button"
+            @click="ttsUnavailableNotice = false"
+            :class="[
+              'mt-3.5 inline-flex w-full justify-center rounded-lg border px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
+              isDarkMode
+                ? 'bg-slate-800 border-slate-600 text-slate-100 hover:bg-slate-700'
+                : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+            ]"
+          >
+            {{ t('chat.ttsGuide.close') }}
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Mobile History Drawer Backdrop -->
@@ -1597,7 +1761,31 @@ const playingMessageIndex = ref(null)
 const synth = window.speechSynthesis
 const availableVoices = ref([])
 const ttsUnavailableNotice = ref(false)
-let ttsNoticeTimer = null
+
+const TTS_PLATFORM_KEYS = ['windows', 'android', 'ios', 'mac']
+const TTS_PLATFORM_DOCS = {
+  windows: 'https://support.microsoft.com/topic/4486e345-7730-53da-fcfe-55cc64300f01',
+  android: 'https://support.google.com/accessibility/android/answer/6006983',
+  ios: 'https://support.apple.com/guide/iphone/iph96b214f0/ios',
+  mac: 'https://support.apple.com/guide/mac-help/mchlp2290',
+}
+
+const detectTtsPlatform = () => {
+  const uaPlatform = (navigator.userAgentData?.platform || '').toLowerCase()
+  const ua = (navigator.userAgent || '').toLowerCase()
+  if (uaPlatform.includes('android') || ua.includes('android')) return 'android'
+  if (
+    uaPlatform.includes('ios') ||
+    /iphone|ipad|ipod/.test(ua) ||
+    ((uaPlatform.includes('mac') || ua.includes('macintosh')) && navigator.maxTouchPoints > 1)
+  ) {
+    return 'ios'
+  }
+  if (uaPlatform.includes('win') || ua.includes('windows')) return 'windows'
+  if (uaPlatform.includes('mac') || ua.includes('macintosh') || ua.includes('mac os x')) return 'mac'
+  return 'unknown'
+}
+const detectedTtsPlatform = ref(detectTtsPlatform())
 
 const loadVoices = () => {
   if (synth) availableVoices.value = synth.getVoices()
@@ -1611,8 +1799,6 @@ const speakWithBrowserVoice = (text, index) => {
   if (!synth) {
     playingMessageIndex.value = null
     ttsUnavailableNotice.value = true
-    if (ttsNoticeTimer) clearTimeout(ttsNoticeTimer)
-    ttsNoticeTimer = setTimeout(() => { ttsUnavailableNotice.value = false }, 4000)
     return
   }
   synth.cancel()
@@ -1631,11 +1817,9 @@ const speakWithBrowserVoice = (text, index) => {
       utterance.voice = thaiVoice
       utterance.lang = 'th-TH'
     } else {
-      // เครื่องผู้ใช้ไม่มีเสียงไทยติดตั้ง — แจ้งเตือนแทนการอ่านด้วยเสียงอังกฤษผิดๆ
+      // เครื่องผู้ใช้ไม่มีเสียงไทยติดตั้ง — แสดงแผงแนะนำการติดตั้งเสียงไทยแทนการอ่านด้วยเสียงอังกฤษ
       playingMessageIndex.value = null
       ttsUnavailableNotice.value = true
-      if (ttsNoticeTimer) clearTimeout(ttsNoticeTimer)
-      ttsNoticeTimer = setTimeout(() => { ttsUnavailableNotice.value = false }, 4000)
       return
     }
   } else {
@@ -1663,7 +1847,6 @@ onUnmounted(() => {
   if (synth) synth.cancel()
   if (recognition && isRecording.value) recognition.stop()
   if (thankYouTimer) clearTimeout(thankYouTimer)
-  if (ttsNoticeTimer) clearTimeout(ttsNoticeTimer)
 })
 
 const formatTime = (dateString) => {
