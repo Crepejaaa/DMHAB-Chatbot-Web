@@ -153,25 +153,7 @@
               >
                 {{ $t('assessmentResult.referral.oocaTitle') }}
               </span>
-              <span
-                :class="[
-                  'inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold',
-                  isDarkMode
-                    ? 'bg-teal-950 border-teal-600 text-teal-200'
-                    : 'bg-white border-teal-300 text-teal-800'
-                ]"
-              >
-                {{ $t('assessmentResult.referral.oocaBadge') }}
-              </span>
             </div>
-            <p
-              :class="[
-                'mt-1 text-xs leading-relaxed',
-                isDarkMode ? 'text-slate-200' : 'text-slate-700'
-              ]"
-            >
-              {{ $t('assessmentResult.referral.oocaDesc') }}
-            </p>
             <a
               href="https://ooca.co/"
               target="_blank"
@@ -213,14 +195,6 @@
                 <span>{{ $t('assessmentResult.referral.alljitNonMedicalBadge') }}</span>
               </span>
             </div>
-            <p
-              :class="[
-                'mt-1 text-xs leading-relaxed',
-                isDarkMode ? 'text-slate-300' : 'text-slate-700'
-              ]"
-            >
-              {{ $t('assessmentResult.referral.alljitDesc') }}
-            </p>
             <a
               href="https://alljit.com/"
               target="_blank"
