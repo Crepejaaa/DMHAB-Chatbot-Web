@@ -37,6 +37,7 @@ import {
   DassSummaryForPrompt,
   suggestTopicsWithAi,
 } from "../services/topicSuggestService";
+import { assignActivitiesForEndedSession } from "../services/activityAssignService";
 
 const enforceChatAccess = async (userId: number, res: Response): Promise<boolean> => {
   const access = await checkUserChatAccess(userId);
@@ -1011,13 +1012,26 @@ export const endChatSession = async (req: AuthRequest, res: Response): Promise<v
         const isStoredThai = /[\u0E00-\u0E7F]/.test(existing.summaryDetail.overview);
         const wantsThai = locale === "th";
         if (isStoredThai === wantsThai) {
+          const assignedActivities = await assignActivitiesForEndedSession(
+            userId,
+            session.id,
+            session.topic,
+            session.messages.map((m: any) => ({
+              sender: String(m.sender),
+              message: m.message,
+            }))
+          );
           res.status(200).json({
             sessionId: session.id,
             topic: session.topic,
             status: "COMPLETED",
             summary: existing.summaryText,
-            summaryDetail: existing.summaryDetail,
-            result,
+            summaryDetail: {
+              ...existing.summaryDetail,
+              recommendedActivities: assignedActivities,
+            },
+            assignedActivities,
+            result: null,
             feedbackRating: session.feedbackRating ?? null,
           });
           return;
@@ -1025,22 +1039,24 @@ export const endChatSession = async (req: AuthRequest, res: Response): Promise<v
       }
     }
 
-    const scaleContext = result ? buildScaleContextForAI(result, locale) : undefined;
+    const mappedMessages = session.messages.map((m: any) => ({
+      sender: String(m.sender),
+      message: m.message,
+    }));
 
-    const summaryResult = await generateSessionSummary(
-      session.topic,
-      session.answers.map((a: any) => ({
-        questionNo: a.questionNo,
-        questionText: a.questionText,
-        answerText: a.answerText,
-      })),
-      session.messages.map((m: any) => ({
-        sender: String(m.sender),
-        message: m.message,
-      })),
-      locale,
-      scaleContext
-    );
+    const [summaryResult, assignedActivities] = await Promise.all([
+      generateSessionSummary(
+        session.topic,
+        session.answers.map((a: any) => ({
+          questionNo: a.questionNo,
+          questionText: a.questionText,
+          answerText: a.answerText,
+        })),
+        mappedMessages,
+        locale
+      ),
+      assignActivitiesForEndedSession(userId, session.id, session.topic, mappedMessages),
+    ]);
 
     const finalMood =
       session.overallMood === "SEVERE" ? "SEVERE" : summaryResult.severity_level;
@@ -1058,8 +1074,12 @@ export const endChatSession = async (req: AuthRequest, res: Response): Promise<v
       topic: session.topic,
       status: "COMPLETED",
       summary: summaryResult.overview,
-      summaryDetail: summaryResult,
-      result,
+      summaryDetail: {
+        ...summaryResult,
+        recommendedActivities: assignedActivities,
+      },
+      assignedActivities,
+      result: null,
       feedbackRating: session.feedbackRating ?? null,
     });
   } catch (error) {
