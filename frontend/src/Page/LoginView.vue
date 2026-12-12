@@ -196,7 +196,12 @@ const handleLogin = async () => {
       // ทุก role (รวมถึง ADMIN) ไปหน้า Home — แอดมินเข้า Dashboard ได้จากเมนู "Admin Dashboard" บน navbar
       // ถ้ามี redirect (เช่น มาจากปุ่มเริ่มต้นใช้งาน) ให้กลับไปหน้านั้น ไม่งั้นไปหน้า Home
       const redirect = router.currentRoute.value.query.redirect;
-      router.push(typeof redirect === 'string' && redirect.startsWith('/') ? redirect : '/');
+      const isSafeRedirect =
+        typeof redirect === 'string' &&
+        redirect.startsWith('/') &&
+        !redirect.startsWith('//') &&
+        !redirect.startsWith('/\\');
+      router.push(isSafeRedirect ? redirect : '/');
       
     } else {
       errorMessage.value = result.message

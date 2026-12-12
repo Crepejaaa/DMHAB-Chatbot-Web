@@ -152,7 +152,7 @@ router.beforeEach((to, from) => {
   }
 
   if (authRequired && !authStore.isAuthenticated) {
-    return '/login';
+    return { path: '/login', query: { redirect: to.fullPath } };
   }
 
   return true;
