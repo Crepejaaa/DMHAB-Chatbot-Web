@@ -446,8 +446,6 @@ export const createTestResult = async (req: AuthRequest, res: Response): Promise
       assessmentType,
       answers,
       extraAnswers,
-      totalScore: clientTotalScore,
-      interpretation: clientInterpretation,
     } = req.body || {};
     const userId = Number(req.user?.userId);
 
@@ -476,18 +474,8 @@ export const createTestResult = async (req: AuthRequest, res: Response): Promise
       resolvedTotalScore = scored.totalScore;
       resolvedInterpretation = scored.interpretation;
     } else {
-      if (!Number.isInteger(clientTotalScore) || clientTotalScore < 0 || clientTotalScore > 27) {
-        res.status(400).json({ error: "คะแนนแบบประเมินไม่ถูกต้อง" });
-        return;
-      }
-
-      if (typeof clientInterpretation !== "string" || !clientInterpretation.trim()) {
-        res.status(400).json({ error: "กรุณาระบุผลการประเมิน" });
-        return;
-      }
-
-      resolvedTotalScore = clientTotalScore;
-      resolvedInterpretation = clientInterpretation.trim();
+      res.status(400).json({ error: "ประเภทแบบประเมินไม่ถูกต้อง" });
+      return;
     }
 
     const newResult = await prisma.testResult.create({
