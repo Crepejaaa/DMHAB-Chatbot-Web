@@ -385,6 +385,66 @@
       </div>
     </div>
 
+    <!-- 14-Day DASS-21 Retake Prompt Modal (never shown to permanently blocked users) -->
+    <div
+      v-if="showDassRetakeModal && !isBlockedByReferral"
+      class="fixed inset-0 z-[112] overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dass-retake-title"
+    >
+      <div class="flex min-h-screen items-center justify-center p-3 sm:p-4">
+        <div
+          class="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px]"
+          aria-hidden="true"
+          @click="dismissDassRetakeForToday"
+        ></div>
+
+        <div
+          :class="[
+            'relative z-10 w-full max-w-md rounded-2xl border p-5 shadow-2xl space-y-4 transition-colors',
+            isDarkMode
+              ? 'bg-[#0f172a] border-teal-700/80 text-slate-100'
+              : 'bg-white border-teal-200 text-slate-900'
+          ]"
+        >
+          <div class="space-y-1.5">
+            <h2
+              id="dass-retake-title"
+              :class="['text-base sm:text-lg font-extrabold leading-snug', isDarkMode ? 'text-teal-200' : 'text-[#045F54]']"
+            >
+              {{ $t('chat.topicPicker.dassRetake.title') }}
+            </h2>
+            <p :class="['text-xs sm:text-sm leading-relaxed', isDarkMode ? 'text-slate-300' : 'text-slate-600']">
+              {{ $t('chat.topicPicker.dassRetake.body') }}
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2 pt-1">
+            <button
+              type="button"
+              @click="$router.push('/assessment')"
+              class="inline-flex w-full sm:flex-1 justify-center rounded-xl bg-[#0D9488] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[#045F54] transition-colors cursor-pointer"
+            >
+              {{ $t('chat.topicPicker.dassRetake.takeNowBtn') }}
+            </button>
+            <button
+              type="button"
+              @click="dismissDassRetakeForToday"
+              :class="[
+                'inline-flex w-full sm:flex-1 justify-center rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
+                isDarkMode
+                  ? 'bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700'
+                  : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+              ]"
+            >
+              {{ $t('chat.topicPicker.dassRetake.laterBtn') }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Permanent Referral Block Modal (no chat button) -->
     <ReferralModal :show="isBlockedByReferral" :closable="false">
       <template #actions>
@@ -450,6 +510,31 @@ const recentSessionId = ref(null)
 const historyCount = ref(0)
 const isCheckingAccess = ref(true)
 const isBlockedByReferral = ref(false)
+const showDassRetakeModal = ref(false)
+
+const DASS_RETAKE_DISMISSED_KEY = 'phuenjai_dass_retake_dismissed_date'
+const getTodayLocalDateKey = () => {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+const isDassRetakeDismissedToday = () => {
+  try {
+    return localStorage.getItem(DASS_RETAKE_DISMISSED_KEY) === getTodayLocalDateKey()
+  } catch {
+    return false
+  }
+}
+
+const dismissDassRetakeForToday = () => {
+  try {
+    localStorage.setItem(DASS_RETAKE_DISMISSED_KEY, getTodayLocalDateKey())
+  } catch {}
+  showDassRetakeModal.value = false
+}
 
 // Helper modal state
 const showHelperModal = ref(false)
@@ -594,6 +679,10 @@ onMounted(async () => {
       } else if (accessRes.data.error === 'CHAT_NEEDS_ASSESSMENT') {
         router.replace(accessRes.data.target || '/assessment')
         return
+      }
+    } else if (accessRes.data?.allowed === true && accessRes.data?.dassRetakeDue === true) {
+      if (!isDassRetakeDismissedToday()) {
+        showDassRetakeModal.value = true
       }
     }
 

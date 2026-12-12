@@ -63,7 +63,12 @@ export const getChatAccess = async (req: AuthRequest, res: Response): Promise<vo
 
     const access = await checkUserChatAccess(userId);
     if (access.allowed === true) {
-      res.json({ allowed: true, chatLevel: access.chatLevel });
+      res.json({
+        allowed: true,
+        chatLevel: access.chatLevel,
+        dassRetakeDue: Boolean(access.dassRetakeDue),
+        lastDassAt: access.lastDassAt ?? null,
+      });
       return;
     }
 

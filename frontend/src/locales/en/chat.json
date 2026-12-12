@@ -67,6 +67,12 @@
       "historyBtn": "View past conversations",
       "startHint": "Tap to start chatting",
       "backHome": "Back to Home",
+      "dassRetake": {
+        "title": "It's been 14 days — want to update your DASS-21?",
+        "body": "It has been more than 14 days since your last DASS-21 screening. Retaking it helps track how you've been doing (new results may change recommendations).",
+        "takeNowBtn": "Take assessment now",
+        "laterBtn": "Later"
+      },
       "helper": {
         "openBtn": "Not sure? Let Nong Mook help choose",
         "question": "What has been stressing you out lately?",
