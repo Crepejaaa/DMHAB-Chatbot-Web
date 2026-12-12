@@ -13,10 +13,12 @@ import {
   SessionSummaryResult,
 } from "../services/groqService";
 import {
+  buildFollowUpActivityContext,
   buildScaleContextForAI,
   buildScaleQuestionPayload,
   determineSessionMode,
   finalizeScales,
+  getPreviousEndedSessionActivities,
   getSessionScaleResult,
 } from "../services/scaleFlowService";
 import {
@@ -239,24 +241,52 @@ export const startChatSession = async (req: AuthRequest, res: Response): Promise
       return;
     }
 
-    const { mode, lastResult, nextFollowUpDate } = await determineSessionMode(userId, topic);
-    const phase = mode === "CHAT_ONLY" ? "FREE_CHAT" : "OPENING";
+    const {
+      mode,
+      lastResult,
+      nextFollowUpDate,
+      previousSessionDate,
+      previousActivities = [],
+    } = await determineSessionMode(userId, topic);
+    // ตัดแบบวัดในแชทออกทั้งหมด — เริ่มที่ FREE_CHAT ทันที
+    const phase = "FREE_CHAT";
     const greetingText = getLocalizedGreeting(topic, locale);
 
     let initialBotText = greetingText;
-    if (mode === "FOLLOW_UP" && lastResult) {
-      const formattedDate = formatLocalizedDate(lastResult.date, locale);
-      const st5Interp = interpretST5(lastResult.st5.total);
-      const who5Interp = interpretWHO5(lastResult.who5.raw);
-      initialBotText =
-        locale === "en"
-          ? `Welcome back! Last time on ${formattedDate}, your stress level was "${st5Interp.labelEn}" and your well-being was "${who5Interp.labelEn}". How have things been going for you recently?`
-          : `ยินดีต้อนรับกลับค่ะ ครั้งก่อนเมื่อวันที่ ${formattedDate} ผลความเครียดอยู่ที่ "${st5Interp.labelTh}" และผลสุขภาวะอยู่ที่ "${who5Interp.labelTh}" ช่วงที่ผ่านมาเป็นอย่างไรบ้างคะ`;
+    if (mode === "FOLLOW_UP" && previousSessionDate) {
+      const formattedDate = formatLocalizedDate(previousSessionDate, locale);
+      const checkedList = previousActivities.filter((a) => a.checkedDays > 0);
+      if (checkedList.length > 0) {
+        const activitySummary = checkedList
+          .map((a) =>
+            locale === "en"
+              ? `"${a.nameEn}" (${a.checkedDays} day${a.checkedDays > 1 ? "s" : ""})`
+              : `"${a.nameTh}" (${a.checkedDays} วัน)`
+          )
+          .join(locale === "en" ? ", " : " และ ");
+        initialBotText =
+          locale === "en"
+            ? `Welcome back! Since our last chat on ${formattedDate}, I noticed you checked off ${activitySummary}. How have things been going, and how did those activities feel for you?`
+            : `ยินดีต้อนรับกลับค่ะ จากครั้งก่อนเมื่อวันที่ ${formattedDate} น้องมุกเห็นว่าคุณได้ลองทำกิจกรรม ${activitySummary} ไปแล้วด้วย ช่วงที่ผ่านมาเป็นอย่างไรบ้างคะ ทำกิจกรรมแล้วรู้สึกอย่างไรบ้างเล่าให้น้องมุกฟังได้เลยนะคะ`;
+      } else if (previousActivities.length > 0) {
+        const names = previousActivities
+          .map((a) => (locale === "en" ? `"${a.nameEn}"` : `"${a.nameTh}"`))
+          .join(locale === "en" ? ", " : " และ ");
+        initialBotText =
+          locale === "en"
+            ? `Welcome back! Since our last chat on ${formattedDate}, how have things been going for you? Did you get a chance to try ${names}?`
+            : `ยินดีต้อนรับกลับค่ะ จากครั้งก่อนเมื่อวันที่ ${formattedDate} ช่วงที่ผ่านมาเป็นอย่างไรบ้างคะ ได้ลองทำกิจกรรม ${names} บ้างไหมคะ เล่าให้น้องมุกฟังได้เสมอเลยนะคะ`;
+      } else {
+        initialBotText =
+          locale === "en"
+            ? `Welcome back! Since our last chat on ${formattedDate}, how have things been going for you recently?`
+            : `ยินดีต้อนรับกลับค่ะ จากครั้งก่อนเมื่อวันที่ ${formattedDate} ช่วงที่ผ่านมาเป็นอย่างไรบ้างคะ เล่าให้น้องมุกฟังได้เลยนะคะ`;
+      }
     } else if (mode === "CHAT_ONLY" && nextFollowUpDate) {
       const formattedNextDate = formatLocalizedDate(nextFollowUpDate, locale);
       initialBotText =
         locale === "en"
-          ? `${greetingText}\n\nYour next check-in for this topic is on ${formattedNextDate}.`
+          ? `${greetingText}\n\nYour next 14-day follow-up for this topic is on ${formattedNextDate}.`
           : `${greetingText}\n\nรอบติดตามผลครั้งถัดไปของหัวข้อนี้คือวันที่ ${formattedNextDate} นะคะ`;
     }
 
@@ -278,15 +308,7 @@ export const startChatSession = async (req: AuthRequest, res: Response): Promise
       },
     });
 
-    const bounds = getOpeningBounds(mode);
-    const opening =
-      mode === "CHAT_ONLY"
-        ? null
-        : {
-            turns: 0,
-            min: bounds.min,
-            max: bounds.max,
-          };
+    const opening = null;
 
     res.status(201).json({
       session: {
@@ -558,6 +580,9 @@ export const startScale = async (req: AuthRequest, res: Response): Promise<void>
       return;
     }
 
+    res.status(410).json({ error: "IN_CHAT_SCALE_REMOVED" });
+    return;
+
     const sessionId = Number(req.params.id);
     if (!Number.isInteger(sessionId) || sessionId <= 0) {
       res.status(400).json({ error: "รหัสเซสชันไม่ถูกต้อง" });
@@ -634,6 +659,9 @@ export const declineScale = async (req: AuthRequest, res: Response): Promise<voi
     if (!(await enforceChatAccess(userId, res))) {
       return;
     }
+
+    res.status(410).json({ error: "IN_CHAT_SCALE_REMOVED" });
+    return;
 
     const sessionId = Number(req.params.id);
     if (!Number.isInteger(sessionId) || sessionId <= 0) {
@@ -717,6 +745,9 @@ export const answerScale = async (req: AuthRequest, res: Response): Promise<void
     if (!(await enforceChatAccess(userId, res))) {
       return;
     }
+
+    res.status(410).json({ error: "IN_CHAT_SCALE_REMOVED" });
+    return;
 
     const sessionId = Number(req.params.id);
     if (!Number.isInteger(sessionId) || sessionId <= 0) {
@@ -1238,12 +1269,7 @@ export const sendMessage = async (req: AuthRequest, res: Response): Promise<void
       return;
     }
 
-    // ช่วงแบบวัดรับเฉพาะปุ่ม: ตอบ 409 และไม่บันทึกข้อความ
-    if (session.phase === "SCALE") {
-      res.status(409).json({ error: "SCALE_IN_PROGRESS" });
-      return;
-    }
-
+    // ตัดแบบวัดในแชทออกแล้ว — ไม่บล็อก phase SCALE เดิม
     // บันทึกข้อความของ USER ลง ChatMessage
     const savedUserMsg = await prisma.chatMessage.create({
       data: {
@@ -1354,179 +1380,19 @@ export const sendMessage = async (req: AuthRequest, res: Response): Promise<void
     }
 
     // =========================================================
-    // กรณีที่ 2: เซสชันแบบใหม่ — ช่วง OPENING หรือ OFFER
-    // =========================================================
-    const bounds = getOpeningBounds(session.mode);
-    let currentPhase = session.phase || "FREE_CHAT";
-
-    if (currentPhase === "OPENING" || currentPhase === "OFFER") {
-      // 2.1 หากตรวจพบคำเสี่ยงวิกฤต -> ตอบกรณีวิกฤต, ตั้ง overallMood = SEVERE, phase = FREE_CHAT, crisis = true
-      if (crisisDetected) {
-        const aiMessages = orderedHistory.map((msg: any) => ({
-          role: (String(msg.sender) === "USER" ? "user" : "assistant") as "user" | "assistant",
-          content: msg.message,
-        }));
-
-        let aiResponse: AIResponse;
-        try {
-          aiResponse = await generateChatResponse(aiMessages, session.topic, locale);
-        } catch {
-          aiResponse = buildCrisisFallbackAIResponse(locale);
-        }
-        aiResponse.severity_level = "SEVERE";
-        aiResponse.reply_message = appendCrisisHotlineNotice(aiResponse.reply_message, locale);
-
-        const savedBotMsg = await prisma.chatMessage.create({
-          data: {
-            sessionId: session.id,
-            sender: "BOT",
-            message: aiResponse.reply_message,
-          },
-        });
-
-        await prisma.chatSession.update({
-          where: { id: session.id },
-          data: {
-            overallMood: "SEVERE",
-            phase: "FREE_CHAT",
-          },
-        });
-
-        res.status(200).json({
-          reply: aiResponse.reply_message,
-          userMessageId: savedUserMsg.id,
-          botMessageId: savedBotMsg.id,
-          sessionId: session.id,
-          mode: session.mode,
-          phase: "FREE_CHAT",
-          opening: {
-            turns: session.openingTurns ?? 0,
-            min: bounds.min,
-            max: bounds.max,
-          },
-          offerScale: false,
-          crisis: true,
-          assessment_status: "IN_PROGRESS",
-          severity_level: "SEVERE",
-        });
-        return;
-      }
-
-      const newTurns = (session.openingTurns ?? 0) + 1;
-
-      // 2.2 กรณี openingTurns > max (เผื่อหลุดมา) -> ตั้งเป็น FREE_CHAT
-      if (newTurns > bounds.max) {
-        await prisma.chatSession.update({
-          where: { id: session.id },
-          data: { phase: "FREE_CHAT" },
-        });
-        currentPhase = "FREE_CHAT";
-      } else {
-        // 2.3 เรียก AI ด้วย buildOpeningInstruction
-        const aiMessages = orderedHistory.map((msg: any) => ({
-          role: (String(msg.sender) === "USER" ? "user" : "assistant") as "user" | "assistant",
-          content: msg.message,
-        }));
-
-        const extraSystem = buildOpeningInstruction(session.mode, locale);
-        const aiResponse = await generateChatResponse(
-          aiMessages,
-          session.topic,
-          locale,
-          extraSystem
-        );
-
-        const shouldOffer =
-          newTurns >= bounds.max ||
-          (newTurns >= bounds.min && aiResponse.ready_for_scale === true);
-
-        const offerPromptText =
-          locale === "en"
-            ? "Thank you for sharing with me. If you're up for it, shall we do a quick 10-question check-in? It'll help Nong Mook understand you better and give more tailored suggestions."
-            : "ขอบคุณที่เล่าให้ฟังนะคะ ถ้าพร้อม เราลองเช็กใจสั้น ๆ 10 ข้อกันไหมคะ น้องมุกจะได้เข้าใจคุณมากขึ้นและแนะนำได้ตรงขึ้นค่ะ";
-
-        const replyText = shouldOffer
-          ? `${aiResponse.reply_message}\n\n${offerPromptText}`
-          : aiResponse.reply_message;
-        const nextPhase = shouldOffer ? "OFFER" : "OPENING";
-
-        const savedBotMsg = await prisma.chatMessage.create({
-          data: {
-            sessionId: session.id,
-            sender: "BOT",
-            message: replyText,
-          },
-        });
-
-        await prisma.chatSession.update({
-          where: { id: session.id },
-          data: {
-            openingTurns: newTurns,
-            phase: nextPhase,
-            ...(aiResponse.severity_level && aiResponse.severity_level !== "PENDING"
-              ? { overallMood: aiResponse.severity_level }
-              : {}),
-          },
-        });
-
-        res.status(200).json({
-          reply: replyText,
-          userMessageId: savedUserMsg.id,
-          botMessageId: savedBotMsg.id,
-          sessionId: session.id,
-          mode: session.mode,
-          phase: nextPhase,
-          opening: {
-            turns: newTurns,
-            min: bounds.min,
-            max: bounds.max,
-          },
-          offerScale: shouldOffer,
-          crisis: false,
-          assessment_status: "IN_PROGRESS",
-          severity_level: aiResponse.severity_level,
-        });
-        return;
-      }
-    }
-
-    // =========================================================
-    // กรณีที่ 3: เซสชันแบบใหม่ — ช่วง FREE_CHAT
+    // แชทปกติ (FREE_CHAT — ตัดแบบวัด ST-5/WHO-5 ในแชทออกแล้ว)
+    // หากเป็นโหมด FOLLOW_UP (ครบ 14 วัน) จะส่งบริบทกิจกรรมที่ติ๊กจากเซสชันก่อนให้ AI
     // =========================================================
     const aiMessages: { role: "system" | "user" | "assistant"; content: string }[] = [];
 
-    const scaleResult = await getSessionScaleResult(
-      {
-        id: session.id,
-        userId: session.userId,
-        topic: session.topic,
-        mode: session.mode,
-      },
-      locale
-    );
-
-    if (scaleResult) {
-      const topicConfig = getTopicConfig(session.topic);
-      const scaleContext = buildScaleContextForAI(scaleResult, locale);
-      aiMessages.push({
-        role: "user",
-        content:
-          locale === "en"
-            ? `[User Assessment Context — Topic: ${topicConfig.key}]\n${scaleContext}\n\nPlease listen empathetically, reflect the user's feelings warmly on this topic, and continue the conversation naturally in English only (do not mention raw numeric scores).`
-            : `[บริบทผลแบบวัดของผู้ใช้ — หัวข้อ: ${topicConfig.labelTh}]\n${scaleContext}\n\nกรุณารับฟัง สะท้อนความรู้สึกอย่างอบอุ่นสอดคล้องกับผลแบบวัดและหัวข้อนี้ และชวนพูดคุยต่ออย่างเป็นธรรมชาติ (ห้ามแสดงตัวเลขคะแนนดิบ)`,
-      });
-      aiMessages.push({
-        role: "assistant",
-        content: JSON.stringify({
-          reply_message:
-            locale === "en"
-              ? "Understood. Nong Mook Huang Yai is ready to listen and support you warmly."
-              : "รับทราบค่ะ น้องมุกห่วงใยพร้อมรับฟังและดูแลใจอย่างอบอุ่นค่ะ",
-          assessment_status: "IN_PROGRESS",
-          severity_level: "PENDING",
-          suggested_category: "NONE",
-        }),
-      });
+    let extraSystemInstruction: string | undefined;
+    if (session.mode === "FOLLOW_UP" && session.topic) {
+      const prevInfo = await getPreviousEndedSessionActivities(
+        session.userId,
+        session.topic,
+        session.id
+      );
+      extraSystemInstruction = buildFollowUpActivityContext(prevInfo.activities, locale);
     }
 
     for (const msg of orderedHistory) {
@@ -1538,7 +1404,12 @@ export const sendMessage = async (req: AuthRequest, res: Response): Promise<void
 
     let aiResponse: AIResponse;
     try {
-      aiResponse = await generateChatResponse(aiMessages, session.topic, locale);
+      aiResponse = await generateChatResponse(
+        aiMessages,
+        session.topic,
+        locale,
+        extraSystemInstruction
+      );
     } catch (groqErr) {
       if (crisisDetected) {
         aiResponse = buildCrisisFallbackAIResponse(locale);
