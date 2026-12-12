@@ -154,8 +154,67 @@
 
         <div class="p-6 md:p-8 space-y-8">
 
+          <!-- แถบลำดับขั้น 1-2-3 (แสดงความคืบหน้าและเครื่องหมายถูกเมื่อทำแล้ว) -->
+          <div
+            :class="[
+              'grid grid-cols-3 gap-2 rounded-2xl border p-2.5 sm:p-3',
+              isDarkMode ? 'bg-slate-800/70 border-slate-700' : 'bg-teal-50/60 border-teal-100'
+            ]"
+          >
+            <a
+              href="#checkin-step-1"
+              :class="[
+                'flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors',
+                step1Done
+                  ? (isDarkMode ? 'bg-emerald-950/70 text-emerald-200 border border-emerald-700/70' : 'bg-emerald-100/80 text-emerald-900 border border-emerald-200')
+                  : (isDarkMode ? 'bg-slate-900/60 text-slate-300 border border-slate-700' : 'bg-white text-slate-700 border border-slate-200')
+              ]"
+            >
+              <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px] font-extrabold"
+                :class="step1Done ? 'bg-emerald-600 text-white' : 'bg-[#0D9488] text-white'">
+                <svg v-if="step1Done" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+                <span v-else>1</span>
+              </span>
+              <span class="truncate">{{ $t('checkin.steps.step1') }}</span>
+            </a>
+
+            <a
+              href="#checkin-step-2"
+              :class="[
+                'flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors',
+                step2Done
+                  ? (isDarkMode ? 'bg-emerald-950/70 text-emerald-200 border border-emerald-700/70' : 'bg-emerald-100/80 text-emerald-900 border border-emerald-200')
+                  : (isDarkMode ? 'bg-slate-900/60 text-slate-300 border border-slate-700' : 'bg-white text-slate-700 border border-slate-200')
+              ]"
+            >
+              <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px] font-extrabold"
+                :class="step2Done ? 'bg-emerald-600 text-white' : 'bg-[#0D9488] text-white'">
+                <svg v-if="step2Done" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+                <span v-else>2</span>
+              </span>
+              <span class="truncate">{{ $t('checkin.steps.step2') }}</span>
+            </a>
+
+            <a
+              href="#checkin-step-3"
+              :class="[
+                'flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors',
+                step3Done
+                  ? (isDarkMode ? 'bg-emerald-950/70 text-emerald-200 border border-emerald-700/70' : 'bg-emerald-100/80 text-emerald-900 border border-emerald-200')
+                  : (isDarkMode ? 'bg-slate-900/60 text-slate-300 border border-slate-700' : 'bg-white text-slate-700 border border-slate-200')
+              ]"
+            >
+              <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px] font-extrabold"
+                :class="step3Done ? 'bg-emerald-600 text-white' : 'bg-[#0D9488] text-white'">
+                <svg v-if="step3Done" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+                <span v-else>3</span>
+              </span>
+              <span class="truncate">{{ $t('checkin.steps.step3') }}</span>
+            </a>
+          </div>
+
           <!-- 1. Mood Cards Selector (5 Levels - Clean SVG Icons) -->
-          <div>
+          <div id="checkin-step-1">
             <div class="flex items-center justify-between mb-4">
               <label :class="['text-sm font-bold flex items-center gap-2', isDarkMode ? 'text-slate-200' : 'text-slate-800']">
                 <span class="w-2 h-2 rounded-full bg-[#0D9488]"></span>
@@ -410,14 +469,149 @@
             </div>
           </div>
 
-          <!-- 4. Reflection Note -->
-          <div class="space-y-2 pt-2 border-t" :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-100'">
-            <div class="flex items-center justify-between">
+          <!-- STEP 2: กิจกรรมของฉัน (จากแชท — การ์ดเด่นพร้อมไอคอนตาม 3 กลุ่ม ติ๊กรายวัน และปุ่มดูวิดีโอ) -->
+          <div
+            id="checkin-step-2"
+            class="space-y-3 pt-4 border-t"
+            :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-100'"
+          >
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <label :class="['text-sm font-bold flex items-center gap-2', isDarkMode ? 'text-slate-200' : 'text-slate-800']">
+                <span class="w-5 h-5 rounded-full bg-[#0D9488] text-white text-[11px] font-extrabold inline-flex items-center justify-center">2</span>
+                <span>{{ $t('checkin.myActivities.title') }}</span>
+              </label>
+              <span class="text-[11px] text-slate-400">{{ $t('checkin.myActivities.subtitle') }}</span>
+            </div>
+
+            <div
+              v-if="myActivities.length === 0"
+              :class="[
+                'rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs',
+                isDarkMode ? 'bg-slate-800/50 border-slate-700 text-slate-300' : 'bg-teal-50/50 border-teal-100 text-slate-600'
+              ]"
+            >
+              <span>{{ $t('checkin.myActivities.emptyText') }}</span>
+              <button
+                type="button"
+                @click="$router.push('/chat/topics')"
+                class="shrink-0 px-4 py-2 rounded-full bg-[#0D9488] hover:bg-[#045F54] text-white font-semibold transition-colors cursor-pointer"
+              >
+                {{ $t('checkin.myActivities.goToChatBtn') }}
+              </button>
+            </div>
+
+            <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div
+                v-for="item in myActivities"
+                :key="'step2-' + item.id"
+                :class="[
+                  'rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 transition-all',
+                  item.loggedToday
+                    ? (isDarkMode ? 'bg-emerald-950/40 border-emerald-600/80' : 'bg-emerald-50/70 border-emerald-400')
+                    : (isDarkMode ? 'bg-slate-800/70 border-slate-700' : 'bg-white border-teal-100 shadow-sm')
+                ]"
+              >
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span
+                      :class="[
+                        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold border',
+                        item.group === 'PHYSICAL'
+                          ? (isDarkMode ? 'bg-sky-950 border-sky-700 text-sky-200' : 'bg-sky-50 border-sky-200 text-sky-800')
+                          : item.group === 'HANDS_ON'
+                            ? (isDarkMode ? 'bg-amber-950 border-amber-700 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-800')
+                            : (isDarkMode ? 'bg-teal-950 border-teal-700 text-teal-200' : 'bg-teal-50 border-teal-200 text-[#045F54]')
+                      ]"
+                    >
+                      <svg v-if="item.group === 'PHYSICAL'" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                      <svg v-else-if="item.group === 'HANDS_ON'" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
+                      <svg v-else class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+                      <span>{{ $t(`checkin.activityGroup.${item.group || 'STRESS_RELIEF'}`) }}</span>
+                    </span>
+                    <span class="text-[11px] font-semibold text-slate-400">
+                      {{ $t('checkin.myActivities.completedDays', { n: item.completedDaysCount || 0 }) }}
+                    </span>
+                  </div>
+
+                  <p :class="['text-sm font-bold leading-snug', isDarkMode ? 'text-slate-100' : 'text-slate-900']">
+                    {{ locale === 'en' ? (item.nameEn || item.nameTh) : (item.nameTh || item.nameEn) }}
+                  </p>
+                  <p :class="['text-xs leading-relaxed', isDarkMode ? 'text-slate-300' : 'text-slate-600']">
+                    {{ locale === 'en' ? (item.howToEn || item.howToTh) : (item.howToTh || item.howToEn) }}
+                  </p>
+
+                  <!-- ปุ่มลิงก์วิดีโอ YouTube กรมสุขภาพจิต (เปิดแท็บใหม่) -->
+                  <div v-if="item.media && item.media.length > 0" class="flex flex-wrap gap-1.5 pt-1">
+                    <a
+                      v-for="(m, mIdx) in item.media"
+                      :key="m.url || mIdx"
+                      :href="m.url"
+                      target="_blank"
+                      rel="noopener"
+                      :class="[
+                        'inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors',
+                        isDarkMode
+                          ? 'bg-rose-950/60 border-rose-700 text-rose-200 hover:bg-rose-900/70'
+                          : 'bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100'
+                      ]"
+                    >
+                      <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                      <span>{{ item.media.length === 1 ? $t('checkin.watchVideo') : (locale === 'en' ? (m.labelEn || m.label) : m.label) }}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  :disabled="Boolean(togglingActivityMap[item.id])"
+                  @click="toggleActivityLogToday(item)"
+                  :class="[
+                    'w-full inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer disabled:opacity-50',
+                    item.loggedToday
+                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
+                      : 'bg-[#0D9488] hover:bg-[#045F54] text-white shadow-sm'
+                  ]"
+                >
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>{{ item.loggedToday ? $t('checkin.myActivities.checkedTodayBtn') : $t('checkin.myActivities.checkTodayBtn') }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Reflection Note (STEP 3) -->
+          <div id="checkin-step-3" class="space-y-2 pt-2 border-t" :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-100'">
+            <div class="flex items-center justify-between gap-2">
               <label :class="['text-sm font-bold flex items-center gap-2', isDarkMode ? 'text-slate-200' : 'text-slate-800']">
                 <span class="w-2 h-2 rounded-full bg-[#0D9488]"></span>
                 {{ $t('checkin.noteLabel') }}
               </label>
-              <span class="text-[11px] text-slate-400">{{ noteText.length }}/500</span>
+              <div class="flex items-center gap-2">
+                <button
+                  v-if="speechRecognitionSupported"
+                  type="button"
+                  @click="toggleNoteRecording"
+                  :aria-pressed="isRecordingNote"
+                  :title="isRecordingNote ? $t('checkin.micListening') : $t('checkin.micStart')"
+                  :class="[
+                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all cursor-pointer',
+                    isRecordingNote
+                      ? 'border-rose-500 bg-rose-500 text-white shadow-sm animate-pulse'
+                      : isDarkMode
+                        ? 'border-slate-600 bg-slate-800 text-teal-300 hover:border-teal-500'
+                        : 'border-teal-200 bg-teal-50 text-[#045F54] hover:bg-teal-100'
+                  ]"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                  </svg>
+                  <span>{{ isRecordingNote ? $t('checkin.micListening') : $t('checkin.micStart') }}</span>
+                </button>
+                <span class="text-[11px] text-slate-400">{{ noteText.length }}/500</span>
+              </div>
             </div>
 
             <textarea
@@ -430,6 +624,13 @@
                 isDarkMode ? 'bg-slate-800/60 border-slate-700 text-white placeholder-slate-500' : 'bg-slate-50 border-slate-200 text-slate-800 placeholder-slate-400'
               ]"
             ></textarea>
+            <p
+              v-if="noteMicError"
+              role="alert"
+              :class="['text-xs leading-relaxed', isDarkMode ? 'text-amber-300' : 'text-amber-700']"
+            >
+              {{ noteMicError }}
+            </p>
           </div>
 
           <!-- 5. Submit / Save Button -->
@@ -1191,7 +1392,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, inject } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, inject } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import axios from '../api/axios'
@@ -1413,6 +1614,75 @@ const activitiesCatalog = ref([...DEFAULT_ACTIVITIES])
 const selectedMoodId    = ref(4)
 const selectedMood      = computed(() => moodOptions.value.find(m => m.id === selectedMoodId.value) || moodOptions.value[1])
 const noteText          = ref('')
+const isRecordingNote   = ref(false)
+const noteMicError      = ref('')
+const SpeechRecognitionAPI =
+  typeof window !== 'undefined'
+    ? (window.SpeechRecognition || window.webkitSpeechRecognition || null)
+    : null
+const speechRecognitionSupported = Boolean(SpeechRecognitionAPI)
+let noteRecognition = null
+
+if (SpeechRecognitionAPI) {
+  noteRecognition = new SpeechRecognitionAPI()
+  noteRecognition.continuous = false
+  noteRecognition.interimResults = false
+  noteRecognition.lang = locale.value === 'en' ? 'en-US' : 'th-TH'
+
+  noteRecognition.onresult = (event) => {
+    const transcript = (event?.results?.[0]?.[0]?.transcript || '').trim()
+    if (transcript) {
+      const prefix = noteText.value && !/\s$/.test(noteText.value) ? ' ' : ''
+      noteText.value = `${noteText.value}${prefix}${transcript}`.slice(0, 500)
+    }
+    noteMicError.value = ''
+    isRecordingNote.value = false
+  }
+
+  noteRecognition.onerror = (event) => {
+    const code = event?.error
+    if (code === 'not-allowed' || code === 'service-not-allowed') {
+      noteMicError.value = t('checkin.micDenied')
+    } else if (code !== 'aborted' && code !== 'no-speech') {
+      noteMicError.value = t('checkin.micError')
+    }
+    isRecordingNote.value = false
+  }
+
+  noteRecognition.onend = () => {
+    isRecordingNote.value = false
+  }
+}
+
+watch(locale, (nextLocale) => {
+  if (noteRecognition) {
+    noteRecognition.lang = nextLocale === 'en' ? 'en-US' : 'th-TH'
+  }
+})
+
+const toggleNoteRecording = () => {
+  if (!noteRecognition) return
+  noteMicError.value = ''
+  if (isRecordingNote.value) {
+    noteRecognition.stop()
+    isRecordingNote.value = false
+  } else {
+    try {
+      noteRecognition.lang = locale.value === 'en' ? 'en-US' : 'th-TH'
+      noteRecognition.start()
+      isRecordingNote.value = true
+    } catch {
+      noteMicError.value = t('checkin.micError')
+      isRecordingNote.value = false
+    }
+  }
+}
+
+onUnmounted(() => {
+  if (noteRecognition && isRecordingNote.value) {
+    try { noteRecognition.stop() } catch {}
+  }
+})
 const selectedTags      = ref([])
 const checkinHistory    = ref([])
 const todayCheckin      = ref(null)
@@ -1424,6 +1694,9 @@ const showClearAllModal = ref(false)
 
 // "สิ่งเล็ก ๆ ที่ลองทำ" (UserActivity) State
 const myActivities             = ref([])
+const step1Done = computed(() => Boolean(selectedMoodId.value))
+const step2Done = computed(() => myActivities.value.some((a) => Boolean(a.loggedToday)))
+const step3Done = computed(() => noteText.value.trim().length > 0)
 const myActivitiesToday        = ref('')
 const myActivitiesLoadError    = ref(false)
 const showActivityHistory      = ref(false)

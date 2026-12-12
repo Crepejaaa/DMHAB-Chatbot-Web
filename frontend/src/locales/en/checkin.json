@@ -9,6 +9,21 @@
     "moreDetail": "Tell us a bit more",
     "noteLabel": "Short note (optional)",
     "notePlaceholder": "Share what happened today or anything on your mind...",
+    "micStart": "Voice input",
+    "micListening": "Listening... tap to stop",
+    "micDenied": "Microphone access was denied. Please allow microphone permission in your browser address bar / site settings and try again.",
+    "micError": "Could not capture voice right now. Please try again.",
+    "steps": {
+      "step1": "Today's mood",
+      "step2": "My activities",
+      "step3": "Short note"
+    },
+    "activityGroup": {
+      "PHYSICAL": "Physical care",
+      "STRESS_RELIEF": "Stress relief",
+      "HANDS_ON": "Hands-on"
+    },
+    "watchVideo": "Watch video",
     "activitiesToday": "Activities & highlights today",
     "updateCheckin": "Update today's check-in",
     "saveCheckin": "Save check-in",

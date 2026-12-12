@@ -261,17 +261,44 @@ test("evaluateChatAccessFromResults: strict priority order", () => {
   );
 
   // 4. DASS depression Normal even when anxiety=Extremely severe, stress=Severe -> allowed (level 1)
-  assert.deepEqual(
-    evaluateChatAccessFromResults([
+  const dayMs = 24 * 60 * 60 * 1000;
+  const dassDate = new Date("2026-01-01T00:00:00Z");
+  const res4 = evaluateChatAccessFromResults(
+    [
       makeRow(
         1,
         15,
         "DASS-21 | ภาวะซึมเศร้า: ปกติ | ภาวะวิตกกังวล: รุนแรงมาก | ความเครียด: รุนแรง",
         "2026-01-01T00:00:00Z"
       ),
-    ]),
-    { allowed: true, chatLevel: 1 }
+    ],
+    dassDate.getTime() + 13 * dayMs
   );
+  assert.deepEqual(res4, {
+    allowed: true,
+    chatLevel: 1,
+    dassRetakeDue: false,
+    lastDassAt: "2026-01-01T00:00:00.000Z",
+  });
+
+  // 4b. Same DASS after 14 days -> allowed with dassRetakeDue = true
+  const res4b = evaluateChatAccessFromResults(
+    [
+      makeRow(
+        1,
+        15,
+        "DASS-21 | ภาวะซึมเศร้า: ปกติ | ภาวะวิตกกังวล: รุนแรงมาก | ความเครียด: รุนแรง",
+        "2026-01-01T00:00:00Z"
+      ),
+    ],
+    dassDate.getTime() + 14 * dayMs
+  );
+  assert.deepEqual(res4b, {
+    allowed: true,
+    chatLevel: 1,
+    dassRetakeDue: true,
+    lastDassAt: "2026-01-01T00:00:00.000Z",
+  });
 
   // 5. DASS depression >= 1 without subsequent PHQ-A -> CHAT_NEEDS_ASSESSMENT (/assessment/phq-a)
   assert.deepEqual(
@@ -288,16 +315,24 @@ test("evaluateChatAccessFromResults: strict priority order", () => {
 
   // 6. DASS depression >= 1 + subsequent PHQ-A 0-14 (no suicide risk) -> allowed (level 1/2/3)
   assert.deepEqual(
-    evaluateChatAccessFromResults([
-      makeRow(
-        1,
-        10,
-        "DASS-21 | ภาวะซึมเศร้า: ปานกลาง | ภาวะวิตกกังวล: ปกติ | ความเครียด: ปกติ",
-        "2026-01-01T00:00:00Z"
-      ),
-      makeRow(2, 12, "PHQ-A | มีภาวะซึมเศร้าปานกลาง", "2026-01-01T00:05:00Z"),
-    ]),
-    { allowed: true, chatLevel: 3 }
+    evaluateChatAccessFromResults(
+      [
+        makeRow(
+          1,
+          10,
+          "DASS-21 | ภาวะซึมเศร้า: ปานกลาง | ภาวะวิตกกังวล: ปกติ | ความเครียด: ปกติ",
+          "2026-01-01T00:00:00Z"
+        ),
+        makeRow(2, 12, "PHQ-A | มีภาวะซึมเศร้าปานกลาง", "2026-01-01T00:05:00Z"),
+      ],
+      dassDate.getTime() + 5 * dayMs
+    ),
+    {
+      allowed: true,
+      chatLevel: 3,
+      dassRetakeDue: false,
+      lastDassAt: "2026-01-01T00:00:00.000Z",
+    }
   );
 
   // 7. Permanent referral block (PHQ-A >= 15) wins even if newer normal DASS & PHQ-A 0 exist

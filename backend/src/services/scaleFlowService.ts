@@ -34,10 +34,19 @@ export interface LastScaleResultSummary {
   };
 }
 
+export interface FollowUpActivityProgress {
+  activityKey: string;
+  nameTh: string;
+  nameEn: string;
+  checkedDays: number;
+}
+
 export interface DetermineSessionModeResult {
   mode: SessionMode;
   lastResult: LastScaleResultSummary | null;
   nextFollowUpDate: string | null;
+  previousSessionDate?: string | null;
+  previousActivities?: FollowUpActivityProgress[];
 }
 
 export interface ScaleQuestionPayload {
@@ -228,33 +237,150 @@ const findPreviousScaleSummary = async (
   };
 };
 
+/**
+ * Pure 14-day follow-up calculator based on the latest ended session for a topic.
+ * Separated so unit tests can verify time-shifted boundaries without touching DB dates.
+ */
+export const evaluateTopicFollowUpMode = (
+  latestEndedSessionAt: Date | null,
+  nowMs: number = Date.now()
+): { mode: SessionMode; nextFollowUpDate: string | null } => {
+  if (!latestEndedSessionAt) {
+    return { mode: "FIRST", nextFollowUpDate: null };
+  }
+
+  const elapsedMs = nowMs - latestEndedSessionAt.getTime();
+  if (elapsedMs >= FOLLOW_UP_MS) {
+    return { mode: "FOLLOW_UP", nextFollowUpDate: null };
+  }
+
+  const nextDate = new Date(latestEndedSessionAt.getTime() + FOLLOW_UP_MS);
+  return { mode: "CHAT_ONLY", nextFollowUpDate: nextDate.toISOString() };
+};
+
+export const buildFollowUpActivityContext = (
+  activities: readonly FollowUpActivityProgress[],
+  locale: "th" | "en" = "th"
+): string => {
+  if (!activities || activities.length === 0) {
+    return locale === "en"
+      ? "This is a 14-day follow-up conversation on the same topic. Warmly ask how the user has been doing since last time."
+      : "นี่คือการพูดคุยติดตามผลหลังครบ 14 วันในหัวข้อเดิม กรุณาทักทายและถามไถ่ความคืบหน้าอย่างอบอุ่น";
+  }
+
+  if (locale === "en") {
+    const lines = activities.map(
+      (a) => `- ${a.nameEn}: checked off ${a.checkedDays} day(s)`
+    );
+    return [
+      "This is a 14-day follow-up conversation on the same topic. The user previously received these activities:",
+      ...lines,
+      "Warmly check in on how things have been going and naturally ask about the activities they tried or checked off (no scales or questionnaires).",
+    ].join("\n");
+  }
+
+  const lines = activities.map(
+    (a) => `- ${a.nameTh}: ติ๊กทำไปแล้ว ${a.checkedDays} วัน`
+  );
+  return [
+    "นี่คือการพูดคุยติดตามผลหลังครบ 14 วันในหัวข้อเดิม ครั้งก่อนผู้ใช้ได้รับกิจกรรมดูแลใจดังนี้:",
+    ...lines,
+    "กรุณาทักทายถามความคืบหน้าอย่างอบอุ่น และชวนคุยถึงกิจกรรมที่ผู้ใช้ได้ลองทำหรือติ๊กทำไปแล้วอย่างเป็นธรรมชาติ (ไม่ต้องชวนทำแบบวัดใด ๆ)",
+  ].join("\n");
+};
+
+export const getPreviousEndedSessionActivities = async (
+  userId: number,
+  topic: string,
+  excludeSessionId?: number
+): Promise<{ previousSessionDate: string | null; activities: FollowUpActivityProgress[] }> => {
+  const prevSession = await prisma.chatSession.findFirst({
+    where: {
+      userId,
+      topic,
+      summary: { not: null },
+      ...(excludeSessionId ? { id: { not: excludeSessionId } } : {}),
+    },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      createdAt: true,
+      userActivities: {
+        where: { deletedAt: null },
+        select: {
+          activityKey: true,
+          _count: { select: { logs: true } },
+        },
+      },
+    },
+  });
+
+  if (!prevSession) {
+    return { previousSessionDate: null, activities: [] };
+  }
+
+  const activities: FollowUpActivityProgress[] = prevSession.userActivities.map((ua) => {
+    const catalog = getActivityByKey(ua.activityKey);
+    return {
+      activityKey: ua.activityKey,
+      nameTh: catalog?.nameTh || ua.activityKey,
+      nameEn: catalog?.nameEn || ua.activityKey,
+      checkedDays: ua._count.logs,
+    };
+  });
+
+  return {
+    previousSessionDate: prevSession.createdAt.toISOString(),
+    activities,
+  };
+};
+
 export const determineSessionMode = async (
   userId: number,
   topic: string
 ): Promise<DetermineSessionModeResult> => {
-  const prev = await findPreviousScaleSummary(userId, topic);
-  if (!prev) {
-    return {
-      mode: "FIRST",
-      lastResult: null,
-      nextFollowUpDate: null,
-    };
-  }
+  const prevEnded = await prisma.chatSession.findFirst({
+    where: {
+      userId,
+      topic,
+      summary: { not: null },
+    },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      createdAt: true,
+      userActivities: {
+        where: { deletedAt: null },
+        select: {
+          activityKey: true,
+          _count: { select: { logs: true } },
+        },
+      },
+    },
+  });
 
-  const elapsedMs = Date.now() - prev.createdAt.getTime();
-  if (elapsedMs >= FOLLOW_UP_MS) {
-    return {
-      mode: "FOLLOW_UP",
-      lastResult: prev.summary,
-      nextFollowUpDate: null,
-    };
-  }
+  const { mode, nextFollowUpDate } = evaluateTopicFollowUpMode(
+    prevEnded ? prevEnded.createdAt : null
+  );
 
-  const nextDate = new Date(prev.createdAt.getTime() + FOLLOW_UP_MS);
+  const previousActivities: FollowUpActivityProgress[] = prevEnded
+    ? prevEnded.userActivities.map((ua) => {
+        const catalog = getActivityByKey(ua.activityKey);
+        return {
+          activityKey: ua.activityKey,
+          nameTh: catalog?.nameTh || ua.activityKey,
+          nameEn: catalog?.nameEn || ua.activityKey,
+          checkedDays: ua._count.logs,
+        };
+      })
+    : [];
+
   return {
-    mode: "CHAT_ONLY",
-    lastResult: prev.summary,
-    nextFollowUpDate: nextDate.toISOString(),
+    mode,
+    lastResult: null,
+    nextFollowUpDate,
+    previousSessionDate: prevEnded ? prevEnded.createdAt.toISOString() : null,
+    previousActivities,
   };
 };
 

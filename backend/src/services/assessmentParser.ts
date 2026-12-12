@@ -3,23 +3,23 @@ export type PhqaLevel = 1 | 2 | 3 | 4 | 5;
 
 export type ParsedTestResult =
   | {
-      kind: "PHQA";
-      totalScore: number;
-      phqaLevel: PhqaLevel;
-      suicideRisk: boolean;
-    }
+    kind: "PHQA";
+    totalScore: number;
+    phqaLevel: PhqaLevel;
+    suicideRisk: boolean;
+  }
   | {
-      kind: "DASS21";
-      depressionSeverity: DassSeverity;
-      anxietySeverity: DassSeverity;
-      stressSeverity: DassSeverity;
-    }
+    kind: "DASS21";
+    depressionSeverity: DassSeverity;
+    anxietySeverity: DassSeverity;
+    stressSeverity: DassSeverity;
+  }
   | {
-      kind: "LEGACY_UNCOUNTABLE";
-    }
+    kind: "LEGACY_UNCOUNTABLE";
+  }
   | {
-      kind: "UNPARSEABLE";
-    };
+    kind: "UNPARSEABLE";
+  };
 
 export interface TestResultRecord {
   id: number;
@@ -30,18 +30,23 @@ export interface TestResultRecord {
 
 export type ChatAccessResult =
   | {
-      allowed: true;
-      chatLevel: 1 | 2 | 3;
-    }
+    allowed: true;
+    chatLevel: 1 | 2 | 3;
+    dassRetakeDue?: boolean;
+    lastDassAt?: string | null;
+  }
   | {
-      allowed: false;
-      code: "CHAT_BLOCKED_REFERRAL";
-    }
+    allowed: false;
+    code: "CHAT_BLOCKED_REFERRAL";
+  }
   | {
-      allowed: false;
-      code: "CHAT_NEEDS_ASSESSMENT";
-      target: "/assessment" | "/assessment/phq-a";
-    };
+    allowed: false;
+    code: "CHAT_NEEDS_ASSESSMENT";
+    target: "/assessment" | "/assessment/phq-a";
+  };
+
+export const DASS_RETAKE_DAYS = 14;
+const DASS_RETAKE_MS = DASS_RETAKE_DAYS * 24 * 60 * 60 * 1000;
 
 // Exact-match severity label lookup (NEVER use .includes() because "รุนแรง" is a substring of "รุนแรงมาก")
 const DASS_SEVERITY_LABEL_MAP: Readonly<Record<string, DassSeverity>> = {
@@ -312,9 +317,8 @@ export const scorePhqAFromAnswers = (
   if (phqaLevel === null) return null;
 
   const suicideRisk = values[9] > 0 || extra1 || extra2;
-  const interpretation = `PHQ-A | ${PHQA_LEVEL_TH_LABELS[phqaLevel]}${
-    suicideRisk ? ` ${SUICIDE_RISK_SUFFIX_TH}` : ""
-  }`;
+  const interpretation = `PHQ-A | ${PHQA_LEVEL_TH_LABELS[phqaLevel]}${suicideRisk ? ` ${SUICIDE_RISK_SUFFIX_TH}` : ""
+    }`;
 
   return {
     totalScore,
@@ -341,7 +345,8 @@ const compareRecordsChronologically = (
  * 4. Allowed (level 1/2/3)
  */
 export const evaluateChatAccessFromResults = (
-  results: readonly TestResultRecord[]
+  results: readonly TestResultRecord[],
+  nowMs: number = Date.now()
 ): ChatAccessResult => {
   const sorted = [...results].sort(compareRecordsChronologically);
 
@@ -398,7 +403,12 @@ export const evaluateChatAccessFromResults = (
     }
   }
 
-  // Rule 4: Allowed
+  // Rule 4: Allowed (check if latest DASS-21 is older than 14 days for optional retake prompt)
+  const lastDassAt = latestDass ? latestDass.record.createdAt.toISOString() : null;
+  const dassRetakeDue =
+    latestDass !== null &&
+    nowMs - latestDass.record.createdAt.getTime() >= DASS_RETAKE_MS;
+
   if (
     latestPhqa &&
     (!latestDass ||
@@ -407,11 +417,15 @@ export const evaluateChatAccessFromResults = (
     return {
       allowed: true,
       chatLevel: latestPhqa.parsed.phqaLevel as 1 | 2 | 3,
+      dassRetakeDue,
+      lastDassAt,
     };
   }
 
   return {
     allowed: true,
     chatLevel: 1,
+    dassRetakeDue,
+    lastDassAt,
   };
 };

@@ -33,7 +33,9 @@ const formatUserActivity = (row: any, today: string) => {
     nameEn: catalog?.nameEn || row.activityKey,
     howToTh: catalog?.howToTh || "",
     howToEn: catalog?.howToEn || "",
+    group: catalog?.group || "STRESS_RELIEF",
     source: catalog?.source || null,
+    media: catalog?.media || [],
     loggedToday: logs.some((l: any) => l.dateKey === today),
     completedDaysCount: logs.length,
     logs: logs.map((l: any) => ({
