@@ -127,7 +127,70 @@
         </div>
       </section>
 
-      <p class="text-xs text-slate-500 text-center leading-relaxed px-4">{{ $t('assessment.phqa.disclaimer') }}</p>
+      <!-- ===== คำถามเพิ่มเติม 2 ข้อ (ใช่ / ไม่ใช่ — ไม่นับรวมในคะแนน 0-27) ===== -->
+      <section class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-sm border border-gray-100 overflow-hidden p-5 sm:p-8 space-y-5">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-[#1E293B] mb-1">{{ $t('assessment.phqa.extraHeading') }}</h2>
+          <p class="text-xs sm:text-sm text-[#64748B] leading-relaxed">{{ $t('assessment.phqa.extraNote') }}</p>
+        </div>
+
+        <div class="space-y-4">
+          <div
+            v-for="eq in extraQuestions"
+            :key="eq.id"
+            class="rounded-2xl border border-gray-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+          >
+            <p class="text-sm text-[#374151] leading-relaxed flex-1">
+              {{ eq.text }}
+            </p>
+            <div class="flex items-center gap-2.5 shrink-0" role="radiogroup" :aria-label="eq.text">
+              <button
+                type="button"
+                role="radio"
+                :aria-checked="extraAnswers[eq.id] === true"
+                @click="extraAnswers[eq.id] = true"
+                :class="[
+                  'px-4 py-2 rounded-xl border-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer min-w-[76px]',
+                  extraAnswers[eq.id] === true
+                    ? 'border-[#0D9488] bg-[#0D9488] text-white shadow-sm'
+                    : 'border-slate-300 bg-white text-slate-700 hover:border-[#0D9488]/60'
+                ]"
+              >
+                {{ $t('assessment.phqa.yes') }}
+              </button>
+              <button
+                type="button"
+                role="radio"
+                :aria-checked="extraAnswers[eq.id] === false"
+                @click="extraAnswers[eq.id] = false"
+                :class="[
+                  'px-4 py-2 rounded-xl border-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer min-w-[76px]',
+                  extraAnswers[eq.id] === false
+                    ? 'border-[#0D9488] bg-[#0D9488] text-white shadow-sm'
+                    : 'border-slate-300 bg-white text-slate-700 hover:border-[#0D9488]/60'
+                ]"
+              >
+                {{ $t('assessment.phqa.no') }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="space-y-2 text-center px-4">
+        <p class="text-xs text-slate-500 leading-relaxed">{{ $t('assessment.phqa.disclaimer') }}</p>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          {{ $t('assessment.phqa.citationPrefix') }}
+          <a
+            :href="$t('assessment.phqa.citationUrl')"
+            target="_blank"
+            rel="noopener"
+            class="underline text-[#0D9488] hover:text-[#045F54] ml-1"
+          >
+            {{ $t('assessment.phqa.citationLinkText') }} ↗
+          </a>
+        </p>
+      </div>
 
       <!-- ===== Submit Button & Completion Status ===== -->
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-5 bg-white/90 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm">
@@ -228,11 +291,23 @@ const phqaQuestions = computed(() =>
   Array.from({ length: 9 }, (_, i) => ({ id: i + 1, text: t(`assessment.phqa.q.${i + 1}`) }))
 )
 
-const answers = ref({})
+const extraQuestions = computed(() => [
+  { id: 1, text: t('assessment.phqa.extraQ.1') },
+  { id: 2, text: t('assessment.phqa.extraQ.2') },
+])
 
-const totalQuestionsCount = computed(() => phqaQuestions.value.length)
-const totalAnsweredCount = computed(() => Object.keys(answers.value).length)
-const isFormValid = computed(() => phqaQuestions.value.every((q) => answers.value[q.id] !== undefined))
+const answers = ref({})
+const extraAnswers = ref({})
+
+const totalQuestionsCount = computed(() => phqaQuestions.value.length + extraQuestions.value.length)
+const totalAnsweredCount = computed(
+  () => Object.keys(answers.value).length + Object.keys(extraAnswers.value).length
+)
+const isFormValid = computed(
+  () =>
+    phqaQuestions.value.every((q) => answers.value[q.id] !== undefined) &&
+    extraQuestions.value.every((eq) => typeof extraAnswers.value[eq.id] === 'boolean')
+)
 
 // เกณฑ์ PHQ-A (9 ข้อ, 0-27): 0-4 ไม่มี (0) | 5-9 เล็กน้อย (1) | 10-14 ปานกลาง (2) | 15-19 มาก (3) | 20-27 รุนแรง (4)
 const getPhqaSeverity = (score) => {
@@ -246,9 +321,13 @@ const getPhqaSeverity = (score) => {
 const submitPhqA = async () => {
   if (isSaving.value || !isFormValid.value) return
 
+  // คำถามเพิ่ม 2 ข้อไม่นับรวมในคะแนน 0-27
   const score = phqaQuestions.value.reduce((sum, q) => sum + answers.value[q.id], 0)
   const severity = getPhqaSeverity(score)
-  const suicideRisk = (answers.value[9] ?? 0) > 0
+  const suicideRisk =
+    (answers.value[9] ?? 0) > 0 ||
+    extraAnswers.value[1] === true ||
+    extraAnswers.value[2] === true
 
   let level = 'NORMAL'
   if (suicideRisk || severity >= 3) level = 'SEVERE'
@@ -262,6 +341,7 @@ const submitPhqA = async () => {
       severity,
       suicideRisk,
       answers: { ...answers.value },
+      extraAnswers: { ...extraAnswers.value },
     },
   })
 
@@ -271,6 +351,9 @@ const submitPhqA = async () => {
   saveError.value = ''
   try {
     await axios.post('/api/assessment/save', {
+      assessmentType: 'PHQA',
+      answers: { ...answers.value },
+      extraAnswers: { ...extraAnswers.value },
       totalScore: score,
       interpretation,
     })

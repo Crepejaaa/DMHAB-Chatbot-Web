@@ -146,26 +146,37 @@
     "phqa": {
       "title": "Let's talk a little more about how you feel",
       "heroDesc": "Nong Muk would like to ask a few more short questions, so we can understand and support you better. Your answers are kept confidential.",
-      "heading": "Over the past 2 weeks, how often have you felt this way?",
+      "heading": "How often have you been bothered by each of the following symptoms during the past two weeks?",
       "instruction": "Pick the answer that best matches how you feel. There's no right or wrong answer.",
       "opt": {
         "0": "Not at all",
         "1": "Several days",
-        "2": "More than 7 days",
+        "2": "More than half the days",
         "3": "Nearly every day"
       },
       "q": {
-        "1": "Little interest or pleasure in doing things",
-        "2": "Feeling down, depressed, or hopeless",
-        "3": "Trouble falling or staying asleep, or sleeping too much",
-        "4": "Feeling tired or having little energy",
-        "5": "Poor appetite or overeating",
-        "6": "Feeling bad about yourself — or that you are a failure or have let yourself or your family down",
-        "7": "Trouble concentrating on things, such as watching TV, listening to the radio, or doing focused work",
-        "8": "Moving or speaking so slowly that other people could have noticed, or being so restless you couldn't sit still",
-        "9": "Thoughts that you would be better off dead or of hurting yourself"
+        "1": "Feeling down, depressed, irritable, or hopeless?",
+        "2": "Little interest or pleasure in doing things?",
+        "3": "Trouble falling asleep, staying asleep, or sleeping too much?",
+        "4": "Poor appetite, weight loss, or overeating?",
+        "5": "Feeling tired, or having little energy?",
+        "6": "Feeling bad about yourself – or feeling that you are a failure, or that you have let yourself or your family down?",
+        "7": "Trouble concentrating on things like school work, reading, or watching TV?",
+        "8": "Moving or speaking so slowly that other people could have noticed? Or the opposite – being so fidgety or restless that you were moving around a lot more than usual?",
+        "9": "Thoughts that you would be better off dead, or of hurting yourself in some way?"
       },
-      "disclaimer": "This assessment is an initial screening only and not a diagnosis. If you feel distressed, you can call the mental health hotline 1323 at any time, 24 hours a day."
+      "extraHeading": "Additional safety screening questions",
+      "extraNote": "These 2 questions are not added to the 0–27 score, and are used only to help keep you safe.",
+      "extraQ": {
+        "1": "Has there been a time in the past month when you have had serious thoughts about ending your life?",
+        "2": "Have you EVER, in your WHOLE LIFE, tried to kill yourself or made a suicide attempt?"
+      },
+      "yes": "Yes",
+      "no": "No",
+      "disclaimer": "This assessment is an initial screening only and not a diagnosis. If you feel distressed, you can call the mental health hotline 1323 at any time, 24 hours a day.",
+      "citationPrefix": "Reference: PHQ-9 modified for Adolescents (PHQ-A), modified by the GLAD-PC team from the PHQ-9, from the Revised PHQ-A (Johnson, 2002) and CDS (DISC Development Group, 2000).",
+      "citationLinkText": "View reference PDF",
+      "citationUrl": "https://health.usf.edu/media/rfdmwp2z/phq-9a_patient-version.pdf"
     }
   }
 }
