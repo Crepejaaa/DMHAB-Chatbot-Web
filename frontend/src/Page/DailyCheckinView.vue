@@ -412,12 +412,34 @@
 
           <!-- 4. Reflection Note -->
           <div class="space-y-2 pt-2 border-t" :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-100'">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <label :class="['text-sm font-bold flex items-center gap-2', isDarkMode ? 'text-slate-200' : 'text-slate-800']">
                 <span class="w-2 h-2 rounded-full bg-[#0D9488]"></span>
                 {{ $t('checkin.noteLabel') }}
               </label>
-              <span class="text-[11px] text-slate-400">{{ noteText.length }}/500</span>
+              <div class="flex items-center gap-2">
+                <button
+                  v-if="speechRecognitionSupported"
+                  type="button"
+                  @click="toggleNoteRecording"
+                  :aria-pressed="isRecordingNote"
+                  :title="isRecordingNote ? $t('checkin.micListening') : $t('checkin.micStart')"
+                  :class="[
+                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all cursor-pointer',
+                    isRecordingNote
+                      ? 'border-rose-500 bg-rose-500 text-white shadow-sm animate-pulse'
+                      : isDarkMode
+                        ? 'border-slate-600 bg-slate-800 text-teal-300 hover:border-teal-500'
+                        : 'border-teal-200 bg-teal-50 text-[#045F54] hover:bg-teal-100'
+                  ]"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                  </svg>
+                  <span>{{ isRecordingNote ? $t('checkin.micListening') : $t('checkin.micStart') }}</span>
+                </button>
+                <span class="text-[11px] text-slate-400">{{ noteText.length }}/500</span>
+              </div>
             </div>
 
             <textarea
@@ -430,6 +452,13 @@
                 isDarkMode ? 'bg-slate-800/60 border-slate-700 text-white placeholder-slate-500' : 'bg-slate-50 border-slate-200 text-slate-800 placeholder-slate-400'
               ]"
             ></textarea>
+            <p
+              v-if="noteMicError"
+              role="alert"
+              :class="['text-xs leading-relaxed', isDarkMode ? 'text-amber-300' : 'text-amber-700']"
+            >
+              {{ noteMicError }}
+            </p>
           </div>
 
           <!-- 5. Submit / Save Button -->
@@ -1191,7 +1220,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, inject } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, inject } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import axios from '../api/axios'
@@ -1413,6 +1442,75 @@ const activitiesCatalog = ref([...DEFAULT_ACTIVITIES])
 const selectedMoodId    = ref(4)
 const selectedMood      = computed(() => moodOptions.value.find(m => m.id === selectedMoodId.value) || moodOptions.value[1])
 const noteText          = ref('')
+const isRecordingNote   = ref(false)
+const noteMicError      = ref('')
+const SpeechRecognitionAPI =
+  typeof window !== 'undefined'
+    ? (window.SpeechRecognition || window.webkitSpeechRecognition || null)
+    : null
+const speechRecognitionSupported = Boolean(SpeechRecognitionAPI)
+let noteRecognition = null
+
+if (SpeechRecognitionAPI) {
+  noteRecognition = new SpeechRecognitionAPI()
+  noteRecognition.continuous = false
+  noteRecognition.interimResults = false
+  noteRecognition.lang = locale.value === 'en' ? 'en-US' : 'th-TH'
+
+  noteRecognition.onresult = (event) => {
+    const transcript = (event?.results?.[0]?.[0]?.transcript || '').trim()
+    if (transcript) {
+      const prefix = noteText.value && !/\s$/.test(noteText.value) ? ' ' : ''
+      noteText.value = `${noteText.value}${prefix}${transcript}`.slice(0, 500)
+    }
+    noteMicError.value = ''
+    isRecordingNote.value = false
+  }
+
+  noteRecognition.onerror = (event) => {
+    const code = event?.error
+    if (code === 'not-allowed' || code === 'service-not-allowed') {
+      noteMicError.value = t('checkin.micDenied')
+    } else if (code !== 'aborted' && code !== 'no-speech') {
+      noteMicError.value = t('checkin.micError')
+    }
+    isRecordingNote.value = false
+  }
+
+  noteRecognition.onend = () => {
+    isRecordingNote.value = false
+  }
+}
+
+watch(locale, (nextLocale) => {
+  if (noteRecognition) {
+    noteRecognition.lang = nextLocale === 'en' ? 'en-US' : 'th-TH'
+  }
+})
+
+const toggleNoteRecording = () => {
+  if (!noteRecognition) return
+  noteMicError.value = ''
+  if (isRecordingNote.value) {
+    noteRecognition.stop()
+    isRecordingNote.value = false
+  } else {
+    try {
+      noteRecognition.lang = locale.value === 'en' ? 'en-US' : 'th-TH'
+      noteRecognition.start()
+      isRecordingNote.value = true
+    } catch {
+      noteMicError.value = t('checkin.micError')
+      isRecordingNote.value = false
+    }
+  }
+}
+
+onUnmounted(() => {
+  if (noteRecognition && isRecordingNote.value) {
+    try { noteRecognition.stop() } catch {}
+  }
+})
 const selectedTags      = ref([])
 const checkinHistory    = ref([])
 const todayCheckin      = ref(null)
