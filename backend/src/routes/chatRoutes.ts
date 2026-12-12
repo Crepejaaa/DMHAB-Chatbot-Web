@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  getChatAccess,
   getUserChatSessions,
   startChatSession,
   getChatSessionsHistory,
@@ -18,6 +19,9 @@ import { chatLimiter } from "../middlewares/rateLimitMiddleware";
 
 const router = Router();
 const authenticate = verifyToken;
+
+// ตรวจสอบสิทธิ์เข้าใช้งานแชทตามผลประเมิน DASS-21 / PHQ-A
+router.get("/access", verifyToken, getChatAccess);
 
 // ดึงเซสชันปัจจุบัน (คงไว้เพื่อความเข้ากันได้เดิม)
 router.get("/sessions", verifyToken, getUserChatSessions);

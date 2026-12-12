@@ -26,6 +26,47 @@ import {
   OPENING_LIMITS,
 } from "../data/scales";
 import { AuthRequest } from "../middlewares/authMiddleware";
+import { checkUserChatAccess } from "../services/assessmentAccessService";
+
+const enforceChatAccess = async (userId: number, res: Response): Promise<boolean> => {
+  const access = await checkUserChatAccess(userId);
+  if (access.allowed === true) {
+    return true;
+  }
+  if ("target" in access) {
+    res.status(403).json({ error: access.code, target: access.target });
+    return false;
+  }
+  res.status(403).json({ error: access.code });
+  return false;
+};
+
+// GET /api/chat/access — ตรวจสอบสิทธิ์เข้าใช้งานแชทตามผลประเมิน DASS-21 / PHQ-A
+export const getChatAccess = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = Number(req.user?.userId);
+    if (!Number.isInteger(userId) || userId <= 0) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
+    const access = await checkUserChatAccess(userId);
+    if (access.allowed === true) {
+      res.json({ allowed: true, chatLevel: access.chatLevel });
+      return;
+    }
+
+    if ("target" in access) {
+      res.json({ allowed: false, error: access.code, target: access.target });
+      return;
+    }
+
+    res.json({ allowed: false, error: access.code });
+  } catch (error) {
+    console.error("Error in getChatAccess:", error);
+    res.status(500).json({ error: "ไม่สามารถตรวจสอบสิทธิ์การเข้าใช้งานแชทได้" });
+  }
+};
 
 const LEGACY_SUMMARY_LABELS: Record<string, string> = {
   STRESS: "พูดคุยสำรวจความเครียดสะสมและการดูแลใจเบื้องต้น",
@@ -108,6 +149,10 @@ export const startChatSession = async (req: AuthRequest, res: Response): Promise
     const userId = Number(req.user?.userId);
     if (!Number.isInteger(userId) || userId <= 0) {
       res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
+    if (!(await enforceChatAccess(userId, res))) {
       return;
     }
 
@@ -435,6 +480,10 @@ export const startScale = async (req: AuthRequest, res: Response): Promise<void>
       return;
     }
 
+    if (!(await enforceChatAccess(userId, res))) {
+      return;
+    }
+
     const sessionId = Number(req.params.id);
     if (!Number.isInteger(sessionId) || sessionId <= 0) {
       res.status(400).json({ error: "รหัสเซสชันไม่ถูกต้อง" });
@@ -505,6 +554,10 @@ export const declineScale = async (req: AuthRequest, res: Response): Promise<voi
     const userId = Number(req.user?.userId);
     if (!Number.isInteger(userId) || userId <= 0) {
       res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
+    if (!(await enforceChatAccess(userId, res))) {
       return;
     }
 
@@ -584,6 +637,10 @@ export const answerScale = async (req: AuthRequest, res: Response): Promise<void
     const userId = Number(req.user?.userId);
     if (!Number.isInteger(userId) || userId <= 0) {
       res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
+    if (!(await enforceChatAccess(userId, res))) {
       return;
     }
 
@@ -1054,6 +1111,10 @@ export const sendMessage = async (req: AuthRequest, res: Response): Promise<void
 
     if (!Number.isInteger(userId) || userId <= 0) {
       res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
+    if (!(await enforceChatAccess(userId, res))) {
       return;
     }
 

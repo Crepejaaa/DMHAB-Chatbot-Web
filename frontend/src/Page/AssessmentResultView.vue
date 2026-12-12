@@ -21,6 +21,41 @@
               {{ $t('assessmentResult.nongMukInviteDesc') }}
             </p>
 
+            <!-- แถบสายด่วน 1323 ค้างบนหน้าชวนเสมอเมื่อ DASS ด้านใดด้านหนึ่งรุนแรง (severity >= 3) -->
+            <div
+              v-if="hasAnyDassSevere"
+              :class="[
+                'max-w-xl mx-auto mb-7 rounded-2xl border p-4 text-center space-y-3',
+                isDarkMode
+                  ? 'bg-rose-950/45 border-rose-700 text-rose-100'
+                  : 'bg-rose-50 border-rose-200 text-rose-800'
+              ]"
+            >
+              <p class="text-sm font-medium leading-relaxed">
+                {{ $t('assessmentResult.detailSevere') }}
+              </p>
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                <a
+                  href="tel:1323"
+                  class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold rounded-full shadow-sm text-white bg-rose-600 hover:bg-rose-700 transition-colors duration-200"
+                >
+                  📞 {{ $t('assessmentResult.callDmh') }}
+                </a>
+                <button
+                  type="button"
+                  @click="showEmergencyModal = true"
+                  :class="[
+                    'w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-full border transition-colors cursor-pointer',
+                    isDarkMode
+                      ? 'border-rose-500 bg-slate-800 text-rose-200 hover:bg-slate-700'
+                      : 'border-rose-300 bg-white text-rose-700 hover:bg-rose-100'
+                  ]"
+                >
+                  {{ $t('assessmentResult.referral.openChannels') }}
+                </button>
+              </div>
+            </div>
+
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
                 type="button"
@@ -69,25 +104,38 @@
             </p>
           </div>
 
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
-            <a
-              v-if="isSevere"
-              href="tel:1323"
-              class="inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-semibold rounded-full shadow-sm text-white bg-rose-600 hover:bg-rose-700 transition-colors duration-200"
-            >
-              📞 {{ $t('assessmentResult.callDmh') }}
-            </a>
+          <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 mt-8">
+            <template v-if="isSevere">
+              <a
+                href="tel:1323"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-semibold rounded-full shadow-sm text-white bg-rose-600 hover:bg-rose-700 transition-colors duration-200"
+              >
+                📞 {{ $t('assessmentResult.callDmh') }}
+              </a>
+              <button
+                type="button"
+                @click="showEmergencyModal = true"
+                :class="[
+                  'w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 text-sm sm:text-base font-semibold rounded-full border transition-colors cursor-pointer',
+                  isDarkMode
+                    ? 'border-rose-500 bg-slate-800 text-rose-200 hover:bg-slate-700'
+                    : 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                ]"
+              >
+                {{ $t('assessmentResult.referral.openChannels') }}
+              </button>
+            </template>
             <button
               v-else
               @click="openTermsModal"
-              class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200 cursor-pointer"
+              class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200 cursor-pointer"
             >
               {{ $t('assessmentResult.talkToBot') }}
             </button>
             <button
               type="button"
               @click="goBack"
-              class="inline-flex items-center gap-2 px-6 py-3 text-base font-medium rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-medium rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
             >
               ← {{ $t('common.backHome') }}
             </button>
@@ -116,27 +164,39 @@
             <p class="mt-4 text-lg text-gray-600">{{ suggestionDetail }}</p>
           </div>
 
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
-            <!-- ระดับรุนแรง: ไม่เปิดให้คุยกับแชทบอท ให้โทรสายด่วนกรมสุขภาพจิตเท่านั้น -->
-            <a
-              v-if="isSevere"
-              href="tel:1323"
-              class="inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-semibold rounded-full shadow-sm text-white bg-rose-600 hover:bg-rose-700 transition-colors duration-200"
-            >
-              📞 {{ $t('assessmentResult.callDmh') }}
-            </a>
-            <!-- ระดับปกติ/ปานกลาง: เปิด Terms Modal ก่อนเข้าแชต เพื่อบังคับให้ยอมรับเงื่อนไขก่อน -->
+          <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 mt-8">
+            <!-- กรณี DASS ด้านซึมเศร้าปกติ แต่วิตกกังวล/ความเครียดรุนแรง: แสดงช่องทางส่งต่อ และยังคุยแชทได้ (Q3) -->
+            <template v-if="isSevere">
+              <a
+                href="tel:1323"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-semibold rounded-full shadow-sm text-white bg-rose-600 hover:bg-rose-700 transition-colors duration-200"
+              >
+                📞 {{ $t('assessmentResult.callDmh') }}
+              </a>
+              <button
+                type="button"
+                @click="showEmergencyModal = true"
+                :class="[
+                  'w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 text-sm sm:text-base font-semibold rounded-full border transition-colors cursor-pointer',
+                  isDarkMode
+                    ? 'border-rose-500 bg-slate-800 text-rose-200 hover:bg-slate-700'
+                    : 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                ]"
+              >
+                {{ $t('assessmentResult.referral.openChannels') }}
+              </button>
+            </template>
+            <!-- เปิด Terms Modal ก่อนเข้าแชต (แสดงทั้งระดับปกติ ปานกลาง และกรณี DASS ซึมเศร้าปกติแต่ด้านอื่นรุนแรง) -->
             <button
-              v-else
               @click="openTermsModal"
-              class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200 cursor-pointer"
+              class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200 cursor-pointer"
             >
               {{ $t('assessmentResult.talkToBot') }}
             </button>
             <button
               type="button"
               @click="goBack"
-              class="inline-flex items-center gap-2 px-6 py-3 text-base font-medium rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-medium rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
             >
               ← {{ $t('common.backHome') }}
             </button>
@@ -145,38 +205,8 @@
       </div>
     </div>
 
-    <!-- Emergency Modal (แสดงเฉพาะเมื่อไม่ได้อยู่ในหน้าชวนทำ PHQ-A) -->
-    <div v-if="showEmergencyModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" @click="closeModal"></div>
-        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-        <div class="inline-block align-bottom bg-rose-50 rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6 border-2 border-rose-500">
-          <div>
-            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-rose-100">
-              <svg class="h-6 w-6 text-rose-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </div>
-            <div class="mt-3 text-center sm:mt-5">
-              <h3 class="text-lg leading-6 font-medium text-rose-800" id="modal-title">{{ $t('assessmentResult.emergencyTitle') }}</h3>
-              <div class="mt-2">
-                <p class="text-sm text-rose-700">
-                  {{ $t('assessmentResult.emergencyBody') }}
-                </p>
-              </div>
-            </div>
-          </div>
-          <div class="mt-5 sm:mt-6 flex flex-col gap-3">
-            <a href="tel:1323" class="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-rose-600 text-base font-medium text-white hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500 sm:text-sm">
-              {{ $t('assessmentResult.callNow') }}
-            </a>
-            <button type="button" class="inline-flex justify-center w-full rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm" @click="closeModal">
-              {{ $t('assessmentResult.acknowledge') }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <!-- ป๊อปอัปส่งต่อ (1323, 1669, ooca, Alljit) แสดงทั้งหน้าชวนเมื่อ DASS ด้านใดรุนแรง และหน้าผลเมื่ออยู่ในระดับรุนแรง -->
+    <ReferralModal :show="showEmergencyModal" @close="closeModal" />
 
     <!-- Terms & Privacy Consent Modal (ป๊อปอัปข้อตกลงและนโยบายความเป็นส่วนตัว) -->
     <div v-if="showTermsModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="terms-modal-title" role="dialog" aria-modal="true">
@@ -253,6 +283,7 @@ import { useRouter } from 'vue-router'
 import { useAssessmentStore } from '../stores/assessmentStore'
 import { useI18n } from 'vue-i18n'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
+import ReferralModal from '../components/ReferralModal.vue'
 
 const { t } = useI18n()
 
@@ -274,6 +305,15 @@ const isDepressionRiskInvite = computed(() => {
   if (isPhqaResult.value) return false
   const depSeverity = Number(assessmentResult.value.dimensions?.depression?.severity) || 0
   return depSeverity >= 1
+})
+
+// ตรวจว่า DASS-21 ด้านใดด้านหนึ่งอยู่ในระดับรุนแรง/รุนแรงมาก (severity >= 3) หรือไม่
+const hasAnyDassSevere = computed(() => {
+  if (isPhqaResult.value) return false
+  const dims = assessmentResult.value.dimensions || {}
+  return ['depression', 'anxiety', 'stress'].some(
+    (key) => (Number(dims[key]?.severity) || 0) >= 3
+  )
 })
 
 const SEVERITY_STYLES = [
@@ -331,7 +371,10 @@ const suggestionDetail = computed(() => {
 })
 
 onMounted(() => {
-  if (!isDepressionRiskInvite.value && assessmentResult.value.level === 'SEVERE') {
+  if (
+    (isDepressionRiskInvite.value && hasAnyDassSevere.value) ||
+    (!isDepressionRiskInvite.value && assessmentResult.value.level === 'SEVERE')
+  ) {
     showEmergencyModal.value = true
   }
 })

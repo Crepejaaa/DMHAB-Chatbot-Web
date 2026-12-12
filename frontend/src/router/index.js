@@ -129,7 +129,7 @@ const router = createRouter({
 router.beforeEach((to, from) => {
 
   // 👇 จุดแก้ที่ 2: ลบ '/admin' ออกจาก publicPages เพื่อไม่ให้คนธรรมดาแอบพิมพ์ URL เข้ามา
-  const publicPages = ['/', '/login', '/register', '/forgot-password', '/reset-password', '/services', '/services/:id', '/blog', '/blog/:id', '/about', '/contact', '/assessment', '/assessment/phq-a', '/profile']
+  const publicPages = ['/', '/login', '/register', '/forgot-password', '/reset-password', '/services', '/services/:id', '/blog', '/blog/:id', '/about', '/contact', '/profile']
 
   // ตรวจสอบว่าหน้าที่ไปเป็น public page หรือไม่ (รองรับ dynamic route)
   const isPublic = publicPages.some(page => {
@@ -152,7 +152,7 @@ router.beforeEach((to, from) => {
   }
 
   if (authRequired && !authStore.isAuthenticated) {
-    return '/login';
+    return { path: '/login', query: { redirect: to.fullPath } };
   }
 
   return true;

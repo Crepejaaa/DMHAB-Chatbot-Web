@@ -51,7 +51,7 @@
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <main v-if="!isBlockedByReferral && !isCheckingAccess" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <!-- Intro Hero -->
       <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
         <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-50 text-[#045F54] border border-teal-200/80 text-xs sm:text-sm font-semibold mb-4 topic-badge">
@@ -137,6 +137,24 @@
         </button>
       </div>
     </main>
+
+    <!-- Permanent Referral Block Modal (no chat button) -->
+    <ReferralModal :show="isBlockedByReferral" :closable="false">
+      <template #actions>
+        <button
+          type="button"
+          @click="$router.push('/')"
+          :class="[
+            'inline-flex w-full justify-center rounded-lg border px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-500',
+            isDarkMode
+              ? 'bg-slate-800 border-slate-600 text-slate-100 hover:bg-slate-700'
+              : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+          ]"
+        >
+          {{ $t('chat.topicPicker.backHome') }}
+        </button>
+      </template>
+    </ReferralModal>
   </div>
 </template>
 
@@ -145,6 +163,7 @@ import { ref, inject, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '../api/axios'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
+import ReferralModal from '../components/ReferralModal.vue'
 
 const router = useRouter()
 const isDarkMode = inject('isDarkMode', ref(false))
@@ -162,8 +181,11 @@ const topics = [
 
 const recentSessionId = ref(null)
 const historyCount = ref(0)
+const isCheckingAccess = ref(true)
+const isBlockedByReferral = ref(false)
 
 const selectTopic = (topicKey) => {
+  if (isBlockedByReferral.value) return
   router.push({ path: '/chat', query: { topic: topicKey } })
 }
 
@@ -180,6 +202,17 @@ onMounted(async () => {
       router.replace('/login')
       return
     }
+
+    const accessRes = await axios.get('/api/chat/access')
+    if (accessRes.data && accessRes.data.allowed === false) {
+      if (accessRes.data.error === 'CHAT_BLOCKED_REFERRAL') {
+        isBlockedByReferral.value = true
+      } else if (accessRes.data.error === 'CHAT_NEEDS_ASSESSMENT') {
+        router.replace(accessRes.data.target || '/assessment')
+        return
+      }
+    }
+
     const res = await axios.get('/api/chat/sessions/history')
     const list = res.data?.sessions || []
     historyCount.value = list.length
@@ -187,7 +220,9 @@ onMounted(async () => {
       recentSessionId.value = list[0].id
     }
   } catch (err) {
-    console.warn('Could not preload session count:', err)
+    console.warn('Could not check chat access or preload session count:', err)
+  } finally {
+    isCheckingAccess.value = false
   }
 })
 </script>

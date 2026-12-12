@@ -20,6 +20,10 @@ if (
 // เปลี่ยนจาก new PrismaClient() มาเป็นการเรียกใช้ผ่าน adapter ที่เราตั้งค่าไว้
 import prisma from "../prismaClient";
 import { AuthRequest } from "../middlewares/authMiddleware";
+import {
+  scoreDass21FromAnswers,
+  scorePhqAFromAnswers,
+} from "../services/assessmentAccessService";
 
 if (!process.env.JWT_SECRET) {
   throw new Error("Missing JWT_SECRET environment variable");
@@ -438,7 +442,11 @@ export const getAdminStats = async (req: Request, res: Response): Promise<void> 
 // ฟังก์ชันสำหรับบันทึกผลการทำแบบประเมินลงตาราง TestResult
 export const createTestResult = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { totalScore, interpretation } = req.body;
+    const {
+      assessmentType,
+      answers,
+      extraAnswers,
+    } = req.body || {};
     const userId = Number(req.user?.userId);
 
     if (!Number.isInteger(userId) || userId <= 0) {
@@ -446,22 +454,36 @@ export const createTestResult = async (req: AuthRequest, res: Response): Promise
       return;
     }
 
-    if (!Number.isInteger(totalScore) || totalScore < 0 || totalScore > 27) {
-      res.status(400).json({ error: "คะแนนแบบประเมินไม่ถูกต้อง" });
-      return;
-    }
+    let resolvedTotalScore: number;
+    let resolvedInterpretation: string;
 
-    if (typeof interpretation !== "string" || !interpretation.trim()) {
-      res.status(400).json({ error: "กรุณาระบุผลการประเมิน" });
+    if (assessmentType === "DASS21") {
+      const scored = scoreDass21FromAnswers(answers);
+      if (!scored) {
+        res.status(400).json({ error: "คำตอบแบบประเมิน DASS-21 ไม่ถูกต้อง" });
+        return;
+      }
+      resolvedTotalScore = scored.totalScore;
+      resolvedInterpretation = scored.interpretation;
+    } else if (assessmentType === "PHQA") {
+      const scored = scorePhqAFromAnswers(answers, extraAnswers);
+      if (!scored) {
+        res.status(400).json({ error: "คำตอบแบบประเมิน PHQ-A ไม่ถูกต้อง" });
+        return;
+      }
+      resolvedTotalScore = scored.totalScore;
+      resolvedInterpretation = scored.interpretation;
+    } else {
+      res.status(400).json({ error: "ประเภทแบบประเมินไม่ถูกต้อง" });
       return;
     }
 
     const newResult = await prisma.testResult.create({
       data: {
         userId,
-        totalScore,
-        interpretation: interpretation.trim()
-      }
+        totalScore: resolvedTotalScore,
+        interpretation: resolvedInterpretation,
+      },
     });
 
     res.status(201).json(newResult);
