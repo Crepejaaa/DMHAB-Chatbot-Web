@@ -26,15 +26,22 @@
     "ttsUnavailable": "อุปกรณ์นี้ไม่มีเสียงอ่านภาษาไทยติดตั้งไว้ ลองเปิดใช้งานเสียงไทยในตั้งค่าเบราว์เซอร์/อุปกรณ์",
     "ttsGuide": {
       "title": "ยังไม่มีเสียงอ่านภาษาไทยบนอุปกรณ์นี้",
+      "unsupportedTitle": "เบราว์เซอร์นี้ไม่รองรับการอ่านออกเสียง",
+      "unsupportedBody": "เบราว์เซอร์นี้ไม่รองรับการอ่านออกเสียง ลองเปิดด้วยเบราว์เซอร์อื่น",
       "subtitle": "ติดตั้งเสียงภาษาไทยตามขั้นตอนของระบบที่คุณใช้งาน เพื่อให้น้องมุกอ่านข้อความเป็นเสียงภาษาไทยได้",
+      "windowsNonEdgeTitle": "เปิดด้วย Microsoft Edge เพื่อฟังเสียงภาษาไทย",
+      "windowsNonEdgeBody": "เบราว์เซอร์นี้ยังอ่านภาษาไทยบน Windows ไม่ได้ เปิดเว็บนี้ด้วย Microsoft Edge แล้วกดปุ่มลำโพงอีกครั้ง",
+      "copyLinkBtn": "คัดลอกลิงก์หน้านี้",
+      "copyLinkSuccess": "คัดลอกลิงก์แล้ว",
+      "copyLinkManualHint": "คัดลอกอัตโนมัติไม่ได้ กรุณาคัดลอกลิงก์ด้านล่างเอง:",
+      "edgeDocsLink": "ดูรายละเอียดจาก Microsoft Edge",
+      "windowsEdgeTitle": "ไม่สามารถโหลดเสียงภาษาไทยของ Edge ได้",
+      "windowsEdgeBody": "เสียงภาษาไทยของ Edge ต้องต่ออินเทอร์เน็ต ตรวจการเชื่อมต่อแล้วลองใหม่",
       "officialLink": "ดูวิธีจากผู้ผลิต",
       "restartNote": "ติดตั้งเสร็จแล้ว ให้ปิดและเปิดเบราว์เซอร์ใหม่",
+      "mobileFallbackNote": "ถ้ายังฟังไม่ได้ ลองเปิดเว็บนี้บนมือถือ",
       "close": "ปิดหน้าต่าง",
       "platforms": {
-        "windows": {
-          "name": "Windows 10 / 11",
-          "steps": "กด Windows + Ctrl + N เพื่อเปิดการตั้งค่า Narrator → ในหัวข้อ Narrator's voice เลือก Add legacy voices (จะพาไปหน้า Speech) → ในหัวข้อ Manage voices เลือก Add voices → เลือก Thai แล้วกด Add (เสียงไทยของ Windows ชื่อ Pattara)"
-        },
         "android": {
           "name": "Android",
           "steps": "เปิด Settings → Accessibility → Text-to-speech output → เลือก Install voice data → เลือกภาษาไทย (ชื่อเมนูอาจต่างกันตามยี่ห้อ สามารถค้นคำว่า \"Text-to-speech\" ในหน้า Settings ได้)"

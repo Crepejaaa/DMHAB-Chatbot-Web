@@ -37,9 +37,21 @@
                   isDarkMode ? 'text-teal-200' : 'text-[#045F54]'
                 ]"
               >
-                {{ t('chat.ttsGuide.title') }}
+                <template v-if="ttsGuideMode === 'no_speech_api'">
+                  {{ t('chat.ttsGuide.unsupportedTitle') }}
+                </template>
+                <template v-else-if="ttsGuideMode === 'windows_non_edge'">
+                  {{ t('chat.ttsGuide.windowsNonEdgeTitle') }}
+                </template>
+                <template v-else-if="ttsGuideMode === 'windows_edge'">
+                  {{ t('chat.ttsGuide.windowsEdgeTitle') }}
+                </template>
+                <template v-else>
+                  {{ t('chat.ttsGuide.title') }}
+                </template>
               </h3>
               <p
+                v-if="ttsGuideMode === 'android' || ttsGuideMode === 'ios' || ttsGuideMode === 'mac' || ttsGuideMode === 'unknown'"
                 :class="[
                   'mt-1 text-xs leading-relaxed',
                   isDarkMode ? 'text-slate-300' : 'text-slate-600'
@@ -50,7 +62,7 @@
             </div>
             <button
               type="button"
-              @click="ttsUnavailableNotice = false"
+              @click="closeTtsGuide"
               :aria-label="t('chat.ttsGuide.close')"
               :class="[
                 'shrink-0 rounded-lg p-1.5 transition-colors cursor-pointer',
@@ -65,9 +77,92 @@
             </button>
           </div>
 
-          <!-- Detected OS Guide -->
+          <!-- 1. Browser does not support speechSynthesis -->
           <div
-            v-if="detectedTtsPlatform !== 'unknown'"
+            v-if="ttsGuideMode === 'no_speech_api'"
+            :class="[
+              'mt-3.5 rounded-xl border p-3.5',
+              isDarkMode
+                ? 'bg-slate-800/90 border-slate-700'
+                : 'bg-slate-50 border-slate-200'
+            ]"
+          >
+            <p :class="['text-xs leading-relaxed', isDarkMode ? 'text-slate-200' : 'text-slate-700']">
+              {{ t('chat.ttsGuide.unsupportedBody') }}
+            </p>
+          </div>
+
+          <!-- 2. Windows non-Edge -->
+          <div
+            v-else-if="ttsGuideMode === 'windows_non_edge'"
+            :class="[
+              'mt-3.5 rounded-xl border p-3.5 space-y-3',
+              isDarkMode
+                ? 'bg-slate-800/90 border-slate-700'
+                : 'bg-teal-50/70 border-teal-200/80'
+            ]"
+          >
+            <p :class="['text-xs leading-relaxed', isDarkMode ? 'text-slate-200' : 'text-slate-700']">
+              {{ t('chat.ttsGuide.windowsNonEdgeBody') }}
+            </p>
+            <button
+              type="button"
+              @click="copyCurrentPageLink"
+              class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0D9488] px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#045F54] transition-colors cursor-pointer"
+            >
+              <span>{{ ttsCopySuccess ? t('chat.ttsGuide.copyLinkSuccess') : t('chat.ttsGuide.copyLinkBtn') }}</span>
+            </button>
+            <div v-if="ttsCopyFallbackUrl" class="space-y-1">
+              <p :class="['text-[11px]', isDarkMode ? 'text-amber-300' : 'text-amber-800']">
+                {{ t('chat.ttsGuide.copyLinkManualHint') }}
+              </p>
+              <input
+                type="text"
+                readonly
+                :value="ttsCopyFallbackUrl"
+                @focus="$event.target.select()"
+                :class="[
+                  'w-full rounded-lg border px-2.5 py-1.5 text-xs select-all',
+                  isDarkMode
+                    ? 'bg-slate-900 border-slate-600 text-slate-100'
+                    : 'bg-white border-slate-300 text-slate-800'
+                ]"
+              />
+            </div>
+            <a
+              :href="TTS_EDGE_BLOG_URL"
+              target="_blank"
+              rel="noopener"
+              :class="[
+                'inline-flex items-center gap-1 text-xs font-semibold underline transition-colors',
+                isDarkMode
+                  ? 'text-teal-300 hover:text-teal-200'
+                  : 'text-[#0D9488] hover:text-[#045F54]'
+              ]"
+            >
+              <span>{{ t('chat.ttsGuide.edgeDocsLink') }}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <!-- 3. Windows Edge without Thai voice (needs internet) -->
+          <div
+            v-else-if="ttsGuideMode === 'windows_edge'"
+            :class="[
+              'mt-3.5 rounded-xl border p-3.5',
+              isDarkMode
+                ? 'bg-slate-800/90 border-slate-700'
+                : 'bg-teal-50/70 border-teal-200/80'
+            ]"
+          >
+            <p :class="['text-xs leading-relaxed', isDarkMode ? 'text-slate-200' : 'text-slate-700']">
+              {{ t('chat.ttsGuide.windowsEdgeBody') }}
+            </p>
+          </div>
+
+          <!-- 4. Android / iOS / Mac -->
+          <div
+            v-else-if="ttsGuideMode !== 'unknown'"
             :class="[
               'mt-3.5 rounded-xl border p-3.5 space-y-2.5',
               isDarkMode
@@ -81,7 +176,7 @@
                 isDarkMode ? 'text-teal-300' : 'text-[#045F54]'
               ]"
             >
-              {{ t(`chat.ttsGuide.platforms.${detectedTtsPlatform}.name`) }}
+              {{ t(`chat.ttsGuide.platforms.${ttsGuideMode}.name`) }}
             </p>
             <p
               :class="[
@@ -89,10 +184,10 @@
                 isDarkMode ? 'text-slate-200' : 'text-slate-700'
               ]"
             >
-              {{ t(`chat.ttsGuide.platforms.${detectedTtsPlatform}.steps`) }}
+              {{ t(`chat.ttsGuide.platforms.${ttsGuideMode}.steps`) }}
             </p>
             <a
-              :href="TTS_PLATFORM_DOCS[detectedTtsPlatform]"
+              :href="TTS_PLATFORM_DOCS[ttsGuideMode]"
               target="_blank"
               rel="noopener"
               :class="[
@@ -107,7 +202,7 @@
             </a>
           </div>
 
-          <!-- Unknown OS Fallback: All platforms collapsible -->
+          <!-- 5. Unknown OS Fallback: All non-Windows platforms collapsible -->
           <div v-else class="mt-3.5 space-y-2">
             <details
               v-for="platformKey in TTS_PLATFORM_KEYS"
@@ -152,7 +247,9 @@
             </details>
           </div>
 
+          <!-- Restart note ONLY for Android / iOS / Mac / unknown (NOT Windows) -->
           <p
+            v-if="ttsGuideMode === 'android' || ttsGuideMode === 'ios' || ttsGuideMode === 'mac' || ttsGuideMode === 'unknown'"
             :class="[
               'mt-3 text-xs leading-relaxed',
               isDarkMode ? 'text-amber-300/90' : 'text-amber-800'
@@ -161,9 +258,19 @@
             {{ t('chat.ttsGuide.restartNote') }}
           </p>
 
+          <!-- Mobile fallback note on ALL cases -->
+          <p
+            :class="[
+              'mt-2 text-xs leading-relaxed',
+              isDarkMode ? 'text-slate-400' : 'text-slate-500'
+            ]"
+          >
+            {{ t('chat.ttsGuide.mobileFallbackNote') }}
+          </p>
+
           <button
             type="button"
-            @click="ttsUnavailableNotice = false"
+            @click="closeTtsGuide"
             :class="[
               'mt-3.5 inline-flex w-full justify-center rounded-lg border px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
               isDarkMode
@@ -1660,6 +1767,7 @@ watch(locale, async (newLocale) => {
   if (recognition) {
     recognition.lang = newLocale === 'en' ? 'en-US' : 'th-TH'
   }
+  cancelVoiceWait()
   if (synth) synth.cancel()
   playingMessageIndex.value = null
 
@@ -1761,31 +1869,59 @@ const playingMessageIndex = ref(null)
 const synth = window.speechSynthesis
 const availableVoices = ref([])
 const ttsUnavailableNotice = ref(false)
+const ttsGuideMode = ref('unknown')
+const ttsCopySuccess = ref(false)
+const ttsCopyFallbackUrl = ref('')
+let ttsCopyTimer = null
+let speakRequestSeq = 0
+let cancelPendingVoiceWait = null
 
-const TTS_PLATFORM_KEYS = ['windows', 'android', 'ios', 'mac']
+const TTS_EDGE_BLOG_URL = 'https://blogs.windows.com/msedgedev/?p=24035'
+const TTS_PLATFORM_KEYS = ['android', 'ios', 'mac']
 const TTS_PLATFORM_DOCS = {
-  windows: 'https://support.microsoft.com/topic/4486e345-7730-53da-fcfe-55cc64300f01',
   android: 'https://support.google.com/accessibility/android/answer/6006983',
   ios: 'https://support.apple.com/guide/iphone/iph96b214f0/ios',
   mac: 'https://support.apple.com/guide/mac-help/mchlp2290',
 }
 
-const detectTtsPlatform = () => {
+const detectTtsGuideMode = () => {
+  if (!synth) return 'no_speech_api'
   const uaPlatform = (navigator.userAgentData?.platform || '').toLowerCase()
-  const ua = (navigator.userAgent || '').toLowerCase()
-  if (uaPlatform.includes('android') || ua.includes('android')) return 'android'
+  const ua = navigator.userAgent || ''
+  const uaLower = ua.toLowerCase()
+  if (uaPlatform.includes('android') || uaLower.includes('android')) return 'android'
   if (
     uaPlatform.includes('ios') ||
-    /iphone|ipad|ipod/.test(ua) ||
-    ((uaPlatform.includes('mac') || ua.includes('macintosh')) && navigator.maxTouchPoints > 1)
+    /iphone|ipad|ipod/.test(uaLower) ||
+    ((uaPlatform.includes('mac') || uaLower.includes('macintosh')) && navigator.maxTouchPoints > 1)
   ) {
     return 'ios'
   }
-  if (uaPlatform.includes('win') || ua.includes('windows')) return 'windows'
-  if (uaPlatform.includes('mac') || ua.includes('macintosh') || ua.includes('mac os x')) return 'mac'
+  if (uaPlatform.includes('win') || uaLower.includes('windows')) {
+    return /\bEdg\//.test(ua) ? 'windows_edge' : 'windows_non_edge'
+  }
+  if (uaPlatform.includes('mac') || uaLower.includes('macintosh') || uaLower.includes('mac os x')) return 'mac'
   return 'unknown'
 }
-const detectedTtsPlatform = ref(detectTtsPlatform())
+
+const closeTtsGuide = () => {
+  ttsUnavailableNotice.value = false
+  ttsCopySuccess.value = false
+  ttsCopyFallbackUrl.value = ''
+}
+
+const copyCurrentPageLink = async () => {
+  ttsCopyFallbackUrl.value = ''
+  try {
+    await navigator.clipboard.writeText(window.location.href)
+    ttsCopySuccess.value = true
+    if (ttsCopyTimer) clearTimeout(ttsCopyTimer)
+    ttsCopyTimer = setTimeout(() => { ttsCopySuccess.value = false }, 2500)
+  } catch {
+    ttsCopySuccess.value = false
+    ttsCopyFallbackUrl.value = window.location.href
+  }
+}
 
 const loadVoices = () => {
   if (synth) availableVoices.value = synth.getVoices()
@@ -1795,16 +1931,71 @@ if (synth) {
   if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoices
 }
 
-const speakWithBrowserVoice = (text, index) => {
+const cancelVoiceWait = () => {
+  speakRequestSeq += 1
+  if (cancelPendingVoiceWait) {
+    cancelPendingVoiceWait()
+    cancelPendingVoiceWait = null
+  }
+}
+
+const waitForVoices = (timeoutMs = 3000) => {
+  if (!synth) return Promise.resolve([])
+  const immediate = synth.getVoices()
+  if (immediate.length > 0) {
+    availableVoices.value = immediate
+    return Promise.resolve(immediate)
+  }
+
+  return new Promise((resolve) => {
+    let settled = false
+    const finish = (voices) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      clearInterval(poller)
+      if (typeof synth.removeEventListener === 'function') {
+        synth.removeEventListener('voiceschanged', onVoicesChanged)
+      }
+      cancelPendingVoiceWait = null
+      availableVoices.value = voices
+      resolve(voices)
+    }
+
+    const onVoicesChanged = () => {
+      const next = synth.getVoices()
+      if (next.length > 0) finish(next)
+    }
+
+    if (typeof synth.addEventListener === 'function') {
+      synth.addEventListener('voiceschanged', onVoicesChanged)
+    }
+    const poller = setInterval(onVoicesChanged, 150)
+    const timer = setTimeout(() => finish(synth.getVoices()), timeoutMs)
+    cancelPendingVoiceWait = () => finish([])
+  })
+}
+
+const speakWithBrowserVoice = async (text, index) => {
+  cancelVoiceWait()
+  const reqSeq = speakRequestSeq
+
   if (!synth) {
     playingMessageIndex.value = null
+    ttsGuideMode.value = 'no_speech_api'
     ttsUnavailableNotice.value = true
     return
   }
   synth.cancel()
+  playingMessageIndex.value = index
+
+  const voices = await waitForVoices(3000)
+  if (reqSeq !== speakRequestSeq) {
+    return
+  }
 
   const isThaiText = /[\u0E00-\u0E7F]/.test(text)
-  const thaiVoice = availableVoices.value.find(
+  const thaiVoice = voices.find(
     (voice) =>
       (voice.lang && voice.lang.toLowerCase().startsWith('th')) ||
       (voice.name && (voice.name.includes('Thai') || voice.name.includes('ไทย')))
@@ -1817,8 +2008,11 @@ const speakWithBrowserVoice = (text, index) => {
       utterance.voice = thaiVoice
       utterance.lang = 'th-TH'
     } else {
-      // เครื่องผู้ใช้ไม่มีเสียงไทยติดตั้ง — แสดงแผงแนะนำการติดตั้งเสียงไทยแทนการอ่านด้วยเสียงอังกฤษ
+      // เครื่องผู้ใช้ไม่มีเสียงไทยติดตั้ง — แสดงแผงแนะนำตามระบบ/เบราว์เซอร์แทนการอ่านด้วยเสียงอังกฤษ
       playingMessageIndex.value = null
+      ttsGuideMode.value = detectTtsGuideMode()
+      ttsCopySuccess.value = false
+      ttsCopyFallbackUrl.value = ''
       ttsUnavailableNotice.value = true
       return
     }
@@ -1829,24 +2023,32 @@ const speakWithBrowserVoice = (text, index) => {
   utterance.onend = () => { playingMessageIndex.value = null }
   utterance.onerror = () => { playingMessageIndex.value = null }
   playingMessageIndex.value = index
-  setTimeout(() => synth.speak(utterance), 80)
+  setTimeout(() => {
+    if (reqSeq === speakRequestSeq) {
+      synth.speak(utterance)
+    }
+  }, 80)
 }
 
 const toggleSpeak = (text, index) => {
   if (playingMessageIndex.value === index) {
+    cancelVoiceWait()
     if (synth) synth.cancel()
     playingMessageIndex.value = null
     return
   }
+  cancelVoiceWait()
   if (synth) synth.cancel()
   if (!text) return
   speakWithBrowserVoice(text, index)
 }
 
 onUnmounted(() => {
+  cancelVoiceWait()
   if (synth) synth.cancel()
   if (recognition && isRecording.value) recognition.stop()
   if (thankYouTimer) clearTimeout(thankYouTimer)
+  if (ttsCopyTimer) clearTimeout(ttsCopyTimer)
 })
 
 const formatTime = (dateString) => {

@@ -26,15 +26,22 @@
     "ttsUnavailable": "This device doesn't have a Thai voice installed. Try enabling Thai text-to-speech in your browser/device settings.",
     "ttsGuide": {
       "title": "No Thai voice installed on this device",
+      "unsupportedTitle": "Text-to-speech is not supported",
+      "unsupportedBody": "This browser does not support text-to-speech. Try opening this site in another browser.",
       "subtitle": "Install a Thai voice using the steps for your system so Nong Mook can read Thai messages aloud.",
+      "windowsNonEdgeTitle": "Open in Microsoft Edge for Thai voice",
+      "windowsNonEdgeBody": "This browser cannot read Thai aloud on Windows yet. Open this page in Microsoft Edge and press the speaker button again.",
+      "copyLinkBtn": "Copy this page link",
+      "copyLinkSuccess": "Link copied",
+      "copyLinkManualHint": "Couldn't copy automatically. Please select and copy the link below:",
+      "edgeDocsLink": "Read Microsoft Edge announcement",
+      "windowsEdgeTitle": "Couldn't load Microsoft Edge Thai voice",
+      "windowsEdgeBody": "Microsoft Edge's Thai voice requires an internet connection. Check your connection and try again.",
       "officialLink": "View official guide",
       "restartNote": "After installing, close and reopen your browser.",
+      "mobileFallbackNote": "If you still can't hear it, try opening this site on your phone.",
       "close": "Close",
       "platforms": {
-        "windows": {
-          "name": "Windows 10 / 11",
-          "steps": "Press Windows + Ctrl + N to open Narrator settings → Under Narrator's voice, select Add legacy voices (opens Speech settings) → Under Manage voices, select Add voices → Select Thai and click Add (Windows Thai voice is named Pattara)."
-        },
         "android": {
           "name": "Android",
           "steps": "Open Settings → Accessibility → Text-to-speech output → Select Install voice data → Choose Thai (menu names vary by device; you can search \"Text-to-speech\" in Settings)."
