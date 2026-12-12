@@ -1469,10 +1469,27 @@ const WHO_DWM = {
   en: 'WHO: Doing What Matters in Times of Stress (2020)',
   url: 'https://www.who.int/publications/i/item/9789240003927',
 }
-const GENERAL_RELAXATION = {
-  th: 'เทคนิคผ่อนคลายความเครียดทั่วไป',
-  en: 'General stress-relief techniques',
-  url: '',
+const DMH_D1 = (page) => ({
+  th: `ชุดการ์ด "เทคนิคการคลายเครียดด้วยตัวเอง" กรมสุขภาพจิต (หน้า ${page})`,
+  en: `Self-help Stress Relief Cards, Department of Mental Health Thailand (p. ${page})`,
+  url: 'https://dmh-elibrary.org/items/show/1284',
+  page,
+})
+const DMH_POSTER_1553 = {
+  th: 'โปสเตอร์ "10 วิธีปฏิบัติเพื่อช่วยคลายเครียดในการทำงาน" กรมสุขภาพจิต (ข้อ พักผ่อนหย่อนใจ)',
+  en: '"10 Ways to Relieve Work Stress" poster, Department of Mental Health Thailand',
+  url: 'https://dmh-elibrary.org/items/show/1553',
+}
+const GALYA_SLEEP = {
+  th: '"นอนไม่หลับ ลองปรับนิสัยการเข้านอน" สถาบันกัลยาณ์ราชนครินทร์ กรมสุขภาพจิต',
+  en: '"Can\'t sleep? Adjust your bedtime habits", Galya Rajanagarindra Institute, Department of Mental Health Thailand',
+  url: 'https://galya.dmh.go.th/main/%e0%b8%99%e0%b8%ad%e0%b8%99%e0%b8%94%e0%b8%b5-%e0%b8%a1%e0%b8%b5%e0%b8%aa%e0%b8%b8%e0%b8%82-sleep-hygiene-%e0%b8%81%e0%b8%b2%e0%b8%a3%e0%b8%99%e0%b8%ad%e0%b8%99-%e0%b9%80%e0%b8%9b%e0%b9%87%e0%b8%99/',
+}
+const ANAMAI_ENV_2558 = {
+  th: 'การจัดการอนามัยสิ่งแวดล้อมสำหรับประชาชนทั่วไป สำนักอนามัยสิ่งแวดล้อม กรมอนามัย กระทรวงสาธารณสุข พ.ศ. 2558 (หน้า 37)',
+  en: 'Managing Environmental Health for the Public in General, Bureau of Environmental Health, Department of Health, MOPH Thailand, 2015 (p. 37)',
+  url: 'https://env.anamai.moph.go.th/web-upload/migrated/files/env/n760_54685f4dbf0f741cf43c28a389ec45d1_a027.pdf',
+  page: '37',
 }
 
 const DEFAULT_ACTIVITIES = [
@@ -1552,7 +1569,7 @@ const DEFAULT_ACTIVITIES = [
     nameEn: 'Slow, deep breathing',
     howToTh: 'หาที่นั่งสบาย หายใจเข้าทางจมูกช้า ๆ นับ 1-4 แล้วหายใจออกทางปากช้า ๆ นับ 1-4 ทำซ้ำสัก 5-10 รอบ',
     howToEn: 'Sit comfortably, breathe in slowly through your nose for a count of 4, then breathe out slowly through your mouth for a count of 4. Repeat for 5–10 rounds.',
-    source: GENERAL_RELAXATION,
+    source: DMH_D1('3'),
     suggestedTopics: 'all',
     suggestedLevels: ['HIGH', 'VERY_HIGH', 'POOR'],
   },
@@ -1562,7 +1579,7 @@ const DEFAULT_ACTIVITIES = [
     nameEn: 'Progressive muscle relaxation',
     howToTh: 'เกร็งกล้ามเนื้อส่วนใดส่วนหนึ่ง (เช่น มือ หรือไหล่) ไว้สัก 3-5 วินาที แล้วค่อย ๆ ผ่อนคลายช้า ๆ สัก 10-15 วินาที ทำสลับไปตามส่วนต่าง ๆ ของร่างกาย ถ้าส่วนไหนเจ็บหรือบาดเจ็บอยู่ ให้ข้ามส่วนนั้น',
     howToEn: 'Tense one muscle group (like your hands or shoulders) for 3–5 seconds, then slowly release and relax for 10–15 seconds. Repeat for a few muscle groups. Skip any area that hurts or is injured.',
-    source: GENERAL_RELAXATION,
+    source: DMH_D1('4'),
     suggestedTopics: 'all',
     suggestedLevels: ['HIGH', 'VERY_HIGH', 'POOR'],
   },
@@ -1572,7 +1589,7 @@ const DEFAULT_ACTIVITIES = [
     nameEn: 'A short sitting meditation',
     howToTh: 'นั่งในที่เงียบสบาย หลับตาหรือมองต่ำก็ได้ จดจ่อกับลมหายใจตัวเองสัก 3-5 นาที เมื่อมีความคิดแวบเข้ามาก็แค่สังเกตแล้วพากลับมาที่ลมหายใจ',
     howToEn: 'Sit somewhere quiet, close your eyes or lower your gaze, and focus on your breath for 3–5 minutes. When a thought pops in, simply notice it and bring your attention back to your breath.',
-    source: GENERAL_RELAXATION,
+    source: DMH_D1('5'),
     suggestedTopics: 'all',
     suggestedLevels: ['MODERATE', 'HIGH', 'VERY_HIGH', 'POOR'],
   },
@@ -1582,7 +1599,7 @@ const DEFAULT_ACTIVITIES = [
     nameEn: 'Do a small activity you enjoy',
     howToTh: 'เลือกกิจกรรมเล็ก ๆ ที่คุณชอบและทำได้ตอนนี้ เช่น ฟังเพลง วาดรูป เดินเล่น หรือทำอาหารง่าย ๆ ให้เวลากับมันสัก 10-15 นาที',
     howToEn: 'Pick a small activity you enjoy and can do right now — listening to music, drawing, taking a walk, or cooking something simple — and spend 10–15 minutes on it.',
-    source: GENERAL_RELAXATION,
+    source: DMH_POSTER_1553,
     suggestedTopics: 'all',
     suggestedLevels: ['LOW', 'MODERATE', 'GOOD'],
   },
@@ -1592,7 +1609,7 @@ const DEFAULT_ACTIVITIES = [
     nameEn: 'Tidy up a small space around you',
     howToTh: 'เลือกมุมเล็ก ๆ ที่คุณใช้บ่อย (โต๊ะเรียน เตียง) จัดให้เป็นระเบียบสักเล็กน้อยภายใน 10 นาที',
     howToEn: 'Pick one small space you use often (a desk, your bed) and tidy it up a little within 10 minutes.',
-    source: GENERAL_RELAXATION,
+    source: ANAMAI_ENV_2558,
     suggestedTopics: ['study', 'sleep', 'self'],
     suggestedLevels: ['LOW', 'MODERATE', 'GOOD'],
   },
@@ -1602,7 +1619,7 @@ const DEFAULT_ACTIVITIES = [
     nameEn: 'Wind down before bedtime',
     howToTh: 'ก่อนนอนสัก 15-20 นาที ลองงดดูหน้าจอมือถือ หายใจลึก ๆ 2-3 รอบ หรือฟังเสียงเบา ๆ ที่ช่วยให้สงบ',
     howToEn: 'About 15–20 minutes before bed, try stepping away from screens, take a few slow deep breaths, or listen to calming, quiet sound.',
-    source: GENERAL_RELAXATION,
+    source: GALYA_SLEEP,
     suggestedTopics: ['sleep'],
     suggestedLevels: ['MODERATE', 'HIGH', 'VERY_HIGH', 'POOR'],
   },

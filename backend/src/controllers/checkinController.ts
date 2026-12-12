@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import prisma from "../prismaClient";
 import { AuthRequest } from "../middlewares/authMiddleware";
-import { ACTIVITIES } from "../data/activities";
+import { ACTIVE_ACTIVITIES } from "../data/activities";
 
 // ตาราง "DailyCheckin" เป็นของฟีเจอร์เช็คอินรายวันเท่านั้น (ไม่ใช้ร่วมกับตารางอื่น)
 let schemaPromise: Promise<void> | null = null;
@@ -74,9 +74,9 @@ const format = (r: any) =>
     savedAt: r.updatedAt || r.createdAt,
   };
 
-// GET /api/checkin/activities : ดึงรายการกิจกรรมแนะนำจากคลังกิจกรรม (ACTIVITIES)
+// GET /api/checkin/activities : ดึงรายการกิจกรรมแนะนำจากคลังกิจกรรม (ไม่รวม legacyOnly)
 export const getRecommendedActivities = async (_req: Request, res: Response): Promise<void> => {
-  res.status(200).json({ activities: ACTIVITIES });
+  res.status(200).json({ activities: ACTIVE_ACTIVITIES });
 };
 
 // POST /api/checkin : บันทึก/อัปเดตเช็คอินของวันนั้น (1 วัน 1 รายการต่อผู้ใช้)

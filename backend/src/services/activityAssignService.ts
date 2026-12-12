@@ -1,6 +1,6 @@
 import Groq from "groq-sdk";
 import prisma from "../prismaClient";
-import { ACTIVITIES, getActivityByKey, RecommendedActivity } from "../data/activities";
+import { ACTIVE_ACTIVITIES, getActivityByKey, RecommendedActivity } from "../data/activities";
 import { FOLLOW_UP_DAYS } from "../data/scales";
 import type { ChatTopicKey } from "./groqService";
 import type { GroqLikeClient } from "./topicSuggestService";
@@ -19,8 +19,7 @@ export interface ActivitySelectionResult {
   usedFallback: boolean;
 }
 
-const getSelectableCatalog = (): RecommendedActivity[] =>
-  ACTIVITIES.filter((a) => !(a as RecommendedActivity & { legacyOnly?: boolean }).legacyOnly);
+const getSelectableCatalog = (): RecommendedActivity[] => ACTIVE_ACTIVITIES;
 
 export const pickFallbackActivityKeys = (
   topic: string | null | undefined,
