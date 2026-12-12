@@ -1163,12 +1163,20 @@
         </div>
       </div>
     </div>
+
+    <!-- Referral Block Modal (403 CHAT_BLOCKED_REFERRAL) -->
+    <ReferralModal
+      :show="showReferralBlockedModal"
+      :closable="true"
+      @close="showReferralBlockedModal = false"
+    />
   </div>
 </template>
 
 <script setup>
 import { dateLocale } from '../i18n'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
+import ReferralModal from '../components/ReferralModal.vue'
 import { ref, computed, inject, onMounted, nextTick, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import axios from '../api/axios'
@@ -1281,7 +1289,26 @@ const buildEnrichedSummary = (rawSummaryDetail, rawResult) => {
   }
 }
 
+const showReferralBlockedModal = ref(false)
+
+const handleChatAccessError = (error) => {
+  const status = error?.response?.status
+  const data = error?.response?.data
+  if (status === 403 && data?.error === 'CHAT_BLOCKED_REFERRAL') {
+    showReferralBlockedModal.value = true
+    return true
+  }
+  if (status === 403 && data?.error === 'CHAT_NEEDS_ASSESSMENT') {
+    router.replace(data.target || '/assessment')
+    return true
+  }
+  return false
+}
+
 const handleScaleApiError = async (error) => {
+  if (handleChatAccessError(error)) {
+    return
+  }
   const status = error?.response?.status
   if (status === 401) {
     alert(t('chat.sessionExpired'))
@@ -1797,6 +1824,9 @@ const createNewSessionWithTopic = async (topicKey) => {
     await fetchHistoryList()
     await scrollToBottom()
   } catch (error) {
+    if (handleChatAccessError(error)) {
+      return
+    }
     console.error('Failed to start new session:', error)
     alert(t('chat.loadFailed'))
     router.replace('/chat/topics')
@@ -1913,6 +1943,15 @@ const sendMessage = async (overrideText = null, optionScore = null) => {
     await fetchHistoryList()
     await scrollToBottom()
   } catch (error) {
+    if (error.response && error.response.status === 403) {
+      const optimisticIdx = messages.value.indexOf(userMsgEntry)
+      if (optimisticIdx !== -1) {
+        messages.value.splice(optimisticIdx, 1)
+      }
+      if (handleChatAccessError(error)) {
+        return
+      }
+    }
     if (error.response && error.response.status === 401) {
       alert(t('chat.sessionExpired'))
       localStorage.removeItem('token')

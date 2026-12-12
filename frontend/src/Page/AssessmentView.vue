@@ -324,6 +324,8 @@ const submitAssessment = async () => {
   saveError.value = ''
   try {
     await axios.post('/api/assessment/save', {
+      assessmentType: 'DASS21',
+      answers: { ...answers.value },
       // ไม่รวมคะแนน 3 ด้าน: เก็บค่าคะแนนดิบสูงสุดของด้านใดด้านหนึ่ง (0-21) เพื่อให้เข้ากับตารางเดิม
       totalScore: Math.max(...Object.values(dimensions).map((d) => d.score)),
       interpretation,
