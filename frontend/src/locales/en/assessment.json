@@ -75,7 +75,27 @@
       "4": "Please consult a doctor or specialist for proper evaluation and care."
     },
     "phqaSuicideAlert": "Signs of self-harm or suicidal thoughts were detected. Close safety support and professional evaluation are strongly recommended. Please call the 1323 hotline or see a doctor right away.",
-    "phqaDisclaimer": "This assessment is for initial screening only and is not a medical diagnosis."
+    "phqaDisclaimer": "This assessment is for initial screening only and is not a medical diagnosis.",
+    "referral": {
+      "title": "Support & Professional Referral Channels",
+      "subtitle": "We want you to receive safe and appropriate care. You can contact any of the channels below right away.",
+      "openChannels": "View all support & referral channels",
+      "hotline1323Title": "Mental Health Hotline 1323",
+      "hotline1323Desc": "Department of Mental Health specialists — toll-free, 24/7",
+      "hotline1323Btn": "Call 1323",
+      "hotline1669Title": "Medical Emergency 1669",
+      "hotline1669Desc": "For urgent medical emergencies or immediate physical danger — 24/7",
+      "hotline1669Btn": "Call 1669",
+      "oocaTitle": "ooca",
+      "oocaBadge": "Psychiatrist / Psychologist",
+      "oocaDesc": "Online video consultation with psychiatrists/psychologists (paid service; free sessions for youth via NHSO \"Kamphaeng Phak Jai\")",
+      "oocaBtn": "Open ooca.co",
+      "alljitTitle": "Alljit",
+      "alljitNonMedicalBadge": "Not medical personnel",
+      "alljitDesc": "Free listening support with AI \"Aom\" and trained volunteers (not medical personnel)",
+      "alljitBtn": "Open alljit.com",
+      "close": "OK"
+    }
   },
   "assessment": {
     "title": "DASS-21 ",
