@@ -69,6 +69,25 @@
         <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
           {{ $t('chat.topicPicker.subtitle') }}
         </p>
+
+        <!-- ปุ่ม "ไม่แน่ใจ? ให้น้องมุกช่วยเลือก" -->
+        <div class="mt-5">
+          <button
+            type="button"
+            @click="openHelper"
+            :class="[
+              'inline-flex items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0D9488]',
+              isDarkMode
+                ? 'bg-teal-950/80 border-teal-600 text-teal-200 hover:bg-teal-900'
+                : 'bg-white border-teal-300 text-[#045F54] hover:bg-teal-50'
+            ]"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#0D9488]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+            <span>{{ $t('chat.topicPicker.helper.openBtn') }}</span>
+          </button>
+        </div>
       </div>
 
       <!-- 8 Topic Cards Grid (ไม่มี "เรื่องอื่น ๆ") -->
@@ -138,6 +157,234 @@
       </div>
     </main>
 
+    <!-- Helper Modal: "ไม่แน่ใจ? ให้น้องมุกช่วยเลือก" -->
+    <div
+      v-if="showHelperModal"
+      class="fixed inset-0 z-[110] overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="topic-helper-title"
+    >
+      <div class="flex min-h-screen items-center justify-center p-3 sm:p-4">
+        <div
+          class="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px]"
+          aria-hidden="true"
+          @click="closeHelper"
+        ></div>
+
+        <div
+          :class="[
+            'relative z-10 w-full max-w-lg rounded-2xl border p-4 sm:p-6 shadow-2xl transition-colors',
+            isDarkMode
+              ? 'bg-[#0f172a] border-teal-700/80 text-slate-100'
+              : 'bg-white border-teal-200 text-slate-900'
+          ]"
+        >
+          <!-- Step 1: Chip Selection -->
+          <div v-if="helperStep === 'chips'" class="space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2
+                  id="topic-helper-title"
+                  :class="['text-base sm:text-lg font-extrabold', isDarkMode ? 'text-teal-200' : 'text-[#045F54]']"
+                >
+                  {{ $t('chat.topicPicker.helper.question') }}
+                </h2>
+                <p :class="['mt-0.5 text-xs', isDarkMode ? 'text-slate-400' : 'text-slate-500']">
+                  {{ $t('chat.topicPicker.helper.multiHint') }}
+                </p>
+              </div>
+              <button
+                type="button"
+                @click="closeHelper"
+                :aria-label="$t('chat.topicPicker.helper.skipBtn')"
+                :class="[
+                  'rounded-lg p-1.5 transition-colors cursor-pointer',
+                  isDarkMode ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-100' : 'text-slate-500 hover:bg-slate-100'
+                ]"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button
+                v-for="chip in HELPER_CHIPS"
+                :key="chip.id"
+                type="button"
+                :aria-pressed="selectedChips.includes(chip.id)"
+                @click="toggleChip(chip.id)"
+                :class="[
+                  'rounded-full border px-3 py-1.5 text-xs sm:text-sm font-medium text-left transition-all cursor-pointer',
+                  selectedChips.includes(chip.id)
+                    ? 'border-[#0D9488] bg-[#0D9488] text-white shadow-sm'
+                    : isDarkMode
+                      ? 'border-slate-600 bg-slate-800 text-slate-200 hover:border-teal-500'
+                      : 'border-slate-300 bg-slate-50 text-slate-700 hover:border-[#0D9488]'
+                ]"
+              >
+                {{ $t(`chat.topicPicker.helper.chips.${chip.id}`) }}
+              </button>
+            </div>
+
+            <div class="flex flex-col-reverse sm:flex-row gap-2 pt-2">
+              <button
+                type="button"
+                @click="closeHelper"
+                :class="[
+                  'inline-flex w-full sm:w-auto sm:flex-1 justify-center rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
+                  isDarkMode
+                    ? 'bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700'
+                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                ]"
+              >
+                {{ $t('chat.topicPicker.helper.skipBtn') }}
+              </button>
+              <button
+                type="button"
+                @click="submitHelperChips"
+                class="inline-flex w-full sm:w-auto sm:flex-1 justify-center rounded-xl bg-[#0D9488] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-[#045F54] transition-colors cursor-pointer"
+              >
+                {{ $t('chat.topicPicker.helper.nextBtn') }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: Loading -->
+          <div v-else-if="helperStep === 'loading'" class="py-8 text-center space-y-3">
+            <div class="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-teal-200 border-t-[#0D9488]"></div>
+            <p :class="['text-sm font-semibold', isDarkMode ? 'text-teal-200' : 'text-[#045F54]']">
+              {{ $t('chat.topicPicker.helper.loadingText') }}
+            </p>
+          </div>
+
+          <!-- Step 3: Fallback (AI failed / timed out / out-of-set) -->
+          <div v-else-if="helperStep === 'fallback'" class="space-y-4">
+            <div>
+              <h2
+                id="topic-helper-title"
+                :class="['text-base sm:text-lg font-extrabold', isDarkMode ? 'text-teal-200' : 'text-[#045F54]']"
+              >
+                {{ $t('chat.topicPicker.helper.fallbackTitle') }}
+              </h2>
+              <p :class="['mt-0.5 text-xs', isDarkMode ? 'text-slate-400' : 'text-slate-500']">
+                {{ $t('chat.topicPicker.helper.fallbackHint') }}
+              </p>
+            </div>
+
+            <div class="space-y-2">
+              <button
+                v-for="cardKey in helperCards"
+                :key="cardKey"
+                type="button"
+                @click="startFromHelper(cardKey)"
+                :class="[
+                  'w-full rounded-xl border p-3.5 text-left transition-all cursor-pointer flex items-center justify-between gap-2',
+                  isDarkMode
+                    ? 'bg-slate-800/90 border-slate-600 hover:border-teal-400 text-slate-100'
+                    : 'bg-teal-50/50 border-teal-200 hover:border-[#0D9488] text-slate-900'
+                ]"
+              >
+                <div class="min-w-0">
+                  <p class="text-sm font-bold">{{ $t(`chat.topics.${cardKey}.title`) }}</p>
+                  <p :class="['text-xs mt-0.5', isDarkMode ? 'text-slate-400' : 'text-slate-600']">
+                    {{ $t(`chat.topics.${cardKey}.desc`) }}
+                  </p>
+                </div>
+                <span class="text-xs font-semibold text-[#0D9488] shrink-0">→</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              @click="closeHelper"
+              :class="[
+                'inline-flex w-full justify-center rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
+                isDarkMode
+                  ? 'bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700'
+                  : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+              ]"
+            >
+              {{ $t('chat.topicPicker.helper.pickMyselfBtn') }}
+            </button>
+          </div>
+
+          <!-- Step 4: Result Proposal -->
+          <div v-else-if="helperStep === 'result' && topSuggestedCard" class="space-y-4">
+            <div
+              :class="[
+                'rounded-2xl border-2 p-4 space-y-2.5',
+                isDarkMode
+                  ? 'bg-teal-950/50 border-teal-500/80'
+                  : 'bg-teal-50/80 border-[#0D9488]'
+              ]"
+            >
+              <span
+                :class="[
+                  'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold',
+                  isDarkMode ? 'bg-teal-900 text-teal-200' : 'bg-white text-[#045F54] border border-teal-200'
+                ]"
+              >
+                {{ $t('chat.topicPicker.helper.recommendedBadge') }}
+              </span>
+              <h2
+                id="topic-helper-title"
+                :class="['text-base sm:text-lg font-extrabold', isDarkMode ? 'text-slate-100' : 'text-slate-900']"
+              >
+                {{ $t(`chat.topics.${topSuggestedCard}.title`) }}
+              </h2>
+              <p :class="['text-xs sm:text-sm leading-relaxed', isDarkMode ? 'text-slate-200' : 'text-slate-700']">
+                {{ helperReason || $t('chat.topicPicker.helper.singleCardReason') }}
+              </p>
+              <button
+                type="button"
+                @click="startFromHelper(topSuggestedCard)"
+                class="mt-1 inline-flex w-full justify-center rounded-xl bg-[#0D9488] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[#045F54] transition-colors cursor-pointer"
+              >
+                {{ $t('chat.topicPicker.helper.startThisBtn') }}
+              </button>
+            </div>
+
+            <div v-if="otherSuggestedCards.length > 0" class="space-y-2">
+              <p :class="['text-xs font-semibold', isDarkMode ? 'text-slate-400' : 'text-slate-500']">
+                {{ $t('chat.topicPicker.helper.otherCardsTitle') }}
+              </p>
+              <button
+                v-for="cardKey in otherSuggestedCards"
+                :key="cardKey"
+                type="button"
+                @click="startFromHelper(cardKey)"
+                :class="[
+                  'w-full rounded-xl border p-3 text-left transition-all cursor-pointer flex items-center justify-between gap-2',
+                  isDarkMode
+                    ? 'bg-slate-800/90 border-slate-600 hover:border-teal-400 text-slate-100'
+                    : 'bg-white border-slate-200 hover:border-[#0D9488] text-slate-900'
+                ]"
+              >
+                <span class="text-xs sm:text-sm font-semibold">{{ $t(`chat.topics.${cardKey}.title`) }}</span>
+                <span class="text-xs font-semibold text-[#0D9488] shrink-0">→</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              @click="closeHelper"
+              :class="[
+                'inline-flex w-full justify-center rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
+                isDarkMode
+                  ? 'bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700'
+                  : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+              ]"
+            >
+              {{ $t('chat.topicPicker.helper.pickMyselfBtn') }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Permanent Referral Block Modal (no chat button) -->
     <ReferralModal :show="isBlockedByReferral" :closable="false">
       <template #actions>
@@ -159,14 +406,34 @@
 </template>
 
 <script setup>
-import { ref, inject, onMounted } from 'vue'
+import { ref, computed, inject, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import axios from '../api/axios'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 import ReferralModal from '../components/ReferralModal.vue'
 
 const router = useRouter()
+const { locale } = useI18n()
 const isDarkMode = inject('isDarkMode', ref(false))
+
+const HELPER_CHIPS = [
+  { id: 'grades', card: 'study' },
+  { id: 'coursework', card: 'study' },
+  { id: 'university', card: 'study' },
+  { id: 'money', card: 'money' },
+  { id: 'family', card: 'family' },
+  { id: 'friends', card: 'friends' },
+  { id: 'confidence', card: 'self' },
+  { id: 'no_rest', card: 'sleep' },
+  { id: 'sleep', card: 'sleep' },
+  { id: 'commute', card: 'sleep' },
+  { id: 'love', card: 'love' },
+  { id: 'part_time', card: 'work' },
+  { id: 'other', card: null },
+]
+
+const CHIP_TO_CARD = Object.fromEntries(HELPER_CHIPS.map((c) => [c.id, c.card]))
 
 const topics = [
   { key: 'love' },
@@ -183,6 +450,123 @@ const recentSessionId = ref(null)
 const historyCount = ref(0)
 const isCheckingAccess = ref(true)
 const isBlockedByReferral = ref(false)
+
+// Helper modal state
+const showHelperModal = ref(false)
+const helperStep = ref('chips') // 'chips' | 'loading' | 'result' | 'fallback'
+const selectedChips = ref([])
+const helperCards = ref([])
+const helperRanking = ref([])
+const helperReason = ref('')
+
+const topSuggestedCard = computed(() => helperRanking.value[0] || helperCards.value[0] || null)
+const otherSuggestedCards = computed(() => {
+  const ordered = [
+    ...helperRanking.value,
+    ...helperCards.value.filter((k) => !helperRanking.value.includes(k)),
+  ]
+  return ordered.slice(1)
+})
+
+const openHelper = () => {
+  if (isBlockedByReferral.value) return
+  selectedChips.value = []
+  helperCards.value = []
+  helperRanking.value = []
+  helperReason.value = ''
+  helperStep.value = 'chips'
+  showHelperModal.value = true
+}
+
+const closeHelper = () => {
+  showHelperModal.value = false
+}
+
+const toggleChip = (chipId) => {
+  const idx = selectedChips.value.indexOf(chipId)
+  if (idx === -1) {
+    selectedChips.value.push(chipId)
+  } else {
+    selectedChips.value.splice(idx, 1)
+  }
+}
+
+const deriveCardsFromSelectedChips = (chipIds) => {
+  const seen = new Set()
+  const cards = []
+  for (const id of chipIds) {
+    const card = CHIP_TO_CARD[id]
+    if (card && !seen.has(card)) {
+      seen.add(card)
+      cards.push(card)
+    }
+  }
+  return cards
+}
+
+const submitHelperChips = async () => {
+  const derivedCards = deriveCardsFromSelectedChips(selectedChips.value)
+  if (derivedCards.length === 0) {
+    closeHelper()
+    return
+  }
+
+  helperCards.value = derivedCards
+
+  // การ์ดเดียว -> เสนอเลย ไม่เรียก AI
+  if (derivedCards.length === 1) {
+    helperRanking.value = derivedCards
+    helperReason.value = ''
+    helperStep.value = 'result'
+    return
+  }
+
+  // หลายการ์ด -> เรียก AI จัดอันดับ 1-3
+  helperStep.value = 'loading'
+  try {
+    const res = await axios.post(
+      '/api/chat/topic-suggest',
+      { chips: [...selectedChips.value], locale: locale.value },
+      { timeout: 8500 }
+    )
+    const data = res.data || {}
+    const serverCards = Array.isArray(data.cards) && data.cards.length > 0 ? data.cards : derivedCards
+    helperCards.value = serverCards
+
+    if (
+      data.fallback ||
+      !Array.isArray(data.ranking) ||
+      data.ranking.length === 0 ||
+      data.ranking.some((k) => !serverCards.includes(k))
+    ) {
+      helperStep.value = 'fallback'
+      return
+    }
+
+    helperRanking.value = data.ranking
+    helperReason.value = typeof data.reason === 'string' ? data.reason : ''
+    helperStep.value = 'result'
+  } catch (err) {
+    const status = err?.response?.status
+    const errData = err?.response?.data
+    if (status === 403 && errData?.error === 'CHAT_BLOCKED_REFERRAL') {
+      closeHelper()
+      isBlockedByReferral.value = true
+      return
+    }
+    if (status === 403 && errData?.error === 'CHAT_NEEDS_ASSESSMENT') {
+      closeHelper()
+      router.replace(errData.target || '/assessment')
+      return
+    }
+    helperStep.value = 'fallback'
+  }
+}
+
+const startFromHelper = (cardKey) => {
+  closeHelper()
+  selectTopic(cardKey)
+}
 
 const selectTopic = (topicKey) => {
   if (isBlockedByReferral.value) return

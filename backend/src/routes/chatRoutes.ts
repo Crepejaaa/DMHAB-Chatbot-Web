@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   getChatAccess,
+  suggestChatTopic,
   getUserChatSessions,
   startChatSession,
   getChatSessionsHistory,
@@ -22,6 +23,9 @@ const authenticate = verifyToken;
 
 // ตรวจสอบสิทธิ์เข้าใช้งานแชทตามผลประเมิน DASS-21 / PHQ-A
 router.get("/access", verifyToken, getChatAccess);
+
+// แนะนำหัวข้อแชทจากชิปความเครียด (ไม่เก็บชิปลง DB)
+router.post("/topic-suggest", chatLimiter, verifyToken, suggestChatTopic);
 
 // ดึงเซสชันปัจจุบัน (คงไว้เพื่อความเข้ากันได้เดิม)
 router.get("/sessions", verifyToken, getUserChatSessions);

@@ -26,7 +26,15 @@ import {
   OPENING_LIMITS,
 } from "../data/scales";
 import { AuthRequest } from "../middlewares/authMiddleware";
-import { checkUserChatAccess } from "../services/assessmentAccessService";
+import {
+  checkUserChatAccess,
+  parseTestResultInterpretation,
+} from "../services/assessmentAccessService";
+import { mapChipsToCards, validateChipIds } from "../data/topicChips";
+import {
+  DassSummaryForPrompt,
+  suggestTopicsWithAi,
+} from "../services/topicSuggestService";
 
 const enforceChatAccess = async (userId: number, res: Response): Promise<boolean> => {
   const access = await checkUserChatAccess(userId);
@@ -65,6 +73,72 @@ export const getChatAccess = async (req: AuthRequest, res: Response): Promise<vo
   } catch (error) {
     console.error("Error in getChatAccess:", error);
     res.status(500).json({ error: "ไม่สามารถตรวจสอบสิทธิ์การเข้าใช้งานแชทได้" });
+  }
+};
+
+// POST /api/chat/topic-suggest — แนะนำหัวข้อแชทจากชิปความเครียด (ไม่เก็บชิปลง DB และไม่ log ชิป/ผลจัดอันดับ)
+export const suggestChatTopic = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = Number(req.user?.userId);
+    if (!Number.isInteger(userId) || userId <= 0) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
+    if (!(await enforceChatAccess(userId, res))) {
+      return;
+    }
+
+    const chips = validateChipIds(req.body?.chips);
+    if (!chips) {
+      res.status(400).json({ error: "รายการตัวเลือกไม่ถูกต้อง" });
+      return;
+    }
+
+    const cards = mapChipsToCards(chips);
+    if (cards.length === 0) {
+      res.json({ cards: [] });
+      return;
+    }
+    if (cards.length === 1) {
+      res.json({ cards, ranking: cards });
+      return;
+    }
+
+    const locale: "th" | "en" = req.body?.locale === "en" ? "en" : "th";
+
+    const testResults = await prisma.testResult.findMany({
+      where: { userId },
+      select: { totalScore: true, interpretation: true },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    });
+
+    let dassSummary: DassSummaryForPrompt = {
+      depression: null,
+      anxiety: null,
+      stress: null,
+    };
+    for (const row of testResults) {
+      const parsed = parseTestResultInterpretation(row.interpretation, row.totalScore);
+      if (parsed.kind === "DASS21") {
+        dassSummary = {
+          depression: parsed.depressionSeverity,
+          anxiety: parsed.anxietySeverity,
+          stress: parsed.stressSeverity,
+        };
+        break;
+      }
+    }
+
+    const suggestion = await suggestTopicsWithAi({
+      chips,
+      dassSummary,
+      locale,
+    });
+
+    res.json(suggestion);
+  } catch {
+    res.status(500).json({ error: "ไม่สามารถแนะนำหัวข้อการสนทนาได้" });
   }
 };
 

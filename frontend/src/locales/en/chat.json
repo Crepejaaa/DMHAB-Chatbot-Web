@@ -66,7 +66,37 @@
       "subtitle": "Pick the topic on your mind right now so Nong Mook can listen and guide the conversation gently (no real name needed).",
       "historyBtn": "View past conversations",
       "startHint": "Tap to start chatting",
-      "backHome": "Back to Home"
+      "backHome": "Back to Home",
+      "helper": {
+        "openBtn": "Not sure? Let Nong Mook help choose",
+        "question": "What has been stressing you out lately?",
+        "multiHint": "You can select more than one",
+        "nextBtn": "Next",
+        "skipBtn": "Skip",
+        "loadingText": "Nong Mook is looking into it...",
+        "fallbackTitle": "Which one feels heaviest right now?",
+        "fallbackHint": "Pick the topic you'd like to talk about first",
+        "recommendedBadge": "Suggested topic to start with",
+        "singleCardReason": "Based on what you picked, Nong Mook suggests starting with this topic.",
+        "startThisBtn": "Start chatting about this",
+        "otherCardsTitle": "Or start with another topic from your choices",
+        "pickMyselfBtn": "Choose a card myself",
+        "chips": {
+          "grades": "Grades, exams, or academic goals",
+          "coursework": "Hard to follow classes or heavy coursework",
+          "university": "Teaching, campus facilities, or university services",
+          "money": "Not enough money",
+          "family": "Family or parents' expectations",
+          "friends": "Friends or getting along with others",
+          "confidence": "Lack of self-confidence",
+          "no_rest": "Not enough time to rest",
+          "sleep": "Trouble sleeping or sleeping too much",
+          "commute": "Long commute to campus",
+          "love": "Love or breakup",
+          "part_time": "Part-time job while studying",
+          "other": "Something else"
+        }
+      }
     },
     "topics": {
       "love": {
