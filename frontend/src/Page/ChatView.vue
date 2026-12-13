@@ -969,37 +969,53 @@
             </div>
 
             <!-- Message Bubble -->
-            <div
-              class="max-w-[82%] sm:max-w-[75%] px-4 py-3 rounded-2xl shadow-xs relative group"
-              :class="
-                msg.sender === 'USER'
-                  ? 'bg-gradient-to-br from-[#045F54] to-[#0D9488] text-white rounded-br-none user-bubble'
-                  : 'bg-white text-slate-800 rounded-bl-none border border-teal-100 bot-bubble'
-              "
-            >
-              <p class="text-sm md:text-base whitespace-pre-wrap leading-relaxed">{{ msg.text }}</p>
-              <div class="flex items-center justify-between mt-1.5 gap-2">
+            <div class="max-w-[82%] sm:max-w-[75%] flex flex-col" :class="msg.sender === 'USER' ? 'items-end' : 'items-start'">
+              <div
+                class="w-full px-4 py-3 rounded-2xl shadow-xs relative group"
+                :class="
+                  msg.sender === 'USER'
+                    ? 'bg-gradient-to-br from-[#045F54] to-[#0D9488] text-white rounded-br-none user-bubble'
+                    : 'bg-white text-slate-800 rounded-bl-none border border-teal-100 bot-bubble'
+                "
+              >
+                <p class="text-sm md:text-base whitespace-pre-wrap leading-relaxed">{{ msg.text }}</p>
+                <div class="flex items-center justify-between mt-1.5 gap-2">
+                  <button
+                    v-if="msg.sender === 'BOT'"
+                    type="button"
+                    @click="toggleSpeak(msg.text, index)"
+                    class="text-slate-400 hover:text-[#0D9488] focus:outline-none transition-colors"
+                    :title="$t('chat.readAloud')"
+                  >
+                    <svg v-if="playingMessageIndex !== index" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5 10v4a2 2 0 002 2h2.586l4.707 4.707A.996.996 0 0015 20V4a.996.996 0 00-1.707-.707L9.586 8H7a2 2 0 00-2 2z" />
+                    </svg>
+                    <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#0D9488] animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+                    </svg>
+                  </button>
+                  <p
+                    class="text-[10px] ml-auto"
+                    :class="msg.sender === 'USER' ? 'text-emerald-100' : 'text-slate-400'"
+                  >
+                    {{ formatTime(msg.timestamp) }}
+                  </p>
+                </div>
+              </div>
+              <div
+                v-if="msg.sender === 'USER' && msg.failed"
+                class="mt-1 flex items-center gap-2 text-[11px] text-rose-600 font-medium"
+              >
+                <span>{{ $t('chat.sendFailedShort') }}</span>
                 <button
-                  v-if="msg.sender === 'BOT'"
                   type="button"
-                  @click="toggleSpeak(msg.text, index)"
-                  class="text-slate-400 hover:text-[#0D9488] focus:outline-none transition-colors"
-                  :title="$t('chat.readAloud')"
+                  :disabled="isSending || rateLimitSecondsLeft > 0"
+                  @click="retryFailedMessage(msg)"
+                  class="underline font-bold text-[#0D9488] hover:text-[#045F54] disabled:opacity-50 cursor-pointer"
                 >
-                  <svg v-if="playingMessageIndex !== index" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5 10v4a2 2 0 002 2h2.586l4.707 4.707A.996.996 0 0015 20V4a.996.996 0 00-1.707-.707L9.586 8H7a2 2 0 00-2 2z" />
-                  </svg>
-                  <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#0D9488] animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
-                  </svg>
+                  {{ $t('chat.retrySend') }}
                 </button>
-                <p
-                  class="text-[10px] ml-auto"
-                  :class="msg.sender === 'USER' ? 'text-emerald-100' : 'text-slate-400'"
-                >
-                  {{ formatTime(msg.timestamp) }}
-                </p>
               </div>
             </div>
           </div>
@@ -1156,13 +1172,18 @@
 
           <button
             type="submit"
-            :disabled="(!newMessage.trim() && !isRecording) || isMessageTooLong || isCompleted || isSending || currentPhase === 'SCALE'"
+            :disabled="(!newMessage.trim() && !isRecording) || isMessageTooLong || rateLimitSecondsLeft > 0 || isCompleted || isSending || currentPhase === 'SCALE'"
             class="p-3 sm:px-5 sm:py-3 bg-gradient-to-r from-[#045F54] to-[#0D9488] text-white rounded-full hover:from-[#0D9488] hover:to-[#059669] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0D9488] disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center shrink-0 shadow-md"
           >
-            <span class="hidden sm:inline mr-2 text-sm sm:text-base font-semibold">{{ $t('chat.send') }}</span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transform rotate-90" viewBox="0 0 20 20" fill="currentColor">
-              <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
-            </svg>
+            <span v-if="rateLimitSecondsLeft > 0" class="text-xs sm:text-sm font-semibold whitespace-nowrap">
+              {{ $t('chat.rateLimitedCountdown', { n: rateLimitSecondsLeft }) }}
+            </span>
+            <template v-else>
+              <span class="hidden sm:inline mr-2 text-sm sm:text-base font-semibold">{{ $t('chat.send') }}</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transform rotate-90" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+              </svg>
+            </template>
           </button>
         </form>
         <div
@@ -1339,6 +1360,7 @@
 import { dateLocale } from '../i18n'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 import ReferralModal from '../components/ReferralModal.vue'
+import { showToast } from '../utils/notify'
 import { ref, computed, inject, onMounted, nextTick, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import axios from '../api/axios'
@@ -1473,7 +1495,7 @@ const handleScaleApiError = async (error) => {
   }
   const status = error?.response?.status
   if (status === 401) {
-    alert(t('chat.sessionExpired'))
+    showToast(t('chat.sessionExpired'), 'warning')
     localStorage.removeItem('token')
     router.push('/login')
     return
@@ -1483,7 +1505,7 @@ const handleScaleApiError = async (error) => {
     return
   }
   console.error('Scale API error:', error)
-  alert(t('chat.sendFailed'))
+  showToast(t('chat.sendFailed'), 'error')
 }
 
 const acceptScaleOffer = async () => {
@@ -1635,6 +1657,22 @@ const micTruncatedNotice = ref(false)
 let micTruncatedTimer = null
 const sessionHasCrisisOrSevere = ref(false)
 const hasShownSevereModalInSession = ref(false)
+const rateLimitSecondsLeft = ref(0)
+let rateLimitInterval = null
+
+const startRateLimitCooldown = (seconds = 60) => {
+  if (rateLimitInterval) clearInterval(rateLimitInterval)
+  rateLimitSecondsLeft.value = seconds
+  rateLimitInterval = setInterval(() => {
+    if (rateLimitSecondsLeft.value <= 1) {
+      rateLimitSecondsLeft.value = 0
+      clearInterval(rateLimitInterval)
+      rateLimitInterval = null
+    } else {
+      rateLimitSecondsLeft.value -= 1
+    }
+  }, 1000)
+}
 
 // Web Speech API - Voice to Text
 const isRecording = ref(false)
@@ -1754,7 +1792,7 @@ watch(locale, async (newLocale) => {
 
 const toggleRecording = () => {
   if (!recognition) {
-    alert(t('chat.noVoiceSupport'))
+    showToast(t('chat.noVoiceSupport'), 'warning')
     return
   }
 
@@ -1957,6 +1995,8 @@ onUnmounted(() => {
   if (recognition && isRecording.value) recognition.stop()
   if (thankYouTimer) clearTimeout(thankYouTimer)
   if (ttsCopyTimer) clearTimeout(ttsCopyTimer)
+  if (micTruncatedTimer) clearTimeout(micTruncatedTimer)
+  if (rateLimitInterval) clearInterval(rateLimitInterval)
 })
 
 const formatTime = (dateString) => {
@@ -2126,7 +2166,7 @@ const createNewSessionWithTopic = async (topicKey) => {
       return
     }
     console.error('Failed to start new session:', error)
-    alert(t('chat.loadFailed'))
+    showToast(error.response?.data?.error || t('chat.loadFailed'), 'error')
     router.replace('/chat/topics')
   } finally {
     isInitializingSession.value = false
@@ -2153,10 +2193,22 @@ const sendChip = (chipText) => {
   sendMessage(chipText, null)
 }
 
+const retryFailedMessage = (failedMsg) => {
+  if (isSending.value || rateLimitSecondsLeft.value > 0) return
+  const idx = messages.value.indexOf(failedMsg)
+  if (idx !== -1) {
+    messages.value.splice(idx, 1)
+  }
+  sendMessage(failedMsg.text, failedMsg.optionScore ?? null)
+}
+
 const sendMessage = async (overrideText = null, optionScore = null) => {
   const userText = (overrideText !== null ? overrideText : newMessage.value).trim()
-  if (!userText || isCompleted.value || isSending.value) return
-  if (Array.from(userText).length > MAX_CHAT_MESSAGE_CHARS) return
+  if (!userText || isCompleted.value || isSending.value || rateLimitSecondsLeft.value > 0) return
+  if (Array.from(userText).length > MAX_CHAT_MESSAGE_CHARS) {
+    showToast(t('chat.messageTooLong', { max: MAX_CHAT_MESSAGE_CHARS }), 'warning')
+    return
+  }
 
   const answeredQuestionObj =
     currentPhase.value === 'QUESTIONS' && currentQuestion.value
@@ -2166,6 +2218,8 @@ const sendMessage = async (overrideText = null, optionScore = null) => {
   const userMsgEntry = {
     sender: 'USER',
     text: userText,
+    optionScore,
+    failed: false,
     timestamp: new Date().toISOString()
   }
   messages.value.push(userMsgEntry)
@@ -2255,6 +2309,13 @@ const sendMessage = async (overrideText = null, optionScore = null) => {
       if (optimisticIdx !== -1) {
         messages.value.splice(optimisticIdx, 1)
       }
+      showToast(t('chat.messageTooLong', { max: error.response.data?.max || MAX_CHAT_MESSAGE_CHARS }), 'warning')
+      return
+    }
+    if (error.response && error.response.status === 429) {
+      userMsgEntry.failed = true
+      showToast(error.response.data?.error || t('chat.sendFailed'), 'warning')
+      startRateLimitCooldown(60)
       return
     }
     if (error.response && error.response.status === 403) {
@@ -2267,7 +2328,7 @@ const sendMessage = async (overrideText = null, optionScore = null) => {
       }
     }
     if (error.response && error.response.status === 401) {
-      alert(t('chat.sessionExpired'))
+      showToast(t('chat.sessionExpired'), 'warning')
       localStorage.removeItem('token')
       router.push('/login')
     } else if (error.response && error.response.status === 409 && currentSessionId.value) {
@@ -2278,7 +2339,7 @@ const sendMessage = async (overrideText = null, optionScore = null) => {
       await loadSessionById(currentSessionId.value)
     } else {
       console.error('Failed to send message:', error)
-      alert(t('chat.sendFailed'))
+      userMsgEntry.failed = true
     }
   } finally {
     isSending.value = false
@@ -2327,7 +2388,7 @@ const confirmEndConversation = async () => {
     }, 2200)
   } catch (error) {
     console.error('Failed to end session:', error)
-    alert(t('chat.sendFailed'))
+    showToast(error.response?.data?.error || t('chat.sendFailed'), 'error')
   } finally {
     isEndingSession.value = false
   }
@@ -2354,7 +2415,7 @@ const confirmDeleteSession = async () => {
     }
   } catch (error) {
     console.error('Failed to delete session:', error)
-    alert(t('chat.loadFailed'))
+    showToast(t('chat.loadFailed'), 'error')
   } finally {
     isDeletingSession.value = false
   }

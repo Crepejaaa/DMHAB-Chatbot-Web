@@ -157,6 +157,7 @@
 import { ref, inject } from 'vue'
 import { useI18n } from 'vue-i18n'
 import axios from '../api/axios'
+import { showToast } from '../utils/notify'
 
 const { t } = useI18n()
 
@@ -181,7 +182,7 @@ const handleResetPassword = async () => {
 
     const msg = response.data?.message || 'ส่งลิงก์สำหรับรีเซ็ตรหัสผ่านไปยังอีเมลของคุณเรียบร้อยแล้ว'
     successMessage.value = msg
-    alert(msg)
+    showToast(msg, 'success')
     email.value = ''
   } catch (error) {
     const errMsg =
@@ -190,7 +191,7 @@ const handleResetPassword = async () => {
       t('forgotPassword.genericError') ||
       'ไม่สามารถส่งอีเมลรีเซ็ตรหัสผ่านได้ กรุณาลองใหม่อีกครั้ง'
     errorMessage.value = errMsg
-    alert(errMsg)
+    showToast(errMsg, 'error')
   } finally {
     isLoading.value = false
   }

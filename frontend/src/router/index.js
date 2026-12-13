@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
 import i18n from '../i18n'
+import { showToast } from '../utils/notify'
 // 👇 จุดแก้ที่ 1: ลบบรรทัด import AdminView from '../views/AdminView.vue' ทิ้งไป เพราะเราดึงไฟล์ถูกที่แล้วในบรรทัดที่ 46 และป้องกัน Error หาไฟล์ไม่เจอจนหน้าขาว
 
 const router = createRouter({
@@ -154,7 +155,7 @@ router.beforeEach((to, from) => {
   if (to.path === '/admin') {
     const userRole = localStorage.getItem('userRole');
     if (userRole !== 'ADMIN') {
-      alert(i18n.global.t('app.adminDenied'));
+      showToast(i18n.global.t('app.adminDenied'), 'warning');
       return '/'; // เตะผู้ใช้ธรรมดากลับไปหน้าหลัก
     }
   }

@@ -324,6 +324,7 @@
 import { ref, computed, inject } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
+import { showToast } from '../utils/notify'
 import { VueRecaptcha } from 'vue-recaptcha'
 
 import dogAvatar from '../assets/avatars/dog.png'
@@ -470,7 +471,7 @@ const handleRegister = async () => {
     const result = await authStore.register(userData)
 
     if (result.success) {
-      alert(result.message)
+      showToast(result.message, 'success')
       router.push('/login')
     } else {
       errorMessage.value = result.message
