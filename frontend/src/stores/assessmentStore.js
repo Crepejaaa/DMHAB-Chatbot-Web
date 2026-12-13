@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
 export const useAssessmentStore = defineStore('assessment', () => {
+  const loaded = ref(false)
   const result = ref({
     source: 'DASS21', // 'DASS21' | 'PHQA'
     level: 'NORMAL', // NORMAL, MODERATE, SEVERE
@@ -25,7 +26,8 @@ export const useAssessmentStore = defineStore('assessment', () => {
 
   const setFullResult = (data) => {
     Object.assign(result.value, data)
+    loaded.value = true
   }
 
-  return { result, setFullResult }
+  return { loaded, result, setFullResult }
 })

@@ -8,6 +8,7 @@ import {
   deleteUser,
   getAdminStats,
   createTestResult,
+  getLatestTestResult,
   updateProfile,
   changePassword,
   forgotPassword,
@@ -38,5 +39,6 @@ router.patch("/admin/users/:id/role", verifyToken, verifyAdmin, updateUserRole);
 router.delete("/admin/users/:id", verifyToken, verifyAdmin, deleteUser);
 router.get("/admin/stats", verifyToken, verifyAdmin, getAdminStats);
 router.post("/assessment/save", verifyToken, createTestResult);
+router.get("/assessment/latest", verifyToken, getLatestTestResult);
 
 export default router;

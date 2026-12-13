@@ -6,8 +6,13 @@
           <div class="bg-[#045F54] rounded-full"><LanguageSwitcher /></div>
         </div>
 
+        <!-- โหลดผลล่าสุดเมื่อเปิดหน้า /assessment-result ตรง ๆ -->
+        <div v-if="isLoadingLatest" class="py-16 flex flex-col items-center justify-center gap-3">
+          <div class="h-9 w-9 animate-spin rounded-full border-4 border-teal-200 border-t-[#0D9488]"></div>
+        </div>
+
         <!-- กรณีที่ 1: พบความเสี่ยงภาวะซึมเศร้าจาก DASS-21 -> ชวนทำแบบประเมิน PHQ-A โดยไม่แสดงระดับภาวะซึมเศร้า -->
-        <template v-if="isDepressionRiskInvite">
+        <template v-else-if="isDepressionRiskInvite">
           <div class="text-center py-4 sm:py-6">
             <div class="mx-auto mb-5 w-20 h-20 rounded-full bg-teal-50 border-2 border-teal-200 flex items-center justify-center overflow-hidden shadow-sm">
               <img src="/phuenjaizone-logo.jpg" :alt="$t('common.logoAlt')" class="w-full h-full object-contain" />
@@ -280,6 +285,7 @@
 <script setup>
 import { ref, computed, onMounted, inject } from 'vue'
 import { useRouter } from 'vue-router'
+import axios from '../api/axios'
 import { useAssessmentStore } from '../stores/assessmentStore'
 import { useI18n } from 'vue-i18n'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
@@ -370,13 +376,36 @@ const suggestionDetail = computed(() => {
   return ''
 })
 
-onMounted(() => {
+const isLoadingLatest = ref(!assessmentStore.loaded)
+
+const openEmergencyIfNeeded = () => {
   if (
     (isDepressionRiskInvite.value && hasAnyDassSevere.value) ||
     (!isDepressionRiskInvite.value && assessmentResult.value.level === 'SEVERE')
   ) {
     showEmergencyModal.value = true
   }
+}
+
+onMounted(async () => {
+  if (!assessmentStore.loaded) {
+    isLoadingLatest.value = true
+    try {
+      const res = await axios.get('/api/assessment/latest')
+      if (res.data?.result) {
+        assessmentStore.setFullResult(res.data.result)
+      } else {
+        router.replace('/assessment')
+        return
+      }
+    } catch {
+      router.replace('/assessment')
+      return
+    } finally {
+      isLoadingLatest.value = false
+    }
+  }
+  openEmergencyIfNeeded()
 })
 
 const closeModal = () => {
