@@ -14,13 +14,17 @@ import {
   resetPassword
 } from "../controllers/authController";
 import { verifyAdmin, verifyToken } from "../middlewares/authMiddleware";
-import { authLimiter } from "../middlewares/rateLimitMiddleware";
+import {
+  authLimiter,
+  loginLimiter,
+  registerLimiter,
+} from "../middlewares/rateLimitMiddleware";
 
 const router = Router();
 
 // เชื่อมต่อ Endpoint กับ Controller จริงที่ใช้ Prisma (พร้อม Rate Limiting ป้องกัน Brute Force)
-router.post("/register", authLimiter, register);
-router.post("/login", authLimiter, login);
+router.post("/register", registerLimiter, register);
+router.post("/login", loginLimiter, login);
 router.post("/refresh", refresh);
 router.post("/auth/forgot-password", authLimiter, forgotPassword);
 router.post("/forgot-password", authLimiter, forgotPassword);
