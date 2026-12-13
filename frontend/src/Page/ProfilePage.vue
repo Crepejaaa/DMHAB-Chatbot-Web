@@ -223,6 +223,7 @@
 <script setup>
 import { inject, ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '../stores/authStore'
+import { showToast } from '../utils/notify'
 import axios from '../api/axios'
 import ProfileMenu from '../components/ProfileMenu.vue'
 import AdminNavLink from '../components/AdminNavLink.vue'
@@ -284,11 +285,11 @@ const saveProfile = async () => {
     })
 
     if (result?.success === false) {
-      alert(result.message || t('auth.profileUpdateFailed'))
+      showToast(result.message || t('auth.profileUpdateFailed'), 'error')
       return
     }
 
-    alert(t('auth.profileSaved'))
+    showToast(t('auth.profileSaved'), 'success')
   } finally {
     isSaving.value = false
   }
@@ -340,7 +341,7 @@ const changePassword = async () => {
   try {
     await axios.put('/api/change-password', { oldPassword, newPassword, confirmPassword })
     showPasswordModal.value = false
-    alert(t('profile.passwordChanged'))
+    showToast(t('profile.passwordChanged'), 'success')
   } catch (error) {
     passwordError.value = error.response?.data?.error || t('profile.passwordChangeFailed')
   } finally {

@@ -245,6 +245,8 @@ import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
 
+import { showToast } from '../utils/notify'
+
 const isDarkMode = inject('isDarkMode')
 
 const form = ref({
@@ -256,7 +258,7 @@ const form = ref({
 })
 
 const handleSubmit = () => {
-  alert(t('contact.sentAlert'))
+  showToast(t('contact.sentAlert'), 'success')
   form.value = {
     firstName: '',
     lastName: '',

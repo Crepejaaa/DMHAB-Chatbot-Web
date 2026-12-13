@@ -8,19 +8,24 @@ import {
   deleteUser,
   getAdminStats,
   createTestResult,
+  getLatestTestResult,
   updateProfile,
   changePassword,
   forgotPassword,
   resetPassword
 } from "../controllers/authController";
 import { verifyAdmin, verifyToken } from "../middlewares/authMiddleware";
-import { authLimiter } from "../middlewares/rateLimitMiddleware";
+import {
+  authLimiter,
+  loginLimiter,
+  registerLimiter,
+} from "../middlewares/rateLimitMiddleware";
 
 const router = Router();
 
 // เชื่อมต่อ Endpoint กับ Controller จริงที่ใช้ Prisma (พร้อม Rate Limiting ป้องกัน Brute Force)
-router.post("/register", authLimiter, register);
-router.post("/login", authLimiter, login);
+router.post("/register", registerLimiter, register);
+router.post("/login", loginLimiter, login);
 router.post("/refresh", refresh);
 router.post("/auth/forgot-password", authLimiter, forgotPassword);
 router.post("/forgot-password", authLimiter, forgotPassword);
@@ -34,5 +39,6 @@ router.patch("/admin/users/:id/role", verifyToken, verifyAdmin, updateUserRole);
 router.delete("/admin/users/:id", verifyToken, verifyAdmin, deleteUser);
 router.get("/admin/stats", verifyToken, verifyAdmin, getAdminStats);
 router.post("/assessment/save", verifyToken, createTestResult);
+router.get("/assessment/latest", verifyToken, getLatestTestResult);
 
 export default router;

@@ -25,13 +25,13 @@ const authenticate = verifyToken;
 router.get("/access", verifyToken, getChatAccess);
 
 // แนะนำหัวข้อแชทจากชิปความเครียด (ไม่เก็บชิปลง DB)
-router.post("/topic-suggest", chatLimiter, verifyToken, suggestChatTopic);
+router.post("/topic-suggest", verifyToken, chatLimiter, suggestChatTopic);
 
 // ดึงเซสชันปัจจุบัน (คงไว้เพื่อความเข้ากันได้เดิม)
 router.get("/sessions", verifyToken, getUserChatSessions);
 
 // เริ่มเซสชันใหม่พร้อมหัวข้อ (รับ topic แล้วสร้างเซสชันและข้อความต้อนรับ)
-router.post("/sessions", chatLimiter, verifyToken, startChatSession);
+router.post("/sessions", verifyToken, chatLimiter, startChatSession);
 
 // ดึงลิสต์ประวัติการสนทนาทั้งหมดของผู้ใช้ (ต้องอยู่ก่อน /sessions/:id)
 router.get("/sessions/history", verifyToken, getChatSessionsHistory);
@@ -48,7 +48,7 @@ router.post("/sessions/:id/scale/answer", verifyToken, answerScale);
 router.get("/sessions/:id", verifyToken, getChatSessionById);
 
 // จบเซสชันและให้ Groq สรุป + ให้คำแนะนำเบื้องต้นตามหัวข้อ
-router.post("/sessions/:id/end", chatLimiter, verifyToken, endChatSession);
+router.post("/sessions/:id/end", verifyToken, chatLimiter, endChatSession);
 
 // บันทึก Feedback 3 ระดับหลังจบเซสชัน
 router.patch("/sessions/:id/feedback", authenticate, submitSessionFeedback);
@@ -57,6 +57,6 @@ router.patch("/sessions/:id/feedback", authenticate, submitSessionFeedback);
 router.delete("/sessions/:id", verifyToken, deleteChatSession);
 
 // ส่งข้อความโต้ตอบในแชท
-router.post("/", chatLimiter, verifyToken, sendMessage);
+router.post("/", verifyToken, chatLimiter, sendMessage);
 
 export default router;

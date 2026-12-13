@@ -2,6 +2,7 @@
 <template>
   <div :class="{ 'dark-mode': isDarkMode }">
     <SkeletonLoader />
+    <AppNotificationHost />
     <router-view />
   </div>
 </template>
@@ -9,6 +10,7 @@
 <script setup>
 import { ref, provide, watch } from 'vue'
 import SkeletonLoader from './components/SkeletonLoader.vue'
+import AppNotificationHost from './components/AppNotificationHost.vue'
 
 // อ่านค่าที่เคยตั้งไว้จาก localStorage (ถ้ามี) เพื่อให้จำค่าไว้แม้ refresh หน้า
 const isDarkMode = ref(localStorage.getItem('darkMode') === 'true')

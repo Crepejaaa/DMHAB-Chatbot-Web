@@ -21,6 +21,7 @@ if (
 import prisma from "../prismaClient";
 import { AuthRequest } from "../middlewares/authMiddleware";
 import {
+  parseTestResultInterpretation,
   scoreDass21FromAnswers,
   scorePhqAFromAnswers,
 } from "../services/assessmentAccessService";
@@ -490,6 +491,77 @@ export const createTestResult = async (req: AuthRequest, res: Response): Promise
   } catch (error) {
     console.error("Error creating test result:", error);
     res.status(500).json({ error: "ไม่สามารถบันทึกผลการประเมินได้", details: error });
+  }
+};
+
+// GET /api/assessment/latest — ดึงผลประเมิน DASS-21 / PHQ-A ล่าสุดของผู้ใช้ (อ่านอย่างเดียว ไม่แต่งคะแนนที่ไม่มีใน DB)
+export const getLatestTestResult = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = Number(req.user?.userId);
+    if (!Number.isInteger(userId) || userId <= 0) {
+      res.status(401).json({ error: "ไม่พบข้อมูลผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่" });
+      return;
+    }
+
+    const rows = await prisma.testResult.findMany({
+      where: { userId },
+      select: { id: true, totalScore: true, interpretation: true, createdAt: true },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    });
+
+    for (const row of rows) {
+      const parsed = parseTestResultInterpretation(row.interpretation, row.totalScore);
+      if (parsed.kind === "PHQA") {
+        const severity = parsed.phqaLevel - 1;
+        const level =
+          parsed.suicideRisk || severity >= 3
+            ? "SEVERE"
+            : severity >= 1
+              ? "MODERATE"
+              : "NORMAL";
+        res.status(200).json({
+          result: {
+            source: "PHQA",
+            level,
+            phqa: {
+              score: parsed.totalScore,
+              severity,
+              suicideRisk: parsed.suicideRisk,
+            },
+            createdAt: row.createdAt,
+          },
+        });
+        return;
+      }
+
+      if (parsed.kind === "DASS21") {
+        const maxSeverity = Math.max(
+          parsed.depressionSeverity,
+          parsed.anxietySeverity,
+          parsed.stressSeverity
+        );
+        const level =
+          maxSeverity >= 3 ? "SEVERE" : maxSeverity === 2 ? "MODERATE" : "NORMAL";
+        res.status(200).json({
+          result: {
+            source: "DASS21",
+            level,
+            dimensions: {
+              depression: { score: null, severity: parsed.depressionSeverity },
+              anxiety: { score: null, severity: parsed.anxietySeverity },
+              stress: { score: null, severity: parsed.stressSeverity },
+            },
+            createdAt: row.createdAt,
+          },
+        });
+        return;
+      }
+    }
+
+    res.status(200).json({ result: null });
+  } catch (error) {
+    console.error("Error fetching latest test result:", error);
+    res.status(500).json({ error: "ไม่สามารถดึงผลประเมินล่าสุดได้" });
   }
 };
 

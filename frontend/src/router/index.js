@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
 import i18n from '../i18n'
+import { showToast } from '../utils/notify'
 // 👇 จุดแก้ที่ 1: ลบบรรทัด import AdminView from '../views/AdminView.vue' ทิ้งไป เพราะเราดึงไฟล์ถูกที่แล้วในบรรทัดที่ 46 และป้องกัน Error หาไฟล์ไม่เจอจนหน้าขาว
 
 const router = createRouter({
@@ -121,12 +122,20 @@ const router = createRouter({
       path: '/daily-checkin',
       name: 'daily-checkin',
       component: () => import('../Page/DailyCheckinView.vue')
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('../Page/NotFoundView.vue')
     }
   ]
 })
 
 // Navigation Guard
 router.beforeEach((to, from) => {
+  if (to.name === 'not-found') {
+    return true;
+  }
 
   // 👇 จุดแก้ที่ 2: ลบ '/admin' ออกจาก publicPages เพื่อไม่ให้คนธรรมดาแอบพิมพ์ URL เข้ามา
   const publicPages = ['/', '/login', '/register', '/forgot-password', '/reset-password', '/services', '/services/:id', '/blog', '/blog/:id', '/about', '/contact', '/profile']
@@ -146,7 +155,7 @@ router.beforeEach((to, from) => {
   if (to.path === '/admin') {
     const userRole = localStorage.getItem('userRole');
     if (userRole !== 'ADMIN') {
-      alert(i18n.global.t('app.adminDenied'));
+      showToast(i18n.global.t('app.adminDenied'), 'warning');
       return '/'; // เตะผู้ใช้ธรรมดากลับไปหน้าหลัก
     }
   }

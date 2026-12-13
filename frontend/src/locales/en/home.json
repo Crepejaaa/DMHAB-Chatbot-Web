@@ -34,6 +34,11 @@
       "playBtn": "Play the game",
       "skipBtn": "Skip, go straight to assessment"
     }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The page you are looking for may have been moved or does not exist.",
+    "backHome": "Back to Home"
   }
 }
 

@@ -17,16 +17,10 @@ import {
   buildScaleContextForAI,
   buildScaleQuestionPayload,
   determineSessionMode,
-  finalizeScales,
   getPreviousEndedSessionActivities,
   getSessionScaleResult,
 } from "../services/scaleFlowService";
-import {
-  getScaleItemByGlobalNo,
-  interpretST5,
-  interpretWHO5,
-  OPENING_LIMITS,
-} from "../data/scales";
+import { OPENING_LIMITS } from "../data/scales";
 import { AuthRequest } from "../middlewares/authMiddleware";
 import {
   checkUserChatAccess,
@@ -38,6 +32,11 @@ import {
   suggestTopicsWithAi,
 } from "../services/topicSuggestService";
 import { assignActivitiesForEndedSession } from "../services/activityAssignService";
+import {
+  CRISIS_FALLBACK_REPLY,
+  CRISIS_HOTLINE_NOTICE,
+  localizeChatMessagesWithCrisisRules,
+} from "../services/crisisTexts";
 
 const enforceChatAccess = async (userId: number, res: Response): Promise<boolean> => {
   const access = await checkUserChatAccess(userId);
@@ -149,6 +148,8 @@ export const suggestChatTopic = async (req: AuthRequest, res: Response): Promise
     res.status(500).json({ error: "ไม่สามารถแนะนำหัวข้อการสนทนาได้" });
   }
 };
+
+export const MAX_CHAT_MESSAGE_CHARS = 1000;
 
 const LEGACY_SUMMARY_LABELS: Record<string, string> = {
   STRESS: "พูดคุยสำรวจความเครียดสะสมและการดูแลใจเบื้องต้น",
@@ -556,7 +557,11 @@ export const getLocalizedMessages = async (req: AuthRequest, res: Response): Pro
       sender: m.sender,
       text: m.message,
     }));
-    const translated = await translateChatMessages(inputMessages, locale);
+    const translated = await localizeChatMessagesWithCrisisRules(
+      inputMessages,
+      locale,
+      translateChatMessages
+    );
     const translatedMap = new Map(translated.map((t) => [Number(t.id), t.text]));
 
     const formattedMessages = session.messages.map((msg: any) => ({
@@ -588,65 +593,6 @@ export const startScale = async (req: AuthRequest, res: Response): Promise<void>
 
     res.status(410).json({ error: "IN_CHAT_SCALE_REMOVED" });
     return;
-
-    const sessionId = Number(req.params.id);
-    if (!Number.isInteger(sessionId) || sessionId <= 0) {
-      res.status(400).json({ error: "รหัสเซสชันไม่ถูกต้อง" });
-      return;
-    }
-
-    const locale: "th" | "en" = req.body?.locale === "en" ? "en" : "th";
-
-    const session = await prisma.chatSession.findFirst({
-      where: { id: sessionId, userId },
-    });
-
-    if (!session) {
-      res.status(404).json({ error: "ไม่พบเซสชันการสนทนานี้" });
-      return;
-    }
-
-    if (session.summary || session.phase !== "OFFER") {
-      res.status(409).json({ error: "ไม่สามารถเริ่มแบบวัดได้ในสถานะปัจจุบัน" });
-      return;
-    }
-
-    const question = buildScaleQuestionPayload(1, locale);
-    if (!question) {
-      res.status(500).json({ error: "ไม่พบข้อมูลแบบวัด" });
-      return;
-    }
-
-    await prisma.chatSession.update({
-      where: { id: session.id },
-      data: { phase: "SCALE" },
-    });
-
-    const botText =
-      locale === "en"
-        ? `Let's get started. Please choose the answer that best describes how you feel.\nItem 1/10 — ${question.leadIn}\n${question.text}`
-        : `เริ่มกันเลยนะคะ เลือกคำตอบที่ใกล้เคียงกับคุณที่สุดได้เลยค่ะ\nข้อ 1/10 — ${question.leadIn}\n${question.text}`;
-
-    const botMessage = await prisma.chatMessage.create({
-      data: {
-        sessionId: session.id,
-        sender: "BOT",
-        message: botText,
-      },
-    });
-
-    res.status(200).json({
-      phase: "SCALE",
-      question,
-      messages: [
-        {
-          id: botMessage.id,
-          sender: botMessage.sender,
-          text: botMessage.message,
-          timestamp: botMessage.createdAt,
-        },
-      ],
-    });
   } catch (error) {
     console.error("Error in startScale:", error);
     res.status(500).json({ error: "ไม่สามารถเริ่มแบบวัดได้" });
@@ -668,71 +614,6 @@ export const declineScale = async (req: AuthRequest, res: Response): Promise<voi
 
     res.status(410).json({ error: "IN_CHAT_SCALE_REMOVED" });
     return;
-
-    const sessionId = Number(req.params.id);
-    if (!Number.isInteger(sessionId) || sessionId <= 0) {
-      res.status(400).json({ error: "รหัสเซสชันไม่ถูกต้อง" });
-      return;
-    }
-
-    const locale: "th" | "en" = req.body?.locale === "en" ? "en" : "th";
-
-    const session = await prisma.chatSession.findFirst({
-      where: { id: sessionId, userId },
-    });
-
-    if (!session) {
-      res.status(404).json({ error: "ไม่พบเซสชันการสนทนานี้" });
-      return;
-    }
-
-    if (session.summary || session.phase !== "OFFER") {
-      res.status(409).json({ error: "ไม่อยู่ในช่วงชวนทำแบบวัด" });
-      return;
-    }
-
-    const bounds = getOpeningBounds(session.mode);
-    const turns = session.openingTurns ?? 0;
-    const nextPhase = turns < bounds.max ? "OPENING" : "FREE_CHAT";
-
-    const botText =
-      turns < bounds.max
-        ? locale === "en"
-          ? "Of course, feel free to keep sharing at your own pace."
-          : "ได้เลยค่ะ เล่าต่อได้ตามสบายนะคะ"
-        : locale === "en"
-          ? "Of course, let's keep chatting at your own pace. Whenever you're ready for the check-in, you can always start a new session in this topic."
-          : "ได้เลยค่ะ คุยกันต่อได้ตามสบายนะคะ ถ้าวันไหนพร้อมทำแบบวัด เริ่มคุยหัวข้อนี้ใหม่ได้เสมอค่ะ";
-
-    await prisma.chatSession.update({
-      where: { id: session.id },
-      data: { phase: nextPhase },
-    });
-
-    const botMessage = await prisma.chatMessage.create({
-      data: {
-        sessionId: session.id,
-        sender: "BOT",
-        message: botText,
-      },
-    });
-
-    res.status(200).json({
-      phase: nextPhase,
-      opening: {
-        turns,
-        min: bounds.min,
-        max: bounds.max,
-      },
-      messages: [
-        {
-          id: botMessage.id,
-          sender: botMessage.sender,
-          text: botMessage.message,
-          timestamp: botMessage.createdAt,
-        },
-      ],
-    });
   } catch (error) {
     console.error("Error in declineScale:", error);
     res.status(500).json({ error: "ไม่สามารถดำเนินการต่อได้" });
@@ -754,215 +635,6 @@ export const answerScale = async (req: AuthRequest, res: Response): Promise<void
 
     res.status(410).json({ error: "IN_CHAT_SCALE_REMOVED" });
     return;
-
-    const sessionId = Number(req.params.id);
-    if (!Number.isInteger(sessionId) || sessionId <= 0) {
-      res.status(400).json({ error: "รหัสเซสชันไม่ถูกต้อง" });
-      return;
-    }
-
-    const { score, locale: rawLocale } = req.body;
-    const locale: "th" | "en" = rawLocale === "en" ? "en" : "th";
-
-    const session = await prisma.chatSession.findFirst({
-      where: { id: sessionId, userId },
-    });
-
-    if (!session) {
-      res.status(404).json({ error: "ไม่พบเซสชันการสนทนานี้" });
-      return;
-    }
-
-    if (session.summary || session.phase !== "SCALE") {
-      res.status(409).json({ error: "ไม่อยู่ในช่วงทำแบบวัด" });
-      return;
-    }
-
-    const answeredCount = await prisma.chatAnswer.count({
-      where: {
-        sessionId: session.id,
-        scaleKey: { not: null },
-      },
-    });
-
-    const currentGlobalNo = answeredCount + 1;
-    const itemInfo = getScaleItemByGlobalNo(currentGlobalNo);
-    const currentPayload = buildScaleQuestionPayload(currentGlobalNo, locale);
-
-    if (!itemInfo || !currentPayload) {
-      res.status(400).json({ error: "ตอบแบบวัดครบทุกข้อแล้ว" });
-      return;
-    }
-
-    const isValidScore =
-      typeof score === "number" &&
-      Number.isInteger(score) &&
-      itemInfo.scale.options.some((opt) => opt.score === score);
-
-    if (!isValidScore) {
-      res.status(400).json({ error: "คะแนนที่เลือกไม่ถูกต้องสำหรับข้อนี้" });
-      return;
-    }
-
-    const selectedOption = currentPayload.options.find((opt) => opt.score === score)!;
-
-    await prisma.chatAnswer.upsert({
-      where: {
-        sessionId_questionNo: {
-          sessionId: session.id,
-          questionNo: currentGlobalNo,
-        },
-      },
-      update: {
-        questionText: currentPayload.text,
-        answerText: selectedOption.label,
-        score,
-        scaleKey: currentPayload.scaleKey,
-      },
-      create: {
-        sessionId: session.id,
-        questionNo: currentGlobalNo,
-        questionText: currentPayload.text,
-        answerText: selectedOption.label,
-        score,
-        scaleKey: currentPayload.scaleKey,
-      },
-    });
-
-    const userMsg = await prisma.chatMessage.create({
-      data: {
-        sessionId: session.id,
-        sender: "USER",
-        message: selectedOption.label,
-      },
-    });
-
-    if (currentGlobalNo < 10) {
-      const nextGlobalNo = currentGlobalNo + 1;
-      const nextQuestion = buildScaleQuestionPayload(nextGlobalNo, locale)!;
-
-      let botText =
-        locale === "en"
-          ? `Item ${nextGlobalNo}/10 — ${nextQuestion.leadIn}\n${nextQuestion.text}`
-          : `ข้อ ${nextGlobalNo}/10 — ${nextQuestion.leadIn}\n${nextQuestion.text}`;
-
-      if (nextGlobalNo === 6) {
-        botText =
-          locale === "en"
-            ? `Next are 5 more items about your overall well-being.\n${botText}`
-            : `ต่อไปเป็นอีก 5 ข้อเกี่ยวกับความรู้สึกโดยรวมนะคะ\n${botText}`;
-      }
-
-      const botMsg = await prisma.chatMessage.create({
-        data: {
-          sessionId: session.id,
-          sender: "BOT",
-          message: botText,
-        },
-      });
-
-      res.status(200).json({
-        phase: "SCALE",
-        question: nextQuestion,
-        messages: [
-          {
-            id: userMsg.id,
-            sender: userMsg.sender,
-            text: userMsg.message,
-            timestamp: userMsg.createdAt,
-          },
-          {
-            id: botMsg.id,
-            sender: botMsg.sender,
-            text: botMsg.message,
-            timestamp: botMsg.createdAt,
-          },
-        ],
-      });
-      return;
-    }
-
-    // ตอบครบ 10 ข้อ -> คำนวณผลและบันทึกลง ScaleResult
-    const result = await finalizeScales(
-      {
-        id: session.id,
-        topic: session.topic,
-        mode: session.mode,
-      },
-      userId,
-      locale
-    );
-
-    await prisma.chatSession.update({
-      where: { id: session.id },
-      data: { phase: "FREE_CHAT" },
-    });
-
-    let summaryBotText = "";
-    if (locale === "en") {
-      summaryBotText = `Thank you for answering all items. Today's results: your stress level is "${result.st5.label}" and your well-being is "${result.who5.label}".`;
-      if (result.comparison) {
-        const st5Word =
-          result.comparison.st5 === "IMPROVED"
-            ? "decreased"
-            : result.comparison.st5 === "WORSE"
-              ? "increased"
-              : "stayed the same";
-        const who5Word =
-          result.comparison.who5 === "IMPROVED"
-            ? "improved"
-            : result.comparison.who5 === "WORSE"
-              ? "declined"
-              : "stayed the same";
-        summaryBotText += ` Compared to last time, your stress has ${st5Word} and your well-being has ${who5Word}.`;
-      }
-      summaryBotText += " Is there anything in particular you'd like to talk more about?";
-    } else {
-      summaryBotText = `ขอบคุณที่ตอบครบทุกข้อนะคะ ผลวันนี้: ความเครียดอยู่ที่ "${result.st5.label}" และสุขภาวะอยู่ที่ "${result.who5.label}"`;
-      if (result.comparison) {
-        const st5Word =
-          result.comparison.st5 === "IMPROVED"
-            ? "ลดลง"
-            : result.comparison.st5 === "WORSE"
-              ? "เพิ่มขึ้น"
-              : "เท่าเดิม";
-        const who5Word =
-          result.comparison.who5 === "IMPROVED"
-            ? "ดีขึ้น"
-            : result.comparison.who5 === "WORSE"
-              ? "แย่ลง"
-              : "เท่าเดิม";
-        summaryBotText += ` เมื่อเทียบกับครั้งก่อน ความเครียด${st5Word} และสุขภาวะ${who5Word}`;
-      }
-      summaryBotText += " อยากคุยต่อเรื่องไหนเป็นพิเศษไหมคะ";
-    }
-
-    const botMsg = await prisma.chatMessage.create({
-      data: {
-        sessionId: session.id,
-        sender: "BOT",
-        message: summaryBotText,
-      },
-    });
-
-    res.status(200).json({
-      phase: "FREE_CHAT",
-      result,
-      messages: [
-        {
-          id: userMsg.id,
-          sender: userMsg.sender,
-          text: userMsg.message,
-          timestamp: userMsg.createdAt,
-        },
-        {
-          id: botMsg.id,
-          sender: botMsg.sender,
-          text: botMsg.message,
-          timestamp: botMsg.createdAt,
-        },
-      ],
-    });
   } catch (error) {
     console.error("Error in answerScale:", error);
     res.status(500).json({ error: "ไม่สามารถบันทึกคำตอบแบบวัดได้" });
@@ -1208,10 +880,7 @@ export const getUserChatSessions = async (req: AuthRequest, res: Response): Prom
 };
 
 const buildCrisisFallbackAIResponse = (locale: "th" | "en"): AIResponse => ({
-  reply_message:
-    locale === "en"
-      ? "I can hear how heavy and painful things feel for you right now, and I don't want you to go through this alone."
-      : "น้องมุกห่วงใยรับรู้ว่าตอนนี้คุณกำลังเผชิญความรู้สึกที่หนักและเจ็บปวดมากจริง ๆ และไม่อยากให้คุณต้องผ่านช่วงเวลานี้ตามลำพังนะคะ",
+  reply_message: CRISIS_FALLBACK_REPLY[locale],
   assessment_status: "IN_PROGRESS",
   severity_level: "SEVERE",
   suggested_category: "STRESS",
@@ -1220,10 +889,7 @@ const buildCrisisFallbackAIResponse = (locale: "th" | "en"): AIResponse => ({
 
 const appendCrisisHotlineNotice = (replyText: string, locale: "th" | "en"): string => {
   const sanitized = (replyText || "").trim();
-  const hotlineLine =
-    locale === "en"
-      ? "If you need urgent support, please contact the Mental Health Hotline at 1323 (toll-free, 24/7)."
-      : "หากต้องการความช่วยเหลือเร่งด่วน ติดต่อสายด่วนสุขภาพจิต 1323 (โทรฟรี ตลอด 24 ชั่วโมง)";
+  const hotlineLine = CRISIS_HOTLINE_NOTICE[locale];
   return `${sanitized}\n\n${hotlineLine}`;
 };
 
@@ -1254,39 +920,28 @@ export const sendMessage = async (req: AuthRequest, res: Response): Promise<void
       return;
     }
 
-    let session: any = null;
+    if (Array.from(trimmedMessage).length > MAX_CHAT_MESSAGE_CHARS) {
+      res.status(400).json({ error: "MESSAGE_TOO_LONG", max: MAX_CHAT_MESSAGE_CHARS });
+      return;
+    }
 
-    if (rawSessionId !== undefined && rawSessionId !== null) {
-      const parsedId = Number(rawSessionId);
-      if (!Number.isInteger(parsedId) || parsedId <= 0) {
-        res.status(400).json({ error: "รหัสเซสชันไม่ถูกต้อง" });
-        return;
-      }
-      session = await prisma.chatSession.findFirst({
-        where: { id: parsedId, userId },
-        include: { answers: { orderBy: { questionNo: "asc" } } },
-      });
-      if (!session) {
-        res.status(404).json({ error: "ไม่พบเซสชันการสนทนา" });
-        return;
-      }
-    } else {
-      session = await prisma.chatSession.findFirst({
-        where: { userId, summary: null },
-        orderBy: { createdAt: "desc" },
-        include: { answers: { orderBy: { questionNo: "asc" } } },
-      });
+    if (rawSessionId === undefined || rawSessionId === null || rawSessionId === "") {
+      res.status(400).json({ error: "SESSION_ID_REQUIRED" });
+      return;
+    }
 
-      if (!session) {
-        const resolvedTopic = isValidTopic(rawTopic) ? rawTopic : null;
-        session = await prisma.chatSession.create({
-          data: {
-            userId,
-            topic: resolvedTopic,
-          },
-          include: { answers: { orderBy: { questionNo: "asc" } } },
-        });
-      }
+    const parsedId = Number(rawSessionId);
+    if (!Number.isInteger(parsedId) || parsedId <= 0) {
+      res.status(400).json({ error: "รหัสเซสชันไม่ถูกต้อง" });
+      return;
+    }
+    const session = await prisma.chatSession.findFirst({
+      where: { id: parsedId, userId },
+      include: { answers: { orderBy: { questionNo: "asc" } } },
+    });
+    if (!session) {
+      res.status(404).json({ error: "ไม่พบเซสชันการสนทนา" });
+      return;
     }
 
     if (session.summary) {

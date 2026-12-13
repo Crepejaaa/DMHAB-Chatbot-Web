@@ -214,6 +214,7 @@
 import { ref, computed, inject } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '../api/axios'
+import { showToast } from '../utils/notify'
 
 const route = useRoute()
 const router = useRouter()
@@ -264,7 +265,7 @@ const handleConfirmReset = async () => {
 
     const msg = response.data?.message || 'ตั้งรหัสผ่านใหม่สำเร็จ กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่ของคุณ'
     successMessage.value = msg
-    alert(msg)
+    showToast(msg, 'success')
     router.push('/login')
   } catch (error) {
     const errMsg =
@@ -272,7 +273,7 @@ const handleConfirmReset = async () => {
       error.response?.data?.message ||
       'ลิงก์รีเซ็ตรหัสผ่านไม่ถูกต้องหรือหมดอายุแล้ว กรุณาขอรีเซ็ตรหัสผ่านใหม่อีกครั้ง'
     errorMessage.value = errMsg
-    alert(errMsg)
+    showToast(errMsg, 'error')
   } finally {
     isLoading.value = false
   }
