@@ -1261,39 +1261,23 @@ export const sendMessage = async (req: AuthRequest, res: Response): Promise<void
       return;
     }
 
-    let session: any = null;
+    if (rawSessionId === undefined || rawSessionId === null || rawSessionId === "") {
+      res.status(400).json({ error: "SESSION_ID_REQUIRED" });
+      return;
+    }
 
-    if (rawSessionId !== undefined && rawSessionId !== null) {
-      const parsedId = Number(rawSessionId);
-      if (!Number.isInteger(parsedId) || parsedId <= 0) {
-        res.status(400).json({ error: "รหัสเซสชันไม่ถูกต้อง" });
-        return;
-      }
-      session = await prisma.chatSession.findFirst({
-        where: { id: parsedId, userId },
-        include: { answers: { orderBy: { questionNo: "asc" } } },
-      });
-      if (!session) {
-        res.status(404).json({ error: "ไม่พบเซสชันการสนทนา" });
-        return;
-      }
-    } else {
-      session = await prisma.chatSession.findFirst({
-        where: { userId, summary: null },
-        orderBy: { createdAt: "desc" },
-        include: { answers: { orderBy: { questionNo: "asc" } } },
-      });
-
-      if (!session) {
-        const resolvedTopic = isValidTopic(rawTopic) ? rawTopic : null;
-        session = await prisma.chatSession.create({
-          data: {
-            userId,
-            topic: resolvedTopic,
-          },
-          include: { answers: { orderBy: { questionNo: "asc" } } },
-        });
-      }
+    const parsedId = Number(rawSessionId);
+    if (!Number.isInteger(parsedId) || parsedId <= 0) {
+      res.status(400).json({ error: "รหัสเซสชันไม่ถูกต้อง" });
+      return;
+    }
+    const session = await prisma.chatSession.findFirst({
+      where: { id: parsedId, userId },
+      include: { answers: { orderBy: { questionNo: "asc" } } },
+    });
+    if (!session) {
+      res.status(404).json({ error: "ไม่พบเซสชันการสนทนา" });
+      return;
     }
 
     if (session.summary) {
