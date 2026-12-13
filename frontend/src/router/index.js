@@ -121,12 +121,20 @@ const router = createRouter({
       path: '/daily-checkin',
       name: 'daily-checkin',
       component: () => import('../Page/DailyCheckinView.vue')
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('../Page/NotFoundView.vue')
     }
   ]
 })
 
 // Navigation Guard
 router.beforeEach((to, from) => {
+  if (to.name === 'not-found') {
+    return true;
+  }
 
   // 👇 จุดแก้ที่ 2: ลบ '/admin' ออกจาก publicPages เพื่อไม่ให้คนธรรมดาแอบพิมพ์ URL เข้ามา
   const publicPages = ['/', '/login', '/register', '/forgot-password', '/reset-password', '/services', '/services/:id', '/blog', '/blog/:id', '/about', '/contact', '/profile']

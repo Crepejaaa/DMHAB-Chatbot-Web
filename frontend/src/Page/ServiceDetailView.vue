@@ -323,17 +323,35 @@ const servicesData = computed(() => ({
   }
 }))
 
-// หา service ปัจจุบันจาก route param
+// หา service ปัจจุบันจาก route param (หากไม่ตรงบริการใด ให้ไปหน้า 404 ไม่ fallback)
+const hasMatchingService = computed(() =>
+  Boolean(route.params.id && servicesData.value[route.params.id])
+)
+
 const currentService = computed(() => {
   const id = route.params.id
-  const data = servicesData.value[id] || servicesData.value['daily-checkin']
-  return { ...data, id: id || 'daily-checkin' }
+  const data = servicesData.value[id]
+  if (!data) {
+    return {
+      id: '',
+      title: '',
+      subtitle: '',
+      description: '',
+      features: [],
+      steps: []
+    }
+  }
+  return { ...data, id }
 })
 
 // Scroll animation observer
 let observer = null
 
 onMounted(() => {
+  if (!hasMatchingService.value) {
+    router.replace({ name: 'not-found', params: { pathMatch: route.path.split('/').filter(Boolean) } })
+    return
+  }
   observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
