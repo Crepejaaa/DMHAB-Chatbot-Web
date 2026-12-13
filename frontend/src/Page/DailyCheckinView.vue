@@ -164,7 +164,7 @@
             <a
               href="#checkin-step-1"
               :class="[
-                'flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors',
+                'flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-xl px-2 sm:px-2.5 py-2 text-xs font-bold text-center sm:text-left min-w-0 transition-colors',
                 step1Done
                   ? (isDarkMode ? 'bg-emerald-950/70 text-emerald-200 border border-emerald-700/70' : 'bg-emerald-100/80 text-emerald-900 border border-emerald-200')
                   : (isDarkMode ? 'bg-slate-900/60 text-slate-300 border border-slate-700' : 'bg-white text-slate-700 border border-slate-200')
@@ -175,13 +175,13 @@
                 <svg v-if="step1Done" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
                 <span v-else>1</span>
               </span>
-              <span class="truncate">{{ $t('checkin.steps.step1') }}</span>
+              <span class="whitespace-normal leading-tight break-words line-clamp-2">{{ $t('checkin.steps.step1') }}</span>
             </a>
 
             <a
               href="#checkin-step-2"
               :class="[
-                'flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors',
+                'flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-xl px-2 sm:px-2.5 py-2 text-xs font-bold text-center sm:text-left min-w-0 transition-colors',
                 step2Done
                   ? (isDarkMode ? 'bg-emerald-950/70 text-emerald-200 border border-emerald-700/70' : 'bg-emerald-100/80 text-emerald-900 border border-emerald-200')
                   : (isDarkMode ? 'bg-slate-900/60 text-slate-300 border border-slate-700' : 'bg-white text-slate-700 border border-slate-200')
@@ -192,13 +192,13 @@
                 <svg v-if="step2Done" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
                 <span v-else>2</span>
               </span>
-              <span class="truncate">{{ $t('checkin.steps.step2') }}</span>
+              <span class="whitespace-normal leading-tight break-words line-clamp-2">{{ $t('checkin.steps.step2') }}</span>
             </a>
 
             <a
               href="#checkin-step-3"
               :class="[
-                'flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors',
+                'flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-xl px-2 sm:px-2.5 py-2 text-xs font-bold text-center sm:text-left min-w-0 transition-colors',
                 step3Done
                   ? (isDarkMode ? 'bg-emerald-950/70 text-emerald-200 border border-emerald-700/70' : 'bg-emerald-100/80 text-emerald-900 border border-emerald-200')
                   : (isDarkMode ? 'bg-slate-900/60 text-slate-300 border border-slate-700' : 'bg-white text-slate-700 border border-slate-200')
@@ -209,7 +209,7 @@
                 <svg v-if="step3Done" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
                 <span v-else>3</span>
               </span>
-              <span class="truncate">{{ $t('checkin.steps.step3') }}</span>
+              <span class="whitespace-normal leading-tight break-words line-clamp-2">{{ $t('checkin.steps.step3') }}</span>
             </a>
           </div>
 
