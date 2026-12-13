@@ -635,6 +635,18 @@
         </a>
       </div>
 
+      <!-- AI Disclaimer Sub-bar (C6: always below 1323 bar if present) -->
+      <div
+        :class="[
+          'px-3 sm:px-4 py-1.5 border-b shrink-0 text-[11px] leading-snug text-center',
+          isDarkMode
+            ? 'bg-slate-900/90 border-slate-800 text-slate-400'
+            : 'bg-slate-50 border-slate-200/80 text-slate-500'
+        ]"
+      >
+        {{ $t('chat.aiDisclaimer') }}
+      </div>
+
       <!-- Subbar: View First 5 Answers Collapsible (เมื่อมีคำตอบแล้ว) -->
       <div
         v-if="!showAdviceScreen && sessionAnswers.length > 0"
