@@ -93,7 +93,7 @@
     "loginRequired": "Please sign in to use Daily Check-in",
     "myActivities": {
       "title": "Small things to try",
-      "subtitle": "Self-care activities assigned from your chat & check-in scale with Nong Mook (check off once a day for 14 days)",
+      "subtitle": "Self-care activities Nong Mook picked from your chat (check off once a day for 14 days)",
       "daysLeft": "{n} days left",
       "completedDays": "Done {n} days",
       "checkTodayBtn": "Done today",
@@ -101,7 +101,7 @@
       "deleteBtn": "Remove",
       "viewHistoryBtn": "View history",
       "hideHistoryBtn": "Hide history",
-      "emptyText": "No small things to try yet — chat with Nong Mook and take the short scale to receive activities tailored to you",
+      "emptyText": "No small things to try yet — finish a chat with Nong Mook to receive activities tailored to you",
       "goToChatBtn": "Chat with Nong Mook",
       "loadError": "Unable to load your activities right now",
       "historyTitle": "Past activities history",
