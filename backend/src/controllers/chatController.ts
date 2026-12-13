@@ -38,6 +38,11 @@ import {
   suggestTopicsWithAi,
 } from "../services/topicSuggestService";
 import { assignActivitiesForEndedSession } from "../services/activityAssignService";
+import {
+  CRISIS_FALLBACK_REPLY,
+  CRISIS_HOTLINE_NOTICE,
+  localizeChatMessagesWithCrisisRules,
+} from "../services/crisisTexts";
 
 const enforceChatAccess = async (userId: number, res: Response): Promise<boolean> => {
   const access = await checkUserChatAccess(userId);
@@ -558,7 +563,11 @@ export const getLocalizedMessages = async (req: AuthRequest, res: Response): Pro
       sender: m.sender,
       text: m.message,
     }));
-    const translated = await translateChatMessages(inputMessages, locale);
+    const translated = await localizeChatMessagesWithCrisisRules(
+      inputMessages,
+      locale,
+      translateChatMessages
+    );
     const translatedMap = new Map(translated.map((t) => [Number(t.id), t.text]));
 
     const formattedMessages = session.messages.map((msg: any) => ({
@@ -1210,10 +1219,7 @@ export const getUserChatSessions = async (req: AuthRequest, res: Response): Prom
 };
 
 const buildCrisisFallbackAIResponse = (locale: "th" | "en"): AIResponse => ({
-  reply_message:
-    locale === "en"
-      ? "I can hear how heavy and painful things feel for you right now, and I don't want you to go through this alone."
-      : "น้องมุกห่วงใยรับรู้ว่าตอนนี้คุณกำลังเผชิญความรู้สึกที่หนักและเจ็บปวดมากจริง ๆ และไม่อยากให้คุณต้องผ่านช่วงเวลานี้ตามลำพังนะคะ",
+  reply_message: CRISIS_FALLBACK_REPLY[locale],
   assessment_status: "IN_PROGRESS",
   severity_level: "SEVERE",
   suggested_category: "STRESS",
@@ -1222,10 +1228,7 @@ const buildCrisisFallbackAIResponse = (locale: "th" | "en"): AIResponse => ({
 
 const appendCrisisHotlineNotice = (replyText: string, locale: "th" | "en"): string => {
   const sanitized = (replyText || "").trim();
-  const hotlineLine =
-    locale === "en"
-      ? "If you need urgent support, please contact the Mental Health Hotline at 1323 (toll-free, 24/7)."
-      : "หากต้องการความช่วยเหลือเร่งด่วน ติดต่อสายด่วนสุขภาพจิต 1323 (โทรฟรี ตลอด 24 ชั่วโมง)";
+  const hotlineLine = CRISIS_HOTLINE_NOTICE[locale];
   return `${sanitized}\n\n${hotlineLine}`;
 };
 
