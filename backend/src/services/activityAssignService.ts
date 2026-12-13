@@ -200,6 +200,7 @@ export const enrichAssignedActivity = (row: any) => {
     howToEn: catalog?.howToEn || "",
     group: catalog?.group || "STRESS_RELIEF",
     source: catalog?.source || null,
+    additionalSources: catalog?.additionalSources || [],
     media: catalog?.media || [],
   };
 };

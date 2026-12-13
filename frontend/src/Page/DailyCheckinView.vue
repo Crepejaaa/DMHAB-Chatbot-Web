@@ -1040,26 +1040,53 @@
             </div>
 
             <div class="space-y-3 pt-3 border-t" :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-200/70'">
-              <div v-if="item.source?.th || item.source?.en" class="flex items-center justify-between gap-2 text-[11px]">
-                <a
-                  v-if="item.source?.url"
-                  :href="item.source.url"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="text-[#0D9488] hover:underline font-medium inline-flex items-center gap-1 truncate"
+              <div v-if="item.source?.th || item.source?.en" class="space-y-1 text-[11px]">
+                <div class="flex items-center justify-between gap-2">
+                  <a
+                    v-if="item.source?.url"
+                    :href="item.source.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-[#0D9488] hover:underline font-medium inline-flex items-center gap-1 truncate"
+                  >
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                    <span class="truncate">{{ locale === 'en' ? (item.source.en || item.source.th) : (item.source.th || item.source.en) }}</span>
+                  </a>
+                  <span
+                    v-else
+                    class="text-slate-400 truncate"
+                    :title="locale === 'en' ? (item.source.en || item.source.th) : (item.source.th || item.source.en)"
+                  >
+                    {{ locale === 'en' ? (item.source.en || item.source.th) : (item.source.th || item.source.en) }}
+                  </span>
+                </div>
+                <div
+                  v-for="(extraSrc, idx) in (item.additionalSources || [])"
+                  :key="`extra-my-${item.id}-${idx}`"
+                  class="flex items-center justify-between gap-2"
                 >
-                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
-                  <span class="truncate">{{ locale === 'en' ? (item.source.en || item.source.th) : (item.source.th || item.source.en) }}</span>
-                </a>
-                <span
-                  v-else
-                  class="text-slate-400 truncate"
-                  :title="locale === 'en' ? (item.source.en || item.source.th) : (item.source.th || item.source.en)"
-                >
-                  {{ locale === 'en' ? (item.source.en || item.source.th) : (item.source.th || item.source.en) }}
-                </span>
+                  <a
+                    v-if="extraSrc?.url"
+                    :href="extraSrc.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-[#0D9488] hover:underline font-medium inline-flex items-center gap-1 truncate"
+                  >
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                    <span class="truncate">{{ locale === 'en' ? (extraSrc.en || extraSrc.th) : (extraSrc.th || extraSrc.en) }}</span>
+                  </a>
+                  <span
+                    v-else
+                    class="text-slate-400 truncate"
+                    :title="locale === 'en' ? (extraSrc.en || extraSrc.th) : (extraSrc.th || extraSrc.en)"
+                  >
+                    {{ locale === 'en' ? (extraSrc.en || extraSrc.th) : (extraSrc.th || extraSrc.en) }}
+                  </span>
+                </div>
               </div>
 
               <!-- ปุ่มติ๊ก "วันนี้ทำแล้ว" -->
@@ -1203,20 +1230,41 @@
               </p>
             </div>
 
-            <div class="mt-4 pt-3 border-t flex items-center justify-between gap-2" :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-100'">
-              <span class="text-[10px] text-slate-400 truncate" :title="locale === 'en' ? act.source?.en : act.source?.th">
-                {{ locale === 'en' ? act.source?.en : act.source?.th }}
-              </span>
-              <a
-                v-if="act.source?.url"
-                :href="act.source.url"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-xs font-bold text-[#0D9488] hover:underline inline-flex items-center gap-1 shrink-0"
+            <div class="mt-4 pt-3 border-t space-y-1.5" :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-100'">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] text-slate-400 truncate" :title="locale === 'en' ? act.source?.en : act.source?.th">
+                  {{ locale === 'en' ? act.source?.en : act.source?.th }}
+                </span>
+                <a
+                  v-if="act.source?.url"
+                  :href="act.source.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-xs font-bold text-[#0D9488] hover:underline inline-flex items-center gap-1 shrink-0"
+                >
+                  {{ $t('checkin.tryIt') }}
+                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg>
+                </a>
+              </div>
+              <div
+                v-for="(extraSrc, idx) in (act.additionalSources || [])"
+                :key="`extra-rec-${act.key}-${idx}`"
+                class="flex items-center justify-between gap-2"
               >
-                {{ $t('checkin.tryIt') }}
-                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg>
-              </a>
+                <span class="text-[10px] text-slate-400 truncate" :title="locale === 'en' ? (extraSrc.en || extraSrc.th) : (extraSrc.th || extraSrc.en)">
+                  {{ locale === 'en' ? (extraSrc.en || extraSrc.th) : (extraSrc.th || extraSrc.en) }}
+                </span>
+                <a
+                  v-if="extraSrc?.url"
+                  :href="extraSrc.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-xs font-bold text-[#0D9488] hover:underline inline-flex items-center gap-1 shrink-0"
+                >
+                  {{ $t('checkin.tryIt') }}
+                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg>
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -1491,6 +1539,11 @@ const ANAMAI_ENV_2558 = {
   url: 'https://env.anamai.moph.go.th/web-upload/migrated/files/env/n760_54685f4dbf0f741cf43c28a389ec45d1_a027.pdf',
   page: '37',
 }
+const ARTHRITIS_PMR = {
+  th: 'Arthritis Foundation: "Progressive Muscle Relaxation" (ข้อควรระวัง: ข้ามส่วนที่เจ็บ)',
+  en: 'Arthritis Foundation: "Progressive Muscle Relaxation" (caution: skip painful areas)',
+  url: 'https://www.arthritis.org/health-wellness/treatment/complementary-therapies/natural-therapies/progressive-muscle-relaxation',
+}
 
 const DEFAULT_ACTIVITIES = [
   {
@@ -1580,6 +1633,7 @@ const DEFAULT_ACTIVITIES = [
     howToTh: 'เกร็งกล้ามเนื้อส่วนใดส่วนหนึ่ง (เช่น มือ หรือไหล่) ไว้สัก 3-5 วินาที แล้วค่อย ๆ ผ่อนคลายช้า ๆ สัก 10-15 วินาที ทำสลับไปตามส่วนต่าง ๆ ของร่างกาย ถ้าส่วนไหนเจ็บหรือบาดเจ็บอยู่ ให้ข้ามส่วนนั้น',
     howToEn: 'Tense one muscle group (like your hands or shoulders) for 3–5 seconds, then slowly release and relax for 10–15 seconds. Repeat for a few muscle groups. Skip any area that hurts or is injured.',
     source: DMH_D1('4'),
+    additionalSources: [ARTHRITIS_PMR],
     suggestedTopics: 'all',
     suggestedLevels: ['HIGH', 'VERY_HIGH', 'POOR'],
   },

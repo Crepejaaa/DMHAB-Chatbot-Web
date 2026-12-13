@@ -12,6 +12,7 @@
  * - D3: โปสเตอร์ "10 วิธีปฏิบัติเพื่อช่วยคลายเครียดในการทำงาน" กรมสุขภาพจิต (https://dmh-elibrary.org/items/show/1553)
  * - สถาบันกัลยาณ์ราชนครินทร์ กรมสุขภาพจิต ("นอนไม่หลับ ลองปรับนิสัยการเข้านอน")
  * - กรมอนามัย กระทรวงสาธารณสุข (การจัดการอนามัยสิ่งแวดล้อมสำหรับประชาชนทั่วไป พ.ศ. 2558)
+ * - Arthritis Foundation ("Progressive Muscle Relaxation")
  * - A: คำแนะนำผู้เชี่ยวชาญ (อาจารย์ผึ้ง ประชุม 5 ธ.ค. 69 คลิป 3)
  */
 
@@ -43,6 +44,7 @@ export interface RecommendedActivity {
   howToTh: string;
   howToEn: string;
   source: ActivitySource;
+  additionalSources?: ActivitySource[];
   media?: ActivityMedia[];
   suggestedTopics: ChatTopicKey[] | "all";
   suggestedLevels: ActivityScaleLevel[];
@@ -94,6 +96,12 @@ const DMH_D1 = (page: string): ActivitySource => ({
   url: "https://dmh-elibrary.org/items/show/1284",
   page,
 });
+
+const ARTHRITIS_PMR: ActivitySource = {
+  th: 'Arthritis Foundation: "Progressive Muscle Relaxation" (ข้อควรระวัง: ข้ามส่วนที่เจ็บ)',
+  en: 'Arthritis Foundation: "Progressive Muscle Relaxation" (caution: skip painful areas)',
+  url: "https://www.arthritis.org/health-wellness/treatment/complementary-therapies/natural-therapies/progressive-muscle-relaxation",
+};
 
 export const ACTIVITIES: RecommendedActivity[] = [
   // ==================== 1. กิจกรรมเดิมจาก WHO (7 รายการ) ====================
@@ -220,6 +228,7 @@ export const ACTIVITIES: RecommendedActivity[] = [
     howToEn:
       "Tense one muscle group (like your hands or shoulders) for 3–5 seconds, then slowly release and relax for 10–15 seconds. Repeat for a few muscle groups. Skip any area that hurts or is injured.",
     source: DMH_D1("4"),
+    additionalSources: [ARTHRITIS_PMR],
     media: [
       {
         label: "การผ่อนคลายกล้ามเนื้อ (กรมสุขภาพจิต)",
