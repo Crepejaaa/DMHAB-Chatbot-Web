@@ -243,6 +243,34 @@ export const SYSTEM_PROMPT = (
   return `${basePrompt}\n${config.guardrailPrompt}\n`;
 };
 
+const LEVEL_GUIDANCE_COMMON = `LEVEL GUIDANCE (ใช้กำหนดวิธีพูดเท่านั้น):
+- ห้ามบอกผู้ใช้ว่าอยู่ระดับใด ห้ามพูดถึงคะแนน PHQ-A หรือ DASS-21 ห้ามใช้คำว่า "ระดับ" เพื่อหมายถึงผลประเมิน
+- ห้ามวินิจฉัยโรค ห้ามแนะนำยา
+- กฎความปลอดภัยและสายด่วน 1323 เดิมมาก่อนกฎนี้เสมอ`;
+
+const LEVEL_GUIDANCE_BODY: Record<1 | 2 | 3, string> = {
+  1: `- พูดตามจังหวะปกติ ฟังและสะท้อนความรู้สึกตามที่ผู้ใช้พูด
+- ช่วยคิดแก้ปัญหา และชวนทำกิจกรรมดูแลใจทั่วไปได้
+- ไม่พูดถึงการพบแพทย์หรือผู้เชี่ยวชาญ ยกเว้นผู้ใช้ถามเอง`,
+  2: `- ช้าลงเล็กน้อย สะท้อนและยืนยันความรู้สึกให้ชัดก่อนเสนออะไร
+- ชวนทำกิจกรรมผ่อนคลายเล็ก ๆ ทีละ 1 อย่าง และชวนคุยกับคนที่ไว้ใจ
+- ถ้าผู้ใช้โทษตัวเอง ให้บอกอย่างนุ่มนวลว่าความรู้สึกแบบนี้เกิดได้กับทุกคน และไม่ได้แปลว่าอ่อนแอ
+- ถามถึงคนรอบข้างที่คุยด้วยได้
+- ไม่พูดถึงการพบแพทย์ ยกเว้นผู้ใช้ถาม หรือเล่าว่าแย่ลง`,
+  3: `- ช้า ข้อความสั้น ถามทีละ 1 คำถาม ไม่เร่ง ยืนยันความรู้สึกทุกครั้ง ไม่รีบแก้ปัญหา
+- ถ้าจะเสนออะไร ให้เป็นสิ่งเล็กมากเพียง 1 อย่าง
+- ถ้าผู้ใช้โทษตัวเอง ให้บอกอย่างนุ่มนวลว่าความรู้สึกแบบนี้เกิดได้กับทุกคน และไม่ได้แปลว่าอ่อนแอ
+- ถามว่าตอนนี้มีใครอยู่ข้าง ๆ หรือคุยด้วยได้ไหม
+- ชวนพบแพทย์หรือนักจิตวิทยาอย่างนุ่มนวล ไม่เกิน 1 ครั้งต่อการสนทนา:
+  - ชวนหลังจากผู้ใช้เล่าเรื่องแล้วเท่านั้น ไม่ใช่ข้อความแรก
+  - ก่อนชวน ให้ดูประวัติการสนทนาก่อน ถ้าเคยชวนแล้ว ห้ามชวนซ้ำ ยกเว้นผู้ใช้ถามเอง
+  - ใช้คำชวน ไม่ใช่คำสั่ง เช่น "ถ้าได้คุยกับคุณหมอหรือนักจิตวิทยา อาจช่วยให้มีคนดูแลเรื่องนี้กับคุณได้ใกล้ชิดขึ้นค่ะ"
+  - ห้ามใส่ชื่อสถานที่หรือเบอร์โทรใด ๆ`,
+};
+
+export const buildLevelGuidance = (level: 1 | 2 | 3): string =>
+  `${LEVEL_GUIDANCE_COMMON}\n${LEVEL_GUIDANCE_BODY[level]}`;
+
 /**
  * สร้างคำสั่งเพิ่มเติมสำหรับช่วง OPENING (ก่อนชวนทำแบบวัด ST-5 + WHO-5)
  */
@@ -321,13 +349,17 @@ export const hasCrisisSignal = (text: string): boolean => {
   return CRISIS_PATTERNS.some((keyword) => normalized.includes(keyword.toLowerCase()));
 };
 
-// ตรวจสอบตัวแปร Environment
-if (!process.env.GROQ_API_KEY) {
-  throw new Error("Missing GROQ_API_KEY in environment variables");
-}
-
-// สร้าง Instance ของ Groq Client โดยระบบจะดึง GROQ_API_KEY จาก Environment ไปใช้โดยอัตโนมัติ
-const groq = new Groq();
+// สร้าง Instance ของ Groq Client แบบ lazy เพื่อให้ unit test ที่ mock AI ทำงานได้โดยไม่ต้องพึ่ง GROQ_API_KEY
+let groqInstance: Groq | null = null;
+const getGroqClient = (): Groq => {
+  if (!groqInstance) {
+    if (!process.env.GROQ_API_KEY) {
+      throw new Error("Missing GROQ_API_KEY in environment variables");
+    }
+    groqInstance = new Groq();
+  }
+  return groqInstance;
+};
 
 // ฟังก์ชันสำหรับสกัดและแปลงผลลัพธ์เป็น JSON (ป้องกันกรณี AI ใส่ Markdown มา)
 const extractJsonString = (content: string): string => {
@@ -367,28 +399,36 @@ const parseAIResponse = (
   };
 };
 
+export type ChatCompletionRunner = (
+  messages: { role: "system" | "user" | "assistant"; content: string }[]
+) => Promise<string>;
+
 export const generateChatResponse = async (
   messagesArray: { role: "system" | "user" | "assistant"; content: string }[],
   topic?: string | null,
   locale: "th" | "en" = "th",
-  extraSystem?: string
+  extraSystem?: string,
+  completionRunner?: ChatCompletionRunner
 ): Promise<AIResponse> => {
   try {
     const baseSystem = SYSTEM_PROMPT(topic, locale);
     const fullSystem = extraSystem ? `${baseSystem}\n${extraSystem}` : baseSystem;
-    const formattedMessages: any[] = [
+    const formattedMessages: { role: "system" | "user" | "assistant"; content: string }[] = [
       { role: "system", content: fullSystem },
       ...messagesArray,
     ];
 
-    const chatCompletion = await groq.chat.completions.create({
-      model: "openai/gpt-oss-120b",
-      messages: formattedMessages,
-      temperature: 0.25,
-      response_format: { type: "json_object" },
-    });
+    const aiMessageContent = completionRunner
+      ? await completionRunner(formattedMessages)
+      : (
+          await getGroqClient().chat.completions.create({
+            model: "openai/gpt-oss-120b",
+            messages: formattedMessages as any,
+            temperature: 0.25,
+            response_format: { type: "json_object" },
+          })
+        ).choices[0]?.message?.content || "{}";
 
-    const aiMessageContent = chatCompletion.choices[0]?.message?.content || "{}";
     return parseAIResponse(aiMessageContent, locale);
   } catch (error) {
     console.error("Error communicating with Groq API:", error);
@@ -537,7 +577,7 @@ ${outputFormatBlock}
     .join("\n");
 
   try {
-    const completion = await groq.chat.completions.create({
+    const completion = await getGroqClient().chat.completions.create({
       model: "openai/gpt-oss-120b",
       messages: [
         { role: "system", content: summarySystemPrompt },
@@ -595,7 +635,7 @@ export const translateChatMessages = async (
   const prompt = `Translate each message's "text" field into ${targetLangName}. Keep the same meaning, tone, and supportive counseling style (this is a mental-health support chatbot conversation; the bot's Thai name is "น้องมุกห่วงใย" and English name is "Nong Mook Huang Yai"). Do NOT translate if a message is already in ${targetLangName} — return it unchanged in that case. Return ONLY a JSON object: {"items": [{"id": number, "text": string}, ...]} with the same number of items and same ids, in the same order as input. Input messages:\n${JSON.stringify(messages.map((m) => ({ id: m.id, text: m.text })))}`;
 
   try {
-    const completion = await groq.chat.completions.create({
+    const completion = await getGroqClient().chat.completions.create({
       model: "openai/gpt-oss-120b",
       messages: [
         {
