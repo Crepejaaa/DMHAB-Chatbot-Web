@@ -19,13 +19,27 @@ export interface ActivitySelectionResult {
   usedFallback: boolean;
 }
 
-const getSelectableCatalog = (): RecommendedActivity[] => ACTIVE_ACTIVITIES;
+const toExcludeSet = (
+  excludeKeys?: ReadonlySet<string> | readonly string[]
+): Set<string> => {
+  if (!excludeKeys) return new Set();
+  return excludeKeys instanceof Set ? new Set(excludeKeys) : new Set(excludeKeys);
+};
+
+const getSelectableCatalog = (excludeSet?: ReadonlySet<string>): RecommendedActivity[] =>
+  excludeSet && excludeSet.size > 0
+    ? ACTIVE_ACTIVITIES.filter((a) => !excludeSet.has(a.key))
+    : ACTIVE_ACTIVITIES;
 
 export const pickFallbackActivityKeys = (
   topic: string | null | undefined,
-  count: number = 2
+  count: number = 2,
+  excludeKeys?: ReadonlySet<string> | readonly string[]
 ): string[] => {
-  const catalog = getSelectableCatalog();
+  const excludeSet = toExcludeSet(excludeKeys);
+  const catalog = getSelectableCatalog(excludeSet);
+  if (catalog.length === 0 || count <= 0) return [];
+
   const topicMatched = topic
     ? catalog.filter(
         (act) =>
@@ -113,12 +127,19 @@ const getDefaultGroqClient = (): GroqLikeClient | null => {
 export const selectActivityKeysWithAi = async (options: {
   messages: readonly SessionMessageForActivity[];
   topic: string | null | undefined;
+  excludeKeys?: ReadonlySet<string> | readonly string[];
   groqClient?: GroqLikeClient | null;
   timeoutMs?: number;
 }): Promise<ActivitySelectionResult> => {
   const { messages, topic } = options;
   const timeoutMs = options.timeoutMs ?? ACTIVITY_ASSIGN_TIMEOUT_MS;
-  const catalog = getSelectableCatalog();
+  const excludeSet = toExcludeSet(options.excludeKeys);
+  const catalog = getSelectableCatalog(excludeSet);
+  if (catalog.length === 0) {
+    return { activityKeys: [], usedFallback: true };
+  }
+
+  const targetCount = Math.min(2, catalog.length);
   const allowedKeys = new Set(catalog.map((a) => a.key));
 
   const client =
@@ -126,7 +147,10 @@ export const selectActivityKeysWithAi = async (options: {
 
   const userMessages = messages.filter((m) => String(m.sender) === "USER" && m.message?.trim());
   if (!client || userMessages.length === 0) {
-    return { activityKeys: pickFallbackActivityKeys(topic, 2), usedFallback: true };
+    return {
+      activityKeys: pickFallbackActivityKeys(topic, targetCount, excludeSet),
+      usedFallback: true,
+    };
   }
 
   const transcript = messages
@@ -141,7 +165,7 @@ export const selectActivityKeysWithAi = async (options: {
   const userPrompt = [
     `Conversation topic: ${topic || "general"}`,
     `Conversation transcript:\n${transcript}`,
-    `Available activity catalog (choose EXACTLY 2 unique keys from this list):\n${catalogList}`,
+    `Available activity catalog (choose EXACTLY ${targetCount} unique keys from this list):\n${catalogList}`,
   ].join("\n\n");
 
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -162,20 +186,31 @@ export const selectActivityKeysWithAi = async (options: {
     ]);
 
     const rawContent = completion?.choices?.[0]?.message?.content;
-    const validated = parseAndValidateAiActivityKeys(rawContent, allowedKeys, 2);
+    const validated = parseAndValidateAiActivityKeys(rawContent, allowedKeys, targetCount);
     if (!validated) {
-      return { activityKeys: pickFallbackActivityKeys(topic, 2), usedFallback: true };
+      return {
+        activityKeys: pickFallbackActivityKeys(topic, targetCount, excludeSet),
+        usedFallback: true,
+      };
     }
 
-    // If AI returned only 1 valid key, top up with 1 non-duplicate fallback key
-    if (validated.length < 2) {
-      const extras = pickFallbackActivityKeys(topic, 4).filter((k) => !validated.includes(k));
-      if (extras.length > 0) validated.push(extras[0]);
+    // If AI returned fewer than targetCount valid keys, top up with non-duplicate fallback keys
+    if (validated.length < targetCount) {
+      const extras = pickFallbackActivityKeys(topic, 4, excludeSet).filter(
+        (k) => !validated.includes(k)
+      );
+      for (const extra of extras) {
+        if (validated.length >= targetCount) break;
+        validated.push(extra);
+      }
     }
 
-    return { activityKeys: validated.slice(0, 2), usedFallback: false };
+    return { activityKeys: validated.slice(0, targetCount), usedFallback: false };
   } catch {
-    return { activityKeys: pickFallbackActivityKeys(topic, 2), usedFallback: true };
+    return {
+      activityKeys: pickFallbackActivityKeys(topic, targetCount, excludeSet),
+      usedFallback: true,
+    };
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -224,9 +259,29 @@ export const assignActivitiesForEndedSession = async (
     return existing.map(enrichAssignedActivity);
   }
 
-  const { activityKeys } = await selectActivityKeysWithAi({ messages, topic });
-
   const now = new Date();
+  const activeRows = await prisma.userActivity.findMany({
+    where: {
+      userId,
+      deletedAt: null,
+      expiresAt: { gt: now },
+    },
+    select: { activityKey: true },
+  });
+  const excludeKeys = new Set<string>(
+    activeRows.map((r: { activityKey: string }) => r.activityKey)
+  );
+
+  const { activityKeys } = await selectActivityKeysWithAi({
+    messages,
+    topic,
+    excludeKeys,
+  });
+
+  if (activityKeys.length === 0) {
+    return [];
+  }
+
   const expiresAt = new Date(now.getTime() + FOLLOW_UP_MS);
 
   const created = [];
