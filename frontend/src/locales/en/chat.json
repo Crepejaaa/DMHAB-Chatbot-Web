@@ -59,6 +59,8 @@
     "greeting": "Hi, Nong Mook is here to listen to you. How are you feeling today?",
     "sessionExpired": "Your session has expired. Please log in again.",
     "sendFailed": "Failed to send the message. Please try again.",
+    "messageTooLong": "Message is too long (maximum {max} characters).",
+    "micTruncated": "Voice input exceeded {max} characters and was trimmed.",
     "loadFailed": "Could not load conversation data. Please try again.",
     "topicPicker": {
       "badge": "Nong Mook • Empathetic Safe Space",

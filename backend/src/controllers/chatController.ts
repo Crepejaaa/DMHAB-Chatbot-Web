@@ -150,6 +150,8 @@ export const suggestChatTopic = async (req: AuthRequest, res: Response): Promise
   }
 };
 
+export const MAX_CHAT_MESSAGE_CHARS = 1000;
+
 const LEGACY_SUMMARY_LABELS: Record<string, string> = {
   STRESS: "พูดคุยสำรวจความเครียดสะสมและการดูแลใจเบื้องต้น",
   SLEEP: "พูดคุยสำรวจเรื่องการนอนหลับและการพักผ่อน",
@@ -1251,6 +1253,11 @@ export const sendMessage = async (req: AuthRequest, res: Response): Promise<void
     const trimmedMessage = typeof message === "string" ? message.trim() : "";
     if (!trimmedMessage) {
       res.status(400).json({ error: "กรุณาระบุข้อความ" });
+      return;
+    }
+
+    if (Array.from(trimmedMessage).length > MAX_CHAT_MESSAGE_CHARS) {
+      res.status(400).json({ error: "MESSAGE_TOO_LONG", max: MAX_CHAT_MESSAGE_CHARS });
       return;
     }
 

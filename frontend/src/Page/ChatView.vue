@@ -1085,6 +1085,7 @@
             <input
               v-model="newMessage"
               type="text"
+              maxlength="1000"
               :placeholder="
                 isCompleted
                   ? $t('chat.ended')
@@ -1122,7 +1123,7 @@
 
           <button
             type="submit"
-            :disabled="(!newMessage.trim() && !isRecording) || isCompleted || isSending || currentPhase === 'SCALE'"
+            :disabled="(!newMessage.trim() && !isRecording) || isMessageTooLong || isCompleted || isSending || currentPhase === 'SCALE'"
             class="p-3 sm:px-5 sm:py-3 bg-gradient-to-r from-[#045F54] to-[#0D9488] text-white rounded-full hover:from-[#0D9488] hover:to-[#059669] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0D9488] disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center shrink-0 shadow-md"
           >
             <span class="hidden sm:inline mr-2 text-sm sm:text-base font-semibold">{{ $t('chat.send') }}</span>
@@ -1131,6 +1132,21 @@
             </svg>
           </button>
         </form>
+        <div
+          v-if="newMessageLength > 800 || micTruncatedNotice"
+          class="max-w-4xl mx-auto mt-1.5 px-2 flex items-center justify-between gap-2 text-[11px]"
+        >
+          <span v-if="micTruncatedNotice" class="text-amber-600 font-medium">
+            {{ $t('chat.micTruncated', { max: MAX_CHAT_MESSAGE_CHARS }) }}
+          </span>
+          <span v-else></span>
+          <span
+            v-if="newMessageLength > 800"
+            :class="isMessageTooLong ? 'text-rose-600 font-bold' : 'text-slate-400 font-medium'"
+          >
+            {{ newMessageLength }}/{{ MAX_CHAT_MESSAGE_CHARS }}
+          </span>
+        </div>
       </footer>
     </div>
 
@@ -1579,6 +1595,12 @@ const getTopicLabel = (topicKey) => {
   return t('chat.history.generalTopic')
 }
 
+const MAX_CHAT_MESSAGE_CHARS = 1000
+const newMessageLength = computed(() => Array.from(newMessage.value).length)
+const isMessageTooLong = computed(() => newMessageLength.value > MAX_CHAT_MESSAGE_CHARS)
+const micTruncatedNotice = ref(false)
+let micTruncatedTimer = null
+
 // Web Speech API - Voice to Text
 const isRecording = ref(false)
 let recognition = null
@@ -1592,7 +1614,16 @@ if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
 
   recognition.onresult = (event) => {
     const transcript = event.results[0][0].transcript
-    newMessage.value += (newMessage.value ? ' ' : '') + transcript
+    const combined = newMessage.value + (newMessage.value ? ' ' : '') + transcript
+    const chars = Array.from(combined)
+    if (chars.length > MAX_CHAT_MESSAGE_CHARS) {
+      newMessage.value = chars.slice(0, MAX_CHAT_MESSAGE_CHARS).join('')
+      micTruncatedNotice.value = true
+      if (micTruncatedTimer) clearTimeout(micTruncatedTimer)
+      micTruncatedTimer = setTimeout(() => { micTruncatedNotice.value = false }, 4000)
+    } else {
+      newMessage.value = combined
+    }
   }
 
   recognition.onend = () => {
@@ -2085,6 +2116,7 @@ const sendChip = (chipText) => {
 const sendMessage = async (overrideText = null, optionScore = null) => {
   const userText = (overrideText !== null ? overrideText : newMessage.value).trim()
   if (!userText || isCompleted.value || isSending.value) return
+  if (Array.from(userText).length > MAX_CHAT_MESSAGE_CHARS) return
 
   const answeredQuestionObj =
     currentPhase.value === 'QUESTIONS' && currentQuestion.value
@@ -2170,6 +2202,13 @@ const sendMessage = async (overrideText = null, optionScore = null) => {
     await fetchHistoryList()
     await scrollToBottom()
   } catch (error) {
+    if (error.response && error.response.status === 400 && error.response.data?.error === 'MESSAGE_TOO_LONG') {
+      const optimisticIdx = messages.value.indexOf(userMsgEntry)
+      if (optimisticIdx !== -1) {
+        messages.value.splice(optimisticIdx, 1)
+      }
+      return
+    }
     if (error.response && error.response.status === 403) {
       const optimisticIdx = messages.value.indexOf(userMsgEntry)
       if (optimisticIdx !== -1) {
