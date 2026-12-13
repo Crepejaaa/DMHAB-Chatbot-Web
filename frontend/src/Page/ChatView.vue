@@ -1762,6 +1762,9 @@ watch(locale, async (newLocale) => {
             text: m.text,
             timestamp: m.timestamp,
           }))
+          if (msgRes.data?.translationIncomplete === true) {
+            showToast(t('chat.translationIncomplete'), 'warning')
+          }
         }
       } catch (err) {
         console.error('Failed to translate existing chat messages:', err)
@@ -2090,6 +2093,9 @@ const loadSessionById = async (sessionId) => {
               text: m.text,
               timestamp: m.timestamp
             }))
+            if (msgRes.data?.translationIncomplete === true) {
+              showToast(t('chat.translationIncomplete'), 'warning')
+            }
           }
         } catch (e) {
           console.error('Failed to localize session messages on load:', e)

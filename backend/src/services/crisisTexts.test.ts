@@ -13,12 +13,16 @@ test("C3: full crisis fallback TH <-> EN bypasses AI translation completely", as
     "en",
     async (msgs) => {
       aiCalls += 1;
-      return msgs.map((m) => ({ id: m.id, text: "SHOULD_NOT_BE_CALLED" }));
+      return {
+        items: msgs.map((m) => ({ id: m.id, text: "SHOULD_NOT_BE_CALLED" })),
+        failedCount: 0,
+      };
     }
   );
 
   assert.equal(aiCalls, 0);
-  assert.deepEqual(result, [{ id: 1, text: CRISIS_FULL_FALLBACK.en }]);
+  assert.equal(result.failedCount, 0);
+  assert.deepEqual(result.items, [{ id: 1, text: CRISIS_FULL_FALLBACK.en }]);
 });
 
 test("C3: TH bot message ending with TH 1323 hotline line strips it before AI and appends exact EN 1323 line", async () => {
@@ -30,16 +34,20 @@ test("C3: TH bot message ending with TH 1323 hotline line strips it before AI an
     "en",
     async (msgs) => {
       receivedByAi = msgs.map((m) => m.text);
-      return msgs.map((m) => ({
-        id: m.id,
-        text: "Nong Mook is always here to listen to you.",
-      }));
+      return {
+        items: msgs.map((m) => ({
+          id: m.id,
+          text: "Nong Mook is always here to listen to you.",
+        })),
+        failedCount: 0,
+      };
     }
   );
 
   assert.deepEqual(receivedByAi, ["น้องมุกอยู่ตรงนี้รับฟังคุณเสมอนะคะ"]);
+  assert.equal(result.failedCount, 0);
   assert.equal(
-    result[0].text,
+    result.items[0].text,
     `Nong Mook is always here to listen to you.\n\n${CRISIS_HOTLINE_NOTICE.en}`
   );
 });

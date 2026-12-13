@@ -566,7 +566,7 @@ export const getLocalizedMessages = async (req: AuthRequest, res: Response): Pro
       sender: m.sender,
       text: m.message,
     }));
-    const translated = await localizeChatMessagesWithCrisisRules(
+    const { items: translated, failedCount } = await localizeChatMessagesWithCrisisRules(
       inputMessages,
       locale,
       translateChatMessages
@@ -580,7 +580,10 @@ export const getLocalizedMessages = async (req: AuthRequest, res: Response): Pro
       timestamp: msg.createdAt,
     }));
 
-    res.status(200).json({ messages: formattedMessages });
+    res.status(200).json({
+      messages: formattedMessages,
+      translationIncomplete: failedCount > 0,
+    });
   } catch (error) {
     console.error("Error in getLocalizedMessages:", error);
     res.status(500).json({ error: "ไม่สามารถแปลข้อความได้" });

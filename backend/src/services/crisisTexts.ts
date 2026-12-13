@@ -19,10 +19,15 @@ export interface LocalizableChatMessage {
   text: string;
 }
 
+export interface LocalizedMessagesResult {
+  items: Array<{ id: number | string; text: string }>;
+  failedCount: number;
+}
+
 export type TranslateMessagesFn = (
   messages: LocalizableChatMessage[],
   targetLocale: "th" | "en"
-) => Promise<Array<{ id: number | string; text: string }>>;
+) => Promise<LocalizedMessagesResult>;
 
 const stripTrailingHotlineNotice = (
   text: string
@@ -45,7 +50,7 @@ export const localizeChatMessagesWithCrisisRules = async (
   inputMessages: readonly LocalizableChatMessage[],
   targetLocale: "th" | "en",
   translateFn: TranslateMessagesFn
-): Promise<Array<{ id: number | string; text: string }>> => {
+): Promise<LocalizedMessagesResult> => {
   const directResults = new Map<string, string>();
   const hotlineMessageIds = new Set<string>();
   const toTranslate: LocalizableChatMessage[] = [];
@@ -94,14 +99,16 @@ export const localizeChatMessagesWithCrisisRules = async (
   }
 
   const translatedMap = new Map<string, string>();
+  let failedCount = 0;
   if (toTranslate.length > 0) {
     const translated = await translateFn(toTranslate, targetLocale);
-    for (const item of translated) {
+    failedCount = translated.failedCount;
+    for (const item of translated.items) {
       translatedMap.set(String(item.id), item.text);
     }
   }
 
-  return inputMessages.map((msg) => {
+  const items = inputMessages.map((msg) => {
     const idKey = String(msg.id);
     if (directResults.has(idKey)) {
       return { id: msg.id, text: directResults.get(idKey)! };
@@ -115,4 +122,6 @@ export const localizeChatMessagesWithCrisisRules = async (
     }
     return { id: msg.id, text: baseText };
   });
+
+  return { items, failedCount };
 };

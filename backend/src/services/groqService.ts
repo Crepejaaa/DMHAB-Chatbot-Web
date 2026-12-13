@@ -626,40 +626,105 @@ ${outputFormatBlock}
   }
 };
 
-export const translateChatMessages = async (
-  messages: { id: number; sender: string; text: string }[],
-  targetLocale: "th" | "en"
-): Promise<{ id: number; text: string }[]> => {
-  if (messages.length === 0) return [];
-  const targetLangName = targetLocale === "en" ? "English" : "Thai";
-  const prompt = `Translate each message's "text" field into ${targetLangName}. Keep the same meaning, tone, and supportive counseling style (this is a mental-health support chatbot conversation; the bot's Thai name is "น้องมุกห่วงใย" and English name is "Nong Mook Huang Yai"). Do NOT translate if a message is already in ${targetLangName} — return it unchanged in that case. Return ONLY a JSON object: {"items": [{"id": number, "text": string}, ...]} with the same number of items and same ids, in the same order as input. Input messages:\n${JSON.stringify(messages.map((m) => ({ id: m.id, text: m.text })))}`;
+export const TRANSLATE_BATCH_SIZE = 10;
 
-  try {
-    const completion = await getGroqClient().chat.completions.create({
-      model: "openai/gpt-oss-120b",
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are a precise translation engine for a Thai mental-health support chat app. Always return valid JSON only, no extra commentary.",
-        },
-        { role: "user", content: prompt },
-      ],
-      temperature: 0.1,
-      response_format: { type: "json_object" },
-    });
-    const raw = completion.choices[0]?.message?.content || "{}";
-    const parsed = JSON.parse(extractJsonString(raw));
-    if (Array.isArray(parsed.items)) {
-      return parsed.items.map((item: any, idx: number) => ({
-        id: Number(item?.id ?? messages[idx]?.id),
-        text: typeof item?.text === "string" && item.text.trim() ? item.text : messages[idx]?.text || "",
-      }));
-    }
-    return messages.map((m) => ({ id: m.id, text: m.text }));
-  } catch (error) {
-    console.error("Error translating chat messages:", error);
-    // ถ้าแปลไม่สำเร็จ คืนข้อความเดิมแทนที่จะทำให้ UI พัง
-    return messages.map((m) => ({ id: m.id, text: m.text }));
+export interface TranslateChatMessagesResult {
+  items: Array<{ id: number | string; text: string }>;
+  failedCount: number;
+}
+
+const translateSingleBatch = async (
+  batch: Array<{ id: number | string; sender: string; text: string }>,
+  targetLocale: "th" | "en",
+  completionRunner?: ChatCompletionRunner
+): Promise<Array<{ id: number | string; text: string }> | null> => {
+  const targetLangName = targetLocale === "en" ? "English" : "Thai";
+  const prompt = `Translate each message's "text" field into ${targetLangName}. Keep the same meaning, tone, and supportive counseling style (this is a mental-health support chatbot conversation; the bot's Thai name is "น้องมุกห่วงใย" and English name is "Nong Mook Huang Yai"). Do NOT translate if a message is already in ${targetLangName} — return it unchanged in that case. Return ONLY a JSON object: {"items": [{"id": number, "text": string}, ...]} with the same number of items and same ids, in the same order as input. Input messages:\n${JSON.stringify(batch.map((m) => ({ id: m.id, text: m.text })))}`;
+
+  const messages: { role: "system" | "user" | "assistant"; content: string }[] = [
+    {
+      role: "system",
+      content:
+        "You are a precise translation engine for a Thai mental-health support chat app. Always return valid JSON only, no extra commentary.",
+    },
+    { role: "user", content: prompt },
+  ];
+
+  const raw = completionRunner
+    ? await completionRunner(messages)
+    : (
+        await getGroqClient().chat.completions.create({
+          model: "openai/gpt-oss-120b",
+          messages: messages as any,
+          temperature: 0.1,
+          response_format: { type: "json_object" },
+        })
+      ).choices[0]?.message?.content || "{}";
+
+  const parsed = JSON.parse(extractJsonString(raw));
+  if (!Array.isArray(parsed.items) || parsed.items.length !== batch.length) {
+    return null;
   }
+
+  const byId = new Map<string, string>();
+  for (const item of parsed.items) {
+    if (item && item.id !== undefined && typeof item.text === "string" && item.text.trim()) {
+      byId.set(String(item.id), item.text);
+    }
+  }
+
+  const resolved: Array<{ id: number | string; text: string }> = [];
+  for (let idx = 0; idx < batch.length; idx++) {
+    const orig = batch[idx];
+    const fromId = byId.get(String(orig.id));
+    const fallbackItem = parsed.items[idx];
+    const text =
+      fromId ??
+      (typeof fallbackItem?.text === "string" && fallbackItem.text.trim()
+        ? fallbackItem.text
+        : "");
+    if (!text) {
+      return null;
+    }
+    resolved.push({ id: orig.id, text });
+  }
+
+  return resolved;
+};
+
+export const translateChatMessages = async (
+  messages: Array<{ id: number | string; sender: string; text: string }>,
+  targetLocale: "th" | "en",
+  completionRunner?: ChatCompletionRunner
+): Promise<TranslateChatMessagesResult> => {
+  if (messages.length === 0) return { items: [], failedCount: 0 };
+
+  const allItems: Array<{ id: number | string; text: string }> = [];
+  let failedCount = 0;
+
+  for (let start = 0; start < messages.length; start += TRANSLATE_BATCH_SIZE) {
+    const batch = messages.slice(start, start + TRANSLATE_BATCH_SIZE);
+    let batchResult: Array<{ id: number | string; text: string }> | null = null;
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        batchResult = await translateSingleBatch(batch, targetLocale, completionRunner);
+        if (batchResult) break;
+      } catch (error) {
+        console.error(
+          `Error translating chat messages batch (start=${start}, attempt=${attempt + 1}):`,
+          error
+        );
+      }
+    }
+
+    if (batchResult) {
+      allItems.push(...batchResult);
+    } else {
+      failedCount += batch.length;
+      allItems.push(...batch.map((m) => ({ id: m.id, text: m.text })));
+    }
+  }
+
+  return { items: allItems, failedCount };
 };
