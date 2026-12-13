@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   ACTIVE_ACTIVITIES,
   ACTIVITIES,
+  EXPERT_ADVICE,
   getActivityByKey,
 } from "./activities";
 
@@ -14,8 +15,7 @@ test("D1: all activity keys in ACTIVITIES are unique", () => {
 test("D2: every non-legacy activity has non-empty source.th and source.url (except EXPERT_ADVICE)", () => {
   for (const act of ACTIVE_ACTIVITIES) {
     assert.ok(act.source.th.trim().length > 0, `Missing source.th for ${act.key}`);
-    const isExpertAdvice = act.source.th.includes("คำแนะนำผู้เชี่ยวชาญ");
-    if (!isExpertAdvice) {
+    if (act.source !== EXPERT_ADVICE) {
       assert.ok(
         act.source.url.trim().length > 0,
         `Missing source.url for non-expert activity ${act.key}`

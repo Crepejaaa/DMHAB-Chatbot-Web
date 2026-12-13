@@ -10,12 +10,9 @@ import {
   WHO5Level,
 } from "../data/scales";
 import {
-  ACTIVITIES,
   ActivitySource,
   getActivityByKey,
-  RecommendedActivity,
 } from "../data/activities";
-import type { ChatTopicKey } from "./groqService";
 
 export type SessionMode = "FIRST" | "FOLLOW_UP" | "CHAT_ONLY";
 export type ScaleTrend = "IMPROVED" | "SAME" | "WORSE";
@@ -121,62 +118,6 @@ const enrichUserActivity = (row: any): AssignedActivityOutput => {
     howToEn: catalog?.howToEn || "",
     source: catalog?.source || null,
   };
-};
-
-const pickRandomSubset = <T>(items: T[], maxCount: number): T[] => {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy.slice(0, Math.min(maxCount, copy.length));
-};
-
-export const assignActivities = async (
-  userId: number,
-  sessionId: number,
-  topic: string,
-  st5Level: ST5Level,
-  who5Level: WHO5Level
-): Promise<AssignedActivityOutput[]> => {
-  const matched = ACTIVITIES.filter((act: RecommendedActivity) => {
-    const topicMatch =
-      act.suggestedTopics === "all" ||
-      act.suggestedTopics.includes(topic as ChatTopicKey);
-    const levelMatch =
-      act.suggestedLevels.includes(st5Level) ||
-      act.suggestedLevels.includes(who5Level);
-    return topicMatch && levelMatch;
-  });
-
-  const pool =
-    matched.length > 0
-      ? matched
-      : ACTIVITIES.filter((act: RecommendedActivity) => act.suggestedTopics === "all");
-
-  // สุ่มเลือก 1-2 รายการ (เลือก 2 รายการหากมีตั้งแต่ 2 รายการขึ้นไป หรือ 1 รายการหากมีรายการเดียว)
-  const countToPick = pool.length >= 2 ? 2 : 1;
-  const selected = pickRandomSubset(pool, countToPick);
-
-  const now = new Date();
-  const expiresAt = new Date(now.getTime() + FOLLOW_UP_MS);
-
-  const createdRows: AssignedActivityOutput[] = [];
-  for (const act of selected) {
-    const row = await prisma.userActivity.create({
-      data: {
-        userId,
-        sessionId,
-        activityKey: act.key,
-        topic,
-        assignedAt: now,
-        expiresAt,
-      },
-    });
-    createdRows.push(enrichUserActivity(row));
-  }
-
-  return createdRows;
 };
 
 /**
@@ -488,93 +429,6 @@ const buildEvaluationOutput = (
     nextFollowUpDate,
     ...(assignedActivities !== undefined ? { assignedActivities } : {}),
   };
-};
-
-export const finalizeScales = async (
-  session: { id: number; topic: string | null; mode: string | null },
-  userId: number,
-  locale: "th" | "en" = "th"
-): Promise<ScaleEvaluationResult> => {
-  const topic = session.topic || "self";
-
-  // ดึงผลครั้งก่อนไว้ก่อนบันทึกผลรอบใหม่ (สำหรับโหมด FOLLOW_UP)
-  const prevRecord =
-    session.mode === "FOLLOW_UP"
-      ? await findPreviousScaleSummary(userId, topic, session.id)
-      : null;
-
-  const scaleAnswers = await prisma.chatAnswer.findMany({
-    where: {
-      sessionId: session.id,
-      scaleKey: { not: null },
-    },
-    orderBy: { questionNo: "asc" },
-  });
-
-  const st5Answers = scaleAnswers.filter((a: any) => a.scaleKey === "ST5");
-  const who5Answers = scaleAnswers.filter((a: any) => a.scaleKey === "WHO5");
-
-  const st5Total = st5Answers.reduce((sum: number, a: any) => sum + (a.score ?? 0), 0);
-  const who5Raw = who5Answers.reduce((sum: number, a: any) => sum + (a.score ?? 0), 0);
-
-  const st5Interp = interpretST5(st5Total);
-  const who5Interp = interpretWHO5(who5Raw);
-
-  // ลบ ScaleResult เดิมของเซสชันนี้ (ถ้ามีกรณีถูกเรียกซ้ำ) แล้วสร้างใหม่ 2 แถว
-  await prisma.scaleResult.deleteMany({
-    where: { sessionId: session.id },
-  });
-
-  const now = new Date();
-
-  await prisma.scaleResult.createMany({
-    data: [
-      {
-        userId,
-        sessionId: session.id,
-        topic,
-        scaleKey: "ST5",
-        totalScore: st5Interp.total,
-        level: st5Interp.level,
-        answers: st5Answers.map((a: any, idx: number) => ({
-          itemNo: idx + 1,
-          score: a.score ?? 0,
-        })),
-        createdAt: now,
-      },
-      {
-        userId,
-        sessionId: session.id,
-        topic,
-        scaleKey: "WHO5",
-        totalScore: who5Interp.raw,
-        level: who5Interp.level,
-        answers: who5Answers.map((a: any, idx: number) => ({
-          itemNo: idx + 1,
-          score: a.score ?? 0,
-        })),
-        createdAt: now,
-      },
-    ],
-  });
-
-  // เลือกกิจกรรม "สิ่งเล็ก ๆ ที่ลองทำ" 1-2 รายการตามหัวข้อและระดับผลแบบวัด
-  const assignedActivities = await assignActivities(
-    userId,
-    session.id,
-    topic,
-    st5Interp.level,
-    who5Interp.level
-  );
-
-  return buildEvaluationOutput(
-    st5Total,
-    who5Raw,
-    now,
-    locale,
-    prevRecord ? prevRecord.summary : null,
-    assignedActivities
-  );
 };
 
 /**
