@@ -82,3 +82,22 @@ test("D7: ACTIVE_ACTIVITIES group counts are PHYSICAL=4, STRESS_RELIEF=15, HANDS
   assert.equal(counts.HANDS_ON, 8);
   assert.equal(ACTIVE_ACTIVITIES.length, 27);
 });
+
+test("R2: progressive_muscle_relaxation has Arthritis Foundation additionalSources and all additionalSources have non-empty th & url", () => {
+  const pmr = getActivityByKey("progressive_muscle_relaxation");
+  assert.ok(pmr);
+  assert.ok(Array.isArray(pmr.additionalSources));
+  assert.equal(pmr.additionalSources.length, 1);
+  assert.equal(
+    pmr.additionalSources[0].url,
+    "https://www.arthritis.org/health-wellness/treatment/complementary-therapies/natural-therapies/progressive-muscle-relaxation"
+  );
+
+  for (const act of ACTIVITIES) {
+    if (!act.additionalSources) continue;
+    for (const extra of act.additionalSources) {
+      assert.ok(extra.th.trim().length > 0, `Missing additionalSources.th on ${act.key}`);
+      assert.ok(extra.url.trim().length > 0, `Missing additionalSources.url on ${act.key}`);
+    }
+  }
+});

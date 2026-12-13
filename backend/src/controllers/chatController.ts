@@ -1,6 +1,7 @@
 import { Response } from "express";
 import prisma from "../prismaClient";
 import {
+  buildLevelGuidance,
   buildOpeningInstruction,
   generateChatResponse,
   generateSessionSummary,
@@ -23,6 +24,7 @@ import {
 import { OPENING_LIMITS } from "../data/scales";
 import { AuthRequest } from "../middlewares/authMiddleware";
 import {
+  ChatAccessResult,
   checkUserChatAccess,
   parseTestResultInterpretation,
 } from "../services/assessmentAccessService";
@@ -38,17 +40,22 @@ import {
   localizeChatMessagesWithCrisisRules,
 } from "../services/crisisTexts";
 
-const enforceChatAccess = async (userId: number, res: Response): Promise<boolean> => {
+type AllowedChatAccess = Extract<ChatAccessResult, { allowed: true }>;
+
+const enforceChatAccess = async (
+  userId: number,
+  res: Response
+): Promise<AllowedChatAccess | null> => {
   const access = await checkUserChatAccess(userId);
   if (access.allowed === true) {
-    return true;
+    return access;
   }
   if ("target" in access) {
     res.status(403).json({ error: access.code, target: access.target });
-    return false;
+    return null;
   }
   res.status(403).json({ error: access.code });
-  return false;
+  return null;
 };
 
 // GET /api/chat/access — ตรวจสอบสิทธิ์เข้าใช้งานแชทตามผลประเมิน DASS-21 / PHQ-A
@@ -92,7 +99,8 @@ export const suggestChatTopic = async (req: AuthRequest, res: Response): Promise
       return;
     }
 
-    if (!(await enforceChatAccess(userId, res))) {
+    const access = await enforceChatAccess(userId, res);
+    if (!access) {
       return;
     }
 
@@ -235,7 +243,8 @@ export const startChatSession = async (req: AuthRequest, res: Response): Promise
       return;
     }
 
-    if (!(await enforceChatAccess(userId, res))) {
+    const access = await enforceChatAccess(userId, res);
+    if (!access) {
       return;
     }
 
@@ -557,7 +566,7 @@ export const getLocalizedMessages = async (req: AuthRequest, res: Response): Pro
       sender: m.sender,
       text: m.message,
     }));
-    const translated = await localizeChatMessagesWithCrisisRules(
+    const { items: translated, failedCount } = await localizeChatMessagesWithCrisisRules(
       inputMessages,
       locale,
       translateChatMessages
@@ -571,7 +580,10 @@ export const getLocalizedMessages = async (req: AuthRequest, res: Response): Pro
       timestamp: msg.createdAt,
     }));
 
-    res.status(200).json({ messages: formattedMessages });
+    res.status(200).json({
+      messages: formattedMessages,
+      translationIncomplete: failedCount > 0,
+    });
   } catch (error) {
     console.error("Error in getLocalizedMessages:", error);
     res.status(500).json({ error: "ไม่สามารถแปลข้อความได้" });
@@ -587,7 +599,8 @@ export const startScale = async (req: AuthRequest, res: Response): Promise<void>
       return;
     }
 
-    if (!(await enforceChatAccess(userId, res))) {
+    const access = await enforceChatAccess(userId, res);
+    if (!access) {
       return;
     }
 
@@ -608,7 +621,8 @@ export const declineScale = async (req: AuthRequest, res: Response): Promise<voi
       return;
     }
 
-    if (!(await enforceChatAccess(userId, res))) {
+    const access = await enforceChatAccess(userId, res);
+    if (!access) {
       return;
     }
 
@@ -629,7 +643,8 @@ export const answerScale = async (req: AuthRequest, res: Response): Promise<void
       return;
     }
 
-    if (!(await enforceChatAccess(userId, res))) {
+    const access = await enforceChatAccess(userId, res);
+    if (!access) {
       return;
     }
 
@@ -910,9 +925,12 @@ export const sendMessage = async (req: AuthRequest, res: Response): Promise<void
       return;
     }
 
-    if (!(await enforceChatAccess(userId, res))) {
+    const access = await enforceChatAccess(userId, res);
+    if (!access) {
       return;
     }
+
+    const levelGuidance = buildLevelGuidance(access.chatLevel);
 
     const trimmedMessage = typeof message === "string" ? message.trim() : "";
     if (!trimmedMessage) {
@@ -1014,7 +1032,12 @@ export const sendMessage = async (req: AuthRequest, res: Response): Promise<void
 
       let aiResponse: AIResponse;
       try {
-        aiResponse = await generateChatResponse(aiMessages, session.topic, locale);
+        aiResponse = await generateChatResponse(
+          aiMessages,
+          session.topic,
+          locale,
+          levelGuidance
+        );
       } catch (groqErr) {
         if (crisisDetected) {
           aiResponse = buildCrisisFallbackAIResponse(locale);
@@ -1082,13 +1105,17 @@ export const sendMessage = async (req: AuthRequest, res: Response): Promise<void
       });
     }
 
+    const combinedExtraSystem = [extraSystemInstruction, levelGuidance]
+      .filter(Boolean)
+      .join("\n\n");
+
     let aiResponse: AIResponse;
     try {
       aiResponse = await generateChatResponse(
         aiMessages,
         session.topic,
         locale,
-        extraSystemInstruction
+        combinedExtraSystem
       );
     } catch (groqErr) {
       if (crisisDetected) {

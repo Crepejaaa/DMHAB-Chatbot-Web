@@ -638,10 +638,10 @@
       <!-- AI Disclaimer Sub-bar (C6: always below 1323 bar if present) -->
       <div
         :class="[
-          'px-3 sm:px-4 py-1.5 border-b shrink-0 text-[11px] leading-snug text-center',
+          'px-3 sm:px-4 py-1.5 border-b shrink-0 text-xs leading-snug text-center',
           isDarkMode
-            ? 'bg-slate-900/90 border-slate-800 text-slate-400'
-            : 'bg-slate-50 border-slate-200/80 text-slate-500'
+            ? 'bg-slate-900/90 border-slate-800 text-slate-300'
+            : 'bg-slate-50 border-slate-200/80 text-slate-600'
         ]"
       >
         {{ $t('chat.aiDisclaimer') }}
@@ -1762,6 +1762,9 @@ watch(locale, async (newLocale) => {
             text: m.text,
             timestamp: m.timestamp,
           }))
+          if (msgRes.data?.translationIncomplete === true) {
+            showToast(t('chat.translationIncomplete'), 'warning')
+          }
         }
       } catch (err) {
         console.error('Failed to translate existing chat messages:', err)
@@ -2090,6 +2093,9 @@ const loadSessionById = async (sessionId) => {
               text: m.text,
               timestamp: m.timestamp
             }))
+            if (msgRes.data?.translationIncomplete === true) {
+              showToast(t('chat.translationIncomplete'), 'warning')
+            }
           }
         } catch (e) {
           console.error('Failed to localize session messages on load:', e)

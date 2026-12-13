@@ -251,6 +251,7 @@
       "darkMode": "Dark mode",
       "lightMode": "Light mode",
       "language": "Language"
-    }
+    },
+    "translationIncomplete": "Some messages couldn't be translated and are shown in their original language."
   }
 }

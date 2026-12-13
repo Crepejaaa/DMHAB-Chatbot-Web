@@ -12,6 +12,7 @@
  * - D3: โปสเตอร์ "10 วิธีปฏิบัติเพื่อช่วยคลายเครียดในการทำงาน" กรมสุขภาพจิต (https://dmh-elibrary.org/items/show/1553)
  * - สถาบันกัลยาณ์ราชนครินทร์ กรมสุขภาพจิต ("นอนไม่หลับ ลองปรับนิสัยการเข้านอน")
  * - กรมอนามัย กระทรวงสาธารณสุข (การจัดการอนามัยสิ่งแวดล้อมสำหรับประชาชนทั่วไป พ.ศ. 2558)
+ * - Arthritis Foundation ("Progressive Muscle Relaxation")
  * - A: คำแนะนำผู้เชี่ยวชาญ (อาจารย์ผึ้ง ประชุม 5 ธ.ค. 69 คลิป 3)
  */
 
@@ -43,6 +44,7 @@ export interface RecommendedActivity {
   howToTh: string;
   howToEn: string;
   source: ActivitySource;
+  additionalSources?: ActivitySource[];
   media?: ActivityMedia[];
   suggestedTopics: ChatTopicKey[] | "all";
   suggestedLevels: ActivityScaleLevel[];
@@ -94,6 +96,12 @@ const DMH_D1 = (page: string): ActivitySource => ({
   url: "https://dmh-elibrary.org/items/show/1284",
   page,
 });
+
+const ARTHRITIS_PMR: ActivitySource = {
+  th: 'Arthritis Foundation: "Progressive Muscle Relaxation" (ข้อควรระวัง: ข้ามส่วนที่เจ็บ)',
+  en: 'Arthritis Foundation: "Progressive Muscle Relaxation" (caution: skip painful areas)',
+  url: "https://www.arthritis.org/health-wellness/treatment/complementary-therapies/natural-therapies/progressive-muscle-relaxation",
+};
 
 export const ACTIVITIES: RecommendedActivity[] = [
   // ==================== 1. กิจกรรมเดิมจาก WHO (7 รายการ) ====================
@@ -196,9 +204,9 @@ export const ACTIVITIES: RecommendedActivity[] = [
     nameTh: "ฝึกหายใจเข้าออกลึก ๆ",
     nameEn: "Slow, deep breathing",
     howToTh:
-      "หาที่นั่งสบาย หายใจเข้าทางจมูกช้า ๆ นับ 1-4 แล้วหายใจออกทางปากช้า ๆ นับ 1-4 ทำซ้ำสัก 5-10 รอบ",
+      "นั่งให้สบาย ไม่เกร็งไหล่ วางมือไว้ที่ท้องและอก เริ่มจากหายใจเข้าออกยาว ๆ 3 ครั้ง แล้วหายใจเข้าลึก ๆ ให้ท้องพองออก นับ 1–4 กลั้นไว้ 1–2 วินาที แล้วหายใจออกยาว ๆ ให้ท้องแฟบลง นับ 1–6 ไม่ต้องตั้งใจมากจนตัวเกร็ง",
     howToEn:
-      "Sit comfortably, breathe in slowly through your nose for a count of 4, then breathe out slowly through your mouth for a count of 4. Repeat for 5–10 rounds.",
+      "Sit comfortably with relaxed shoulders, one hand on your belly and one on your chest. Start with 3 long breaths. Then breathe in deeply so your belly rises for a count of 4, hold for 1–2 seconds, and breathe out slowly so your belly falls for a count of 6. Don't try too hard — it can make your body tense.",
     source: DMH_D1("3"),
     media: [
       {
@@ -220,6 +228,7 @@ export const ACTIVITIES: RecommendedActivity[] = [
     howToEn:
       "Tense one muscle group (like your hands or shoulders) for 3–5 seconds, then slowly release and relax for 10–15 seconds. Repeat for a few muscle groups. Skip any area that hurts or is injured.",
     source: DMH_D1("4"),
+    additionalSources: [ARTHRITIS_PMR],
     media: [
       {
         label: "การผ่อนคลายกล้ามเนื้อ (กรมสุขภาพจิต)",
@@ -236,9 +245,9 @@ export const ACTIVITIES: RecommendedActivity[] = [
     nameTh: "นั่งสมาธิสั้น ๆ",
     nameEn: "A short sitting meditation",
     howToTh:
-      "นั่งในที่เงียบสบาย หลับตาหรือมองต่ำก็ได้ จดจ่อกับลมหายใจตัวเองสัก 3-5 นาที เมื่อมีความคิดแวบเข้ามาก็แค่สังเกตแล้วพากลับมาที่ลมหายใจ",
+      "นั่งหลังตรง มองตรง วางเท้าราบกับพื้น วางมือบนตัก แล้วหลับตา หายใจเข้าออกยาว ๆ 5 ครั้งให้รู้สึกถึงลมหายใจชัดขึ้น จากนั้นหายใจตามปกติ และสังเกตลมหายใจตรงจุดที่รู้สึกชัดที่สุดต่อเนื่องประมาณ 1 นาที ถ้ามีความคิดเข้ามา ให้รู้ตัวแล้วปล่อยไป ไม่คิดตาม แล้วหายใจเข้าออกยาว ๆ 1–2 ครั้งเพื่อกลับมาที่ลมหายใจ",
     howToEn:
-      "Sit somewhere quiet, close your eyes or lower your gaze, and focus on your breath for 3–5 minutes. When a thought pops in, simply notice it and bring your attention back to your breath.",
+      "Sit upright facing forward, feet flat on the floor and hands on your lap, then close your eyes. Take 5 long breaths so you can feel your breath clearly, then breathe normally and keep noticing it where you feel it most, for about 1 minute. When a thought comes up, notice it and let it go without following it, then take 1–2 long breaths to come back to your breath.",
     source: DMH_D1("5"),
     media: [
       {

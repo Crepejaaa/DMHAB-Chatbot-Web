@@ -194,7 +194,6 @@
         <div>
           <h4 class="font-bold mb-4">Contact</h4>
           <ul class="space-y-2 text-white/80 text-xs">
-            <li class="flex items-center gap-2">📞 +66 234 567</li>
             <li class="flex items-center gap-2">✉️ PhuenJaiZone@gmail.com</li>
           </ul>
         </div>

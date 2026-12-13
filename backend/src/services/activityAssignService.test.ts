@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ACTIVITIES } from "../data/activities";
+import { ACTIVE_ACTIVITIES, ACTIVITIES } from "../data/activities";
 import {
   parseAndValidateAiActivityKeys,
   pickFallbackActivityKeys,
@@ -98,4 +98,57 @@ test("selectActivityKeysWithAi: uses AI keys when valid and falls back to topic 
   const fb = pickFallbackActivityKeys("study", 2);
   assert.equal(fb.length, 2);
   assert.notEqual(fb[0], fb[1]);
+});
+
+test("R9: excludes active keys from AI selection and falls back if AI returns an excluded key", async () => {
+  const sampleMessages = [
+    { sender: "USER", message: "ช่วงนี้เครียดมาก อยากฝึกหายใจ" },
+  ];
+
+  let sentPrompt = "";
+  const mockClient: GroqLikeClient = {
+    chat: {
+      completions: {
+        create: async (params: any) => {
+          sentPrompt = params.messages?.[1]?.content || "";
+          return {
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    interests: ["breathing"],
+                    activityKeys: ["deep_breathing", "short_meditation"],
+                  }),
+                },
+              },
+            ],
+          };
+        },
+      },
+    },
+  };
+
+  const res = await selectActivityKeysWithAi({
+    messages: sampleMessages,
+    topic: "work",
+    excludeKeys: ["deep_breathing"],
+    groqClient: mockClient,
+  });
+
+  assert.equal(sentPrompt.includes("- deep_breathing:"), false);
+  assert.equal(res.usedFallback, true);
+  assert.equal(res.activityKeys.length, 2);
+  assert.equal(res.activityKeys.includes("deep_breathing"), false);
+});
+
+test("R9: pickFallbackActivityKeys never returns keys in excludeKeys and handles 0/1 remaining", () => {
+  const allActiveKeys = ACTIVE_ACTIVITIES.map((a) => a.key);
+  const excluded = new Set(allActiveKeys.slice(0, allActiveKeys.length - 1));
+  const lastRemaining = allActiveKeys[allActiveKeys.length - 1];
+
+  const oneLeft = pickFallbackActivityKeys("study", 2, excluded);
+  assert.deepEqual(oneLeft, [lastRemaining]);
+
+  const noneLeft = pickFallbackActivityKeys("study", 2, allActiveKeys);
+  assert.deepEqual(noneLeft, []);
 });

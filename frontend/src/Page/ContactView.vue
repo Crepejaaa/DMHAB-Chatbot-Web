@@ -90,22 +90,6 @@
               {{ $t('contact.startChat') }}
             </button>
           </div>
-
-          <!-- ข้อมูลติดต่อ -->
-          <div class="space-y-4">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 bg-[#0D9488]/10 rounded-full flex items-center justify-center text-[#0D9488]">
-                📞
-              </div>
-              <span class="text-sm font-medium text-[#1E293B]">+14 5464 8272</span>
-            </div>
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 bg-[#0D9488]/10 rounded-full flex items-center justify-center text-[#0D9488]">
-                ✉️
-              </div>
-              <span class="text-sm font-medium text-[#1E293B]">PhuenJaiZone@domain.com</span>
-            </div>
-          </div>
         </div>
 
         <!-- ฝั่งขวา: แบบฟอร์มติดต่อกลับ -->
@@ -171,11 +155,19 @@
 
             <button 
               type="submit"
-              class="bg-gradient-to-r from-[#F97316] to-[#EA580C] text-white px-8 py-3 rounded-full text-sm font-semibold hover:shadow-lg transform hover:scale-105 active:scale-95 transition-all"
+              disabled
+              class="bg-slate-300 text-slate-500 px-8 py-3 rounded-full text-sm font-semibold cursor-not-allowed opacity-80"
             >
               {{ $t('contact.send') }}
             </button>
           </form>
+
+          <div
+            role="note"
+            class="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 leading-relaxed"
+          >
+            {{ $t('contact.formUnavailableNotice') }}
+          </div>
         </div>
 
       </div>
@@ -204,10 +196,7 @@
         </div>
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerContact') }}</h4>
-          <ul class="space-y-2 text-xs text-[#D1FAE5]">
-            <li>📞 +14 234 567</li>
-            <li>✉️ PhuenJaiZone@domain.com</li>
-          </ul>
+          <p class="text-xs text-[#D1FAE5]">{{ $t('contact.hotlineText') }}</p>
         </div>
         <div>
           <router-link to="/admin" class="font-bold mb-3 block hover:underline">{{ $t('common.footerHotline') }}</router-link>
@@ -245,8 +234,6 @@ import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
 
-import { showToast } from '../utils/notify'
-
 const isDarkMode = inject('isDarkMode')
 
 const form = ref({
@@ -258,14 +245,7 @@ const form = ref({
 })
 
 const handleSubmit = () => {
-  showToast(t('contact.sentAlert'), 'success')
-  form.value = {
-    firstName: '',
-    lastName: '',
-    email: '',
-    phone: '',
-    subject: ''
-  }
+  return
 }
 
 // ฟังก์ชัน filter input

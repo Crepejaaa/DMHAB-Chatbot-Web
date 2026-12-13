@@ -243,6 +243,34 @@ export const SYSTEM_PROMPT = (
   return `${basePrompt}\n${config.guardrailPrompt}\n`;
 };
 
+const LEVEL_GUIDANCE_COMMON = `LEVEL GUIDANCE (ใช้กำหนดวิธีพูดเท่านั้น):
+- ห้ามบอกผู้ใช้ว่าอยู่ระดับใด ห้ามพูดถึงคะแนน PHQ-A หรือ DASS-21 ห้ามใช้คำว่า "ระดับ" เพื่อหมายถึงผลประเมิน
+- ห้ามวินิจฉัยโรค ห้ามแนะนำยา
+- กฎความปลอดภัยและสายด่วน 1323 เดิมมาก่อนกฎนี้เสมอ`;
+
+const LEVEL_GUIDANCE_BODY: Record<1 | 2 | 3, string> = {
+  1: `- พูดตามจังหวะปกติ ฟังและสะท้อนความรู้สึกตามที่ผู้ใช้พูด
+- ช่วยคิดแก้ปัญหา และชวนทำกิจกรรมดูแลใจทั่วไปได้
+- ไม่พูดถึงการพบแพทย์หรือผู้เชี่ยวชาญ ยกเว้นผู้ใช้ถามเอง`,
+  2: `- ช้าลงเล็กน้อย สะท้อนและยืนยันความรู้สึกให้ชัดก่อนเสนออะไร
+- ชวนทำกิจกรรมผ่อนคลายเล็ก ๆ ทีละ 1 อย่าง และชวนคุยกับคนที่ไว้ใจ
+- ถ้าผู้ใช้โทษตัวเอง ให้บอกอย่างนุ่มนวลว่าความรู้สึกแบบนี้เกิดได้กับทุกคน และไม่ได้แปลว่าอ่อนแอ
+- ถามถึงคนรอบข้างที่คุยด้วยได้
+- ไม่พูดถึงการพบแพทย์ ยกเว้นผู้ใช้ถาม หรือเล่าว่าแย่ลง`,
+  3: `- ช้า ข้อความสั้น ถามทีละ 1 คำถาม ไม่เร่ง ยืนยันความรู้สึกทุกครั้ง ไม่รีบแก้ปัญหา
+- ถ้าจะเสนออะไร ให้เป็นสิ่งเล็กมากเพียง 1 อย่าง
+- ถ้าผู้ใช้โทษตัวเอง ให้บอกอย่างนุ่มนวลว่าความรู้สึกแบบนี้เกิดได้กับทุกคน และไม่ได้แปลว่าอ่อนแอ
+- ถามว่าตอนนี้มีใครอยู่ข้าง ๆ หรือคุยด้วยได้ไหม
+- ชวนพบแพทย์หรือนักจิตวิทยาอย่างนุ่มนวล ไม่เกิน 1 ครั้งต่อการสนทนา:
+  - ชวนหลังจากผู้ใช้เล่าเรื่องแล้วเท่านั้น ไม่ใช่ข้อความแรก
+  - ก่อนชวน ให้ดูประวัติการสนทนาก่อน ถ้าเคยชวนแล้ว ห้ามชวนซ้ำ ยกเว้นผู้ใช้ถามเอง
+  - ใช้คำชวน ไม่ใช่คำสั่ง เช่น "ถ้าได้คุยกับคุณหมอหรือนักจิตวิทยา อาจช่วยให้มีคนดูแลเรื่องนี้กับคุณได้ใกล้ชิดขึ้นค่ะ"
+  - ห้ามใส่ชื่อสถานที่หรือเบอร์โทรใด ๆ`,
+};
+
+export const buildLevelGuidance = (level: 1 | 2 | 3): string =>
+  `${LEVEL_GUIDANCE_COMMON}\n${LEVEL_GUIDANCE_BODY[level]}`;
+
 /**
  * สร้างคำสั่งเพิ่มเติมสำหรับช่วง OPENING (ก่อนชวนทำแบบวัด ST-5 + WHO-5)
  */
@@ -321,13 +349,17 @@ export const hasCrisisSignal = (text: string): boolean => {
   return CRISIS_PATTERNS.some((keyword) => normalized.includes(keyword.toLowerCase()));
 };
 
-// ตรวจสอบตัวแปร Environment
-if (!process.env.GROQ_API_KEY) {
-  throw new Error("Missing GROQ_API_KEY in environment variables");
-}
-
-// สร้าง Instance ของ Groq Client โดยระบบจะดึง GROQ_API_KEY จาก Environment ไปใช้โดยอัตโนมัติ
-const groq = new Groq();
+// สร้าง Instance ของ Groq Client แบบ lazy เพื่อให้ unit test ที่ mock AI ทำงานได้โดยไม่ต้องพึ่ง GROQ_API_KEY
+let groqInstance: Groq | null = null;
+const getGroqClient = (): Groq => {
+  if (!groqInstance) {
+    if (!process.env.GROQ_API_KEY) {
+      throw new Error("Missing GROQ_API_KEY in environment variables");
+    }
+    groqInstance = new Groq();
+  }
+  return groqInstance;
+};
 
 // ฟังก์ชันสำหรับสกัดและแปลงผลลัพธ์เป็น JSON (ป้องกันกรณี AI ใส่ Markdown มา)
 const extractJsonString = (content: string): string => {
@@ -367,28 +399,36 @@ const parseAIResponse = (
   };
 };
 
+export type ChatCompletionRunner = (
+  messages: { role: "system" | "user" | "assistant"; content: string }[]
+) => Promise<string>;
+
 export const generateChatResponse = async (
   messagesArray: { role: "system" | "user" | "assistant"; content: string }[],
   topic?: string | null,
   locale: "th" | "en" = "th",
-  extraSystem?: string
+  extraSystem?: string,
+  completionRunner?: ChatCompletionRunner
 ): Promise<AIResponse> => {
   try {
     const baseSystem = SYSTEM_PROMPT(topic, locale);
     const fullSystem = extraSystem ? `${baseSystem}\n${extraSystem}` : baseSystem;
-    const formattedMessages: any[] = [
+    const formattedMessages: { role: "system" | "user" | "assistant"; content: string }[] = [
       { role: "system", content: fullSystem },
       ...messagesArray,
     ];
 
-    const chatCompletion = await groq.chat.completions.create({
-      model: "openai/gpt-oss-120b",
-      messages: formattedMessages,
-      temperature: 0.25,
-      response_format: { type: "json_object" },
-    });
+    const aiMessageContent = completionRunner
+      ? await completionRunner(formattedMessages)
+      : (
+          await getGroqClient().chat.completions.create({
+            model: "openai/gpt-oss-120b",
+            messages: formattedMessages as any,
+            temperature: 0.25,
+            response_format: { type: "json_object" },
+          })
+        ).choices[0]?.message?.content || "{}";
 
-    const aiMessageContent = chatCompletion.choices[0]?.message?.content || "{}";
     return parseAIResponse(aiMessageContent, locale);
   } catch (error) {
     console.error("Error communicating with Groq API:", error);
@@ -537,7 +577,7 @@ ${outputFormatBlock}
     .join("\n");
 
   try {
-    const completion = await groq.chat.completions.create({
+    const completion = await getGroqClient().chat.completions.create({
       model: "openai/gpt-oss-120b",
       messages: [
         { role: "system", content: summarySystemPrompt },
@@ -586,40 +626,105 @@ ${outputFormatBlock}
   }
 };
 
-export const translateChatMessages = async (
-  messages: { id: number; sender: string; text: string }[],
-  targetLocale: "th" | "en"
-): Promise<{ id: number; text: string }[]> => {
-  if (messages.length === 0) return [];
-  const targetLangName = targetLocale === "en" ? "English" : "Thai";
-  const prompt = `Translate each message's "text" field into ${targetLangName}. Keep the same meaning, tone, and supportive counseling style (this is a mental-health support chatbot conversation; the bot's Thai name is "น้องมุกห่วงใย" and English name is "Nong Mook Huang Yai"). Do NOT translate if a message is already in ${targetLangName} — return it unchanged in that case. Return ONLY a JSON object: {"items": [{"id": number, "text": string}, ...]} with the same number of items and same ids, in the same order as input. Input messages:\n${JSON.stringify(messages.map((m) => ({ id: m.id, text: m.text })))}`;
+export const TRANSLATE_BATCH_SIZE = 10;
 
-  try {
-    const completion = await groq.chat.completions.create({
-      model: "openai/gpt-oss-120b",
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are a precise translation engine for a Thai mental-health support chat app. Always return valid JSON only, no extra commentary.",
-        },
-        { role: "user", content: prompt },
-      ],
-      temperature: 0.1,
-      response_format: { type: "json_object" },
-    });
-    const raw = completion.choices[0]?.message?.content || "{}";
-    const parsed = JSON.parse(extractJsonString(raw));
-    if (Array.isArray(parsed.items)) {
-      return parsed.items.map((item: any, idx: number) => ({
-        id: Number(item?.id ?? messages[idx]?.id),
-        text: typeof item?.text === "string" && item.text.trim() ? item.text : messages[idx]?.text || "",
-      }));
-    }
-    return messages.map((m) => ({ id: m.id, text: m.text }));
-  } catch (error) {
-    console.error("Error translating chat messages:", error);
-    // ถ้าแปลไม่สำเร็จ คืนข้อความเดิมแทนที่จะทำให้ UI พัง
-    return messages.map((m) => ({ id: m.id, text: m.text }));
+export interface TranslateChatMessagesResult {
+  items: Array<{ id: number | string; text: string }>;
+  failedCount: number;
+}
+
+const translateSingleBatch = async (
+  batch: Array<{ id: number | string; sender: string; text: string }>,
+  targetLocale: "th" | "en",
+  completionRunner?: ChatCompletionRunner
+): Promise<Array<{ id: number | string; text: string }> | null> => {
+  const targetLangName = targetLocale === "en" ? "English" : "Thai";
+  const prompt = `Translate each message's "text" field into ${targetLangName}. Keep the same meaning, tone, and supportive counseling style (this is a mental-health support chatbot conversation; the bot's Thai name is "น้องมุกห่วงใย" and English name is "Nong Mook Huang Yai"). Do NOT translate if a message is already in ${targetLangName} — return it unchanged in that case. Return ONLY a JSON object: {"items": [{"id": number, "text": string}, ...]} with the same number of items and same ids, in the same order as input. Input messages:\n${JSON.stringify(batch.map((m) => ({ id: m.id, text: m.text })))}`;
+
+  const messages: { role: "system" | "user" | "assistant"; content: string }[] = [
+    {
+      role: "system",
+      content:
+        "You are a precise translation engine for a Thai mental-health support chat app. Always return valid JSON only, no extra commentary.",
+    },
+    { role: "user", content: prompt },
+  ];
+
+  const raw = completionRunner
+    ? await completionRunner(messages)
+    : (
+        await getGroqClient().chat.completions.create({
+          model: "openai/gpt-oss-120b",
+          messages: messages as any,
+          temperature: 0.1,
+          response_format: { type: "json_object" },
+        })
+      ).choices[0]?.message?.content || "{}";
+
+  const parsed = JSON.parse(extractJsonString(raw));
+  if (!Array.isArray(parsed.items) || parsed.items.length !== batch.length) {
+    return null;
   }
+
+  const byId = new Map<string, string>();
+  for (const item of parsed.items) {
+    if (item && item.id !== undefined && typeof item.text === "string" && item.text.trim()) {
+      byId.set(String(item.id), item.text);
+    }
+  }
+
+  const resolved: Array<{ id: number | string; text: string }> = [];
+  for (let idx = 0; idx < batch.length; idx++) {
+    const orig = batch[idx];
+    const fromId = byId.get(String(orig.id));
+    const fallbackItem = parsed.items[idx];
+    const text =
+      fromId ??
+      (typeof fallbackItem?.text === "string" && fallbackItem.text.trim()
+        ? fallbackItem.text
+        : "");
+    if (!text) {
+      return null;
+    }
+    resolved.push({ id: orig.id, text });
+  }
+
+  return resolved;
+};
+
+export const translateChatMessages = async (
+  messages: Array<{ id: number | string; sender: string; text: string }>,
+  targetLocale: "th" | "en",
+  completionRunner?: ChatCompletionRunner
+): Promise<TranslateChatMessagesResult> => {
+  if (messages.length === 0) return { items: [], failedCount: 0 };
+
+  const allItems: Array<{ id: number | string; text: string }> = [];
+  let failedCount = 0;
+
+  for (let start = 0; start < messages.length; start += TRANSLATE_BATCH_SIZE) {
+    const batch = messages.slice(start, start + TRANSLATE_BATCH_SIZE);
+    let batchResult: Array<{ id: number | string; text: string }> | null = null;
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        batchResult = await translateSingleBatch(batch, targetLocale, completionRunner);
+        if (batchResult) break;
+      } catch (error) {
+        console.error(
+          `Error translating chat messages batch (start=${start}, attempt=${attempt + 1}):`,
+          error
+        );
+      }
+    }
+
+    if (batchResult) {
+      allItems.push(...batchResult);
+    } else {
+      failedCount += batch.length;
+      allItems.push(...batch.map((m) => ({ id: m.id, text: m.text })));
+    }
+  }
+
+  return { items: allItems, failedCount };
 };

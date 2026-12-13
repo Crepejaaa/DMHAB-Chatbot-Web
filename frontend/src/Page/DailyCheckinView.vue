@@ -108,7 +108,7 @@
               </p>
               <p class="text-[#D1FAE5] text-[11px] mt-0.5">
                 <span v-if="todayCheckin">{{ getMoodLabel(todayCheckin.score) }} ({{ todayCheckin.score }}/5)</span>
-                <span v-else>ใช้เวลาเพียง 1 นาทีเพื่อสำรวจใจ</span>
+                <span v-else>{{ $t('checkin.oneMinuteHint') }}</span>
               </p>
             </div>
           </div>
@@ -164,7 +164,7 @@
             <a
               href="#checkin-step-1"
               :class="[
-                'flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors',
+                'flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-xl px-2 sm:px-2.5 py-2 text-xs font-bold text-center sm:text-left min-w-0 transition-colors',
                 step1Done
                   ? (isDarkMode ? 'bg-emerald-950/70 text-emerald-200 border border-emerald-700/70' : 'bg-emerald-100/80 text-emerald-900 border border-emerald-200')
                   : (isDarkMode ? 'bg-slate-900/60 text-slate-300 border border-slate-700' : 'bg-white text-slate-700 border border-slate-200')
@@ -175,13 +175,13 @@
                 <svg v-if="step1Done" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
                 <span v-else>1</span>
               </span>
-              <span class="truncate">{{ $t('checkin.steps.step1') }}</span>
+              <span class="whitespace-normal leading-tight break-words line-clamp-2">{{ $t('checkin.steps.step1') }}</span>
             </a>
 
             <a
               href="#checkin-step-2"
               :class="[
-                'flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors',
+                'flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-xl px-2 sm:px-2.5 py-2 text-xs font-bold text-center sm:text-left min-w-0 transition-colors',
                 step2Done
                   ? (isDarkMode ? 'bg-emerald-950/70 text-emerald-200 border border-emerald-700/70' : 'bg-emerald-100/80 text-emerald-900 border border-emerald-200')
                   : (isDarkMode ? 'bg-slate-900/60 text-slate-300 border border-slate-700' : 'bg-white text-slate-700 border border-slate-200')
@@ -192,13 +192,13 @@
                 <svg v-if="step2Done" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
                 <span v-else>2</span>
               </span>
-              <span class="truncate">{{ $t('checkin.steps.step2') }}</span>
+              <span class="whitespace-normal leading-tight break-words line-clamp-2">{{ $t('checkin.steps.step2') }}</span>
             </a>
 
             <a
               href="#checkin-step-3"
               :class="[
-                'flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors',
+                'flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-xl px-2 sm:px-2.5 py-2 text-xs font-bold text-center sm:text-left min-w-0 transition-colors',
                 step3Done
                   ? (isDarkMode ? 'bg-emerald-950/70 text-emerald-200 border border-emerald-700/70' : 'bg-emerald-100/80 text-emerald-900 border border-emerald-200')
                   : (isDarkMode ? 'bg-slate-900/60 text-slate-300 border border-slate-700' : 'bg-white text-slate-700 border border-slate-200')
@@ -209,7 +209,7 @@
                 <svg v-if="step3Done" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
                 <span v-else>3</span>
               </span>
-              <span class="truncate">{{ $t('checkin.steps.step3') }}</span>
+              <span class="whitespace-normal leading-tight break-words line-clamp-2">{{ $t('checkin.steps.step3') }}</span>
             </a>
           </div>
 
@@ -315,7 +315,7 @@
                 <span class="w-2 h-2 rounded-full bg-[#0D9488]"></span>
                 {{ $t('checkin.moreDetail') }}
               </label>
-              <span class="text-[11px] text-slate-400">ระดับ 1 - 10</span>
+              <span class="text-[11px] text-slate-400">{{ $t('checkin.scale1to10') }}</span>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -395,7 +395,7 @@
                 <span class="w-2 h-2 rounded-full bg-[#0D9488]"></span>
                 {{ $t('checkin.activitiesToday') }}
               </label>
-              <span class="text-[11px] text-slate-400">เลือกได้หลายข้อ</span>
+              <span class="text-[11px] text-slate-400">{{ $t('checkin.multiSelect') }}</span>
             </div>
 
             <div class="flex flex-wrap gap-2">
@@ -656,7 +656,7 @@
                 <svg v-else class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
-                {{ isSaving ? 'กำลังบันทึก...' : (todayCheckin ? $t('checkin.updateCheckin') : $t('checkin.saveCheckin')) }}
+                {{ isSaving ? $t('checkin.saving') : (todayCheckin ? $t('checkin.updateCheckin') : $t('checkin.saveCheckin')) }}
               </button>
             </div>
           </div>
@@ -738,7 +738,7 @@
                 height: day.score > 0 ? (day.score / 5 * 100) + '%' : '6px',
                 background: day.score > 0 ? moodBarColor(day.score) : (isDarkMode ? '#334155' : '#E2E8F0')
               }"
-              :title="day.label + (day.score > 0 ? ': ' + day.score + '/5' : ': ยังไม่มีข้อมูล')"
+              :title="day.label + (day.score > 0 ? ': ' + day.score + '/5' : ': ' + $t('checkin.noData'))"
             ></div>
             <span :class="['text-[10px] font-semibold mt-1 truncate max-w-full text-center', day.isToday ? 'text-[#0D9488] font-bold' : (isDarkMode ? 'text-slate-400' : 'text-slate-500')]">
               {{ day.label }}
@@ -754,7 +754,7 @@
               <span :class="isDarkMode ? 'text-slate-300' : 'text-slate-600'">{{ mood.label }}</span>
             </div>
           </div>
-          <span class="text-[11px] text-slate-400">สเกลวัดระดับ 1 - 5</span>
+          <span class="text-[11px] text-slate-400">{{ $t('checkin.scale1to5') }}</span>
         </div>
       </section>
 
@@ -769,7 +769,7 @@
               {{ $t('checkin.historyTitle') }}
             </h2>
             <p :class="['text-xs mt-0.5', isDarkMode ? 'text-slate-400' : 'text-slate-500']">
-              ประวัติจากฐานข้อมูลของคุณ ({{ checkinHistory.length }} รายการ)
+              {{ $t('checkin.dbHistoryCount', { n: checkinHistory.length }) }}
             </p>
           </div>
 
@@ -783,7 +783,7 @@
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              รีเฟรช
+              {{ $t('checkin.refresh') }}
             </button>
             <button
               type="button"
@@ -816,7 +816,7 @@
             @click="scrollToForm"
             class="mt-4 px-4 py-2 text-xs font-bold text-white bg-[#0D9488] rounded-xl shadow-sm hover:bg-[#0b8277] transition cursor-pointer"
           >
-            เช็คอินเลยตอนนี้
+            {{ $t('checkin.checkinNow') }}
           </button>
         </div>
 
@@ -1040,26 +1040,53 @@
             </div>
 
             <div class="space-y-3 pt-3 border-t" :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-200/70'">
-              <div v-if="item.source?.th || item.source?.en" class="flex items-center justify-between gap-2 text-[11px]">
-                <a
-                  v-if="item.source?.url"
-                  :href="item.source.url"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="text-[#0D9488] hover:underline font-medium inline-flex items-center gap-1 truncate"
+              <div v-if="item.source?.th || item.source?.en" class="space-y-1 text-[11px]">
+                <div class="flex items-center justify-between gap-2">
+                  <a
+                    v-if="item.source?.url"
+                    :href="item.source.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-[#0D9488] hover:underline font-medium inline-flex items-center gap-1 truncate"
+                  >
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                    <span class="truncate">{{ locale === 'en' ? (item.source.en || item.source.th) : (item.source.th || item.source.en) }}</span>
+                  </a>
+                  <span
+                    v-else
+                    class="text-slate-400 truncate"
+                    :title="locale === 'en' ? (item.source.en || item.source.th) : (item.source.th || item.source.en)"
+                  >
+                    {{ locale === 'en' ? (item.source.en || item.source.th) : (item.source.th || item.source.en) }}
+                  </span>
+                </div>
+                <div
+                  v-for="(extraSrc, idx) in (item.additionalSources || [])"
+                  :key="`extra-my-${item.id}-${idx}`"
+                  class="flex items-center justify-between gap-2"
                 >
-                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
-                  <span class="truncate">{{ locale === 'en' ? (item.source.en || item.source.th) : (item.source.th || item.source.en) }}</span>
-                </a>
-                <span
-                  v-else
-                  class="text-slate-400 truncate"
-                  :title="locale === 'en' ? (item.source.en || item.source.th) : (item.source.th || item.source.en)"
-                >
-                  {{ locale === 'en' ? (item.source.en || item.source.th) : (item.source.th || item.source.en) }}
-                </span>
+                  <a
+                    v-if="extraSrc?.url"
+                    :href="extraSrc.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-[#0D9488] hover:underline font-medium inline-flex items-center gap-1 truncate"
+                  >
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                    <span class="truncate">{{ locale === 'en' ? (extraSrc.en || extraSrc.th) : (extraSrc.th || extraSrc.en) }}</span>
+                  </a>
+                  <span
+                    v-else
+                    class="text-slate-400 truncate"
+                    :title="locale === 'en' ? (extraSrc.en || extraSrc.th) : (extraSrc.th || extraSrc.en)"
+                  >
+                    {{ locale === 'en' ? (extraSrc.en || extraSrc.th) : (extraSrc.th || extraSrc.en) }}
+                  </span>
+                </div>
               </div>
 
               <!-- ปุ่มติ๊ก "วันนี้ทำแล้ว" -->
@@ -1158,7 +1185,7 @@
             </p>
           </div>
           <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#0D9488]/10 text-[#0D9488] self-start sm:self-auto">
-            WHO & กรมสุขภาพจิต
+            {{ $t('checkin.recSourceBadge') }}
           </span>
         </div>
 
@@ -1203,20 +1230,41 @@
               </p>
             </div>
 
-            <div class="mt-4 pt-3 border-t flex items-center justify-between gap-2" :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-100'">
-              <span class="text-[10px] text-slate-400 truncate" :title="locale === 'en' ? act.source?.en : act.source?.th">
-                {{ locale === 'en' ? act.source?.en : act.source?.th }}
-              </span>
-              <a
-                v-if="act.source?.url"
-                :href="act.source.url"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-xs font-bold text-[#0D9488] hover:underline inline-flex items-center gap-1 shrink-0"
+            <div class="mt-4 pt-3 border-t space-y-1.5" :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-100'">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] text-slate-400 truncate" :title="locale === 'en' ? act.source?.en : act.source?.th">
+                  {{ locale === 'en' ? act.source?.en : act.source?.th }}
+                </span>
+                <a
+                  v-if="act.source?.url"
+                  :href="act.source.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-xs font-bold text-[#0D9488] hover:underline inline-flex items-center gap-1 shrink-0"
+                >
+                  {{ $t('checkin.tryIt') }}
+                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg>
+                </a>
+              </div>
+              <div
+                v-for="(extraSrc, idx) in (act.additionalSources || [])"
+                :key="`extra-rec-${act.key}-${idx}`"
+                class="flex items-center justify-between gap-2"
               >
-                {{ $t('checkin.tryIt') }}
-                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg>
-              </a>
+                <span class="text-[10px] text-slate-400 truncate" :title="locale === 'en' ? (extraSrc.en || extraSrc.th) : (extraSrc.th || extraSrc.en)">
+                  {{ locale === 'en' ? (extraSrc.en || extraSrc.th) : (extraSrc.th || extraSrc.en) }}
+                </span>
+                <a
+                  v-if="extraSrc?.url"
+                  :href="extraSrc.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-xs font-bold text-[#0D9488] hover:underline inline-flex items-center gap-1 shrink-0"
+                >
+                  {{ $t('checkin.tryIt') }}
+                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg>
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -1251,7 +1299,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>
           </div>
-          <h3 class="font-extrabold text-base text-center mb-1">ลบประวัติการเช็คอิน</h3>
+          <h3 class="font-extrabold text-base text-center mb-1">{{ $t('checkin.deleteModalTitle') }}</h3>
           <p class="text-xs text-center text-slate-400 mb-6">
             {{ $t('checkin.confirmDelete') }} ({{ formatHistoryDate(entryToDelete.dateKey || entryToDelete.savedAt) }})
           </p>
@@ -1261,14 +1309,14 @@
               @click="entryToDelete = null"
               :class="['flex-1 py-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer', isDarkMode ? 'border-slate-700 hover:bg-slate-800 text-slate-300' : 'border-slate-200 hover:bg-slate-50 text-slate-600']"
             >
-              ยกเลิก
+              {{ $t('checkin.cancel') }}
             </button>
             <button
               type="button"
               @click="executeDelete"
               class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition cursor-pointer"
             >
-              ยืนยันการลบ
+              {{ $t('checkin.confirmDeleteBtn') }}
             </button>
           </div>
         </div>
@@ -1294,14 +1342,14 @@
               @click="showClearAllModal = false"
               :class="['flex-1 py-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer', isDarkMode ? 'border-slate-700 hover:bg-slate-800 text-slate-300' : 'border-slate-200 hover:bg-slate-50 text-slate-600']"
             >
-              ยกเลิก
+              {{ $t('checkin.cancel') }}
             </button>
             <button
               type="button"
               @click="executeClearAll"
               class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition cursor-pointer"
             >
-              ยืนยันการลบทั้งหมด
+              {{ $t('checkin.confirmClearAllBtn') }}
             </button>
           </div>
         </div>
@@ -1491,6 +1539,11 @@ const ANAMAI_ENV_2558 = {
   url: 'https://env.anamai.moph.go.th/web-upload/migrated/files/env/n760_54685f4dbf0f741cf43c28a389ec45d1_a027.pdf',
   page: '37',
 }
+const ARTHRITIS_PMR = {
+  th: 'Arthritis Foundation: "Progressive Muscle Relaxation" (ข้อควรระวัง: ข้ามส่วนที่เจ็บ)',
+  en: 'Arthritis Foundation: "Progressive Muscle Relaxation" (caution: skip painful areas)',
+  url: 'https://www.arthritis.org/health-wellness/treatment/complementary-therapies/natural-therapies/progressive-muscle-relaxation',
+}
 
 const DEFAULT_ACTIVITIES = [
   {
@@ -1567,8 +1620,8 @@ const DEFAULT_ACTIVITIES = [
     key: 'deep_breathing',
     nameTh: 'ฝึกหายใจเข้าออกลึก ๆ',
     nameEn: 'Slow, deep breathing',
-    howToTh: 'หาที่นั่งสบาย หายใจเข้าทางจมูกช้า ๆ นับ 1-4 แล้วหายใจออกทางปากช้า ๆ นับ 1-4 ทำซ้ำสัก 5-10 รอบ',
-    howToEn: 'Sit comfortably, breathe in slowly through your nose for a count of 4, then breathe out slowly through your mouth for a count of 4. Repeat for 5–10 rounds.',
+    howToTh: 'นั่งให้สบาย ไม่เกร็งไหล่ วางมือไว้ที่ท้องและอก เริ่มจากหายใจเข้าออกยาว ๆ 3 ครั้ง แล้วหายใจเข้าลึก ๆ ให้ท้องพองออก นับ 1–4 กลั้นไว้ 1–2 วินาที แล้วหายใจออกยาว ๆ ให้ท้องแฟบลง นับ 1–6 ไม่ต้องตั้งใจมากจนตัวเกร็ง',
+    howToEn: 'Sit comfortably with relaxed shoulders, one hand on your belly and one on your chest. Start with 3 long breaths. Then breathe in deeply so your belly rises for a count of 4, hold for 1–2 seconds, and breathe out slowly so your belly falls for a count of 6. Don\'t try too hard — it can make your body tense.',
     source: DMH_D1('3'),
     suggestedTopics: 'all',
     suggestedLevels: ['HIGH', 'VERY_HIGH', 'POOR'],
@@ -1580,6 +1633,7 @@ const DEFAULT_ACTIVITIES = [
     howToTh: 'เกร็งกล้ามเนื้อส่วนใดส่วนหนึ่ง (เช่น มือ หรือไหล่) ไว้สัก 3-5 วินาที แล้วค่อย ๆ ผ่อนคลายช้า ๆ สัก 10-15 วินาที ทำสลับไปตามส่วนต่าง ๆ ของร่างกาย ถ้าส่วนไหนเจ็บหรือบาดเจ็บอยู่ ให้ข้ามส่วนนั้น',
     howToEn: 'Tense one muscle group (like your hands or shoulders) for 3–5 seconds, then slowly release and relax for 10–15 seconds. Repeat for a few muscle groups. Skip any area that hurts or is injured.',
     source: DMH_D1('4'),
+    additionalSources: [ARTHRITIS_PMR],
     suggestedTopics: 'all',
     suggestedLevels: ['HIGH', 'VERY_HIGH', 'POOR'],
   },
@@ -1587,8 +1641,8 @@ const DEFAULT_ACTIVITIES = [
     key: 'short_meditation',
     nameTh: 'นั่งสมาธิสั้น ๆ',
     nameEn: 'A short sitting meditation',
-    howToTh: 'นั่งในที่เงียบสบาย หลับตาหรือมองต่ำก็ได้ จดจ่อกับลมหายใจตัวเองสัก 3-5 นาที เมื่อมีความคิดแวบเข้ามาก็แค่สังเกตแล้วพากลับมาที่ลมหายใจ',
-    howToEn: 'Sit somewhere quiet, close your eyes or lower your gaze, and focus on your breath for 3–5 minutes. When a thought pops in, simply notice it and bring your attention back to your breath.',
+    howToTh: 'นั่งหลังตรง มองตรง วางเท้าราบกับพื้น วางมือบนตัก แล้วหลับตา หายใจเข้าออกยาว ๆ 5 ครั้งให้รู้สึกถึงลมหายใจชัดขึ้น จากนั้นหายใจตามปกติ และสังเกตลมหายใจตรงจุดที่รู้สึกชัดที่สุดต่อเนื่องประมาณ 1 นาที ถ้ามีความคิดเข้ามา ให้รู้ตัวแล้วปล่อยไป ไม่คิดตาม แล้วหายใจเข้าออกยาว ๆ 1–2 ครั้งเพื่อกลับมาที่ลมหายใจ',
+    howToEn: 'Sit upright facing forward, feet flat on the floor and hands on your lap, then close your eyes. Take 5 long breaths so you can feel your breath clearly, then breathe normally and keep noticing it where you feel it most, for about 1 minute. When a thought comes up, notice it and let it go without following it, then take 1–2 long breaths to come back to your breath.',
     source: DMH_D1('5'),
     suggestedTopics: 'all',
     suggestedLevels: ['MODERATE', 'HIGH', 'VERY_HIGH', 'POOR'],
@@ -1845,11 +1899,11 @@ function formatHistoryDate(dateInput) {
 // ==================== Contextual Comfort Message ====================
 const moodComfortMessage = computed(() => {
   const score = selectedMood.value?.score ?? 4
-  if (score === 5) return 'ยินดีด้วยกับวันที่สดใสของคุณ! การบันทึกความสุขในวันนี้จะกลายเป็นพลังบวกในวันข้างหน้า'
-  if (score === 4) return 'เป็นวันที่น่าพึงพอใจและราบรื่น ขอให้คุณมีความสุขกับช่วงเวลาสบายใจนี้'
-  if (score === 3) return 'วันธรรมดาๆ ที่เรื่อยๆ สบายๆ เป็นส่วนหนึ่งของจังหวะชีวิตที่ดี ยินดีที่คุณได้สำรวจใจตัวเอง'
-  if (score === 2) return 'วันที่อาจมีเรื่องเหนื่อยล้าหรือกังวล PhuenJaiZone ขอส่งกำลังใจให้คุณ ค่อยๆ ผ่อนคลายนะ'
-  return 'หากวันนี้รู้สึกแย่หรือหนักหนา ไม่เป็นไรเลยที่จะยอมรับความรู้สึกนี้ ลองพักสักครู่และดูแลตนเองนะ'
+  if (score === 5) return t('checkin.moodDesc5')
+  if (score === 4) return t('checkin.moodDesc4')
+  if (score === 3) return t('checkin.moodDesc3')
+  if (score === 2) return t('checkin.moodDesc2')
+  return t('checkin.moodDesc1')
 })
 
 // ==================== Stats Calculation ====================
@@ -2046,7 +2100,7 @@ async function saveCheckin() {
       router.replace('/login')
       return
     }
-    triggerToast('บันทึกไม่สำเร็จ', err.response?.data?.error || 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้ กรุณาลองอีกครั้ง')
+    triggerToast(t('checkin.saveFailedTitle'), err.response?.data?.error || t('checkin.saveFailedDesc'))
   } finally {
     isSaving.value = false
   }
@@ -2070,10 +2124,10 @@ async function executeDelete() {
       todayCheckin.value = null
     }
     entryToDelete.value = null
-    triggerToast(t('checkin.deleteSuccess'), 'นำรายการเช็คอินออกจากฐานข้อมูลเรียบร้อยแล้ว')
+    triggerToast(t('checkin.deleteSuccess'), t('checkin.deleteSuccessDesc'))
   } catch (err) {
     console.error('Delete checkin error:', err)
-    triggerToast('ลบไม่สำเร็จ', err.response?.data?.error || 'เกิดข้อผิดพลาดในการลบข้อมูล')
+    triggerToast(t('checkin.deleteFailedTitle'), err.response?.data?.error || t('checkin.deleteFailedDesc'))
   }
 }
 
@@ -2083,10 +2137,10 @@ async function executeClearAll() {
     checkinHistory.value = []
     todayCheckin.value = null
     showClearAllModal.value = false
-    triggerToast(t('checkin.deleteSuccess'), 'ล้างประวัติการเช็คอินทั้งหมดเรียบร้อยแล้ว')
+    triggerToast(t('checkin.deleteSuccess'), t('checkin.clearAllSuccessDesc'))
   } catch (err) {
     console.error('Clear all checkin history error:', err)
-    triggerToast('ลบไม่สำเร็จ', err.response?.data?.error || 'เกิดข้อผิดพลาดในการลบประวัติทั้งหมด')
+    triggerToast(t('checkin.deleteFailedTitle'), err.response?.data?.error || t('checkin.clearAllFailedDesc'))
   }
 }
 
@@ -2166,7 +2220,7 @@ function syncTodayCheckinFromHistory() {
 
 async function refreshData() {
   await loadData()
-  triggerToast('รีเฟรชข้อมูลแล้ว', 'ดึงประวัติการเช็คอินล่าสุดจากฐานข้อมูลเรียบร้อย')
+  triggerToast(t('checkin.refreshSuccessTitle'), t('checkin.refreshSuccessDesc'))
 }
 
 onMounted(() => {
