@@ -177,7 +177,6 @@
           <h4 class="font-bold mb-3">{{ $t('common.footerContact') }}</h4>
           <ul class="space-y-2 text-xs text-[#D1FAE5]">
             <li>📞 +123 456 789</li>
-            <li>✉️ PhuenJaiZone@domain.com</li>
           </ul>
         </div>
         <div>
