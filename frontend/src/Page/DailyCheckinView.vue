@@ -108,7 +108,7 @@
               </p>
               <p class="text-[#D1FAE5] text-[11px] mt-0.5">
                 <span v-if="todayCheckin">{{ getMoodLabel(todayCheckin.score) }} ({{ todayCheckin.score }}/5)</span>
-                <span v-else>ใช้เวลาเพียง 1 นาทีเพื่อสำรวจใจ</span>
+                <span v-else>{{ $t('checkin.oneMinuteHint') }}</span>
               </p>
             </div>
           </div>
@@ -315,7 +315,7 @@
                 <span class="w-2 h-2 rounded-full bg-[#0D9488]"></span>
                 {{ $t('checkin.moreDetail') }}
               </label>
-              <span class="text-[11px] text-slate-400">ระดับ 1 - 10</span>
+              <span class="text-[11px] text-slate-400">{{ $t('checkin.scale1to10') }}</span>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -395,7 +395,7 @@
                 <span class="w-2 h-2 rounded-full bg-[#0D9488]"></span>
                 {{ $t('checkin.activitiesToday') }}
               </label>
-              <span class="text-[11px] text-slate-400">เลือกได้หลายข้อ</span>
+              <span class="text-[11px] text-slate-400">{{ $t('checkin.multiSelect') }}</span>
             </div>
 
             <div class="flex flex-wrap gap-2">
@@ -656,7 +656,7 @@
                 <svg v-else class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
-                {{ isSaving ? 'กำลังบันทึก...' : (todayCheckin ? $t('checkin.updateCheckin') : $t('checkin.saveCheckin')) }}
+                {{ isSaving ? $t('checkin.saving') : (todayCheckin ? $t('checkin.updateCheckin') : $t('checkin.saveCheckin')) }}
               </button>
             </div>
           </div>
@@ -738,7 +738,7 @@
                 height: day.score > 0 ? (day.score / 5 * 100) + '%' : '6px',
                 background: day.score > 0 ? moodBarColor(day.score) : (isDarkMode ? '#334155' : '#E2E8F0')
               }"
-              :title="day.label + (day.score > 0 ? ': ' + day.score + '/5' : ': ยังไม่มีข้อมูล')"
+              :title="day.label + (day.score > 0 ? ': ' + day.score + '/5' : ': ' + $t('checkin.noData'))"
             ></div>
             <span :class="['text-[10px] font-semibold mt-1 truncate max-w-full text-center', day.isToday ? 'text-[#0D9488] font-bold' : (isDarkMode ? 'text-slate-400' : 'text-slate-500')]">
               {{ day.label }}
@@ -754,7 +754,7 @@
               <span :class="isDarkMode ? 'text-slate-300' : 'text-slate-600'">{{ mood.label }}</span>
             </div>
           </div>
-          <span class="text-[11px] text-slate-400">สเกลวัดระดับ 1 - 5</span>
+          <span class="text-[11px] text-slate-400">{{ $t('checkin.scale1to5') }}</span>
         </div>
       </section>
 
@@ -769,7 +769,7 @@
               {{ $t('checkin.historyTitle') }}
             </h2>
             <p :class="['text-xs mt-0.5', isDarkMode ? 'text-slate-400' : 'text-slate-500']">
-              ประวัติจากฐานข้อมูลของคุณ ({{ checkinHistory.length }} รายการ)
+              {{ $t('checkin.dbHistoryCount', { n: checkinHistory.length }) }}
             </p>
           </div>
 
@@ -783,7 +783,7 @@
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              รีเฟรช
+              {{ $t('checkin.refresh') }}
             </button>
             <button
               type="button"
@@ -816,7 +816,7 @@
             @click="scrollToForm"
             class="mt-4 px-4 py-2 text-xs font-bold text-white bg-[#0D9488] rounded-xl shadow-sm hover:bg-[#0b8277] transition cursor-pointer"
           >
-            เช็คอินเลยตอนนี้
+            {{ $t('checkin.checkinNow') }}
           </button>
         </div>
 
@@ -1185,7 +1185,7 @@
             </p>
           </div>
           <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#0D9488]/10 text-[#0D9488] self-start sm:self-auto">
-            WHO & กรมสุขภาพจิต
+            {{ $t('checkin.recSourceBadge') }}
           </span>
         </div>
 
@@ -1299,7 +1299,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>
           </div>
-          <h3 class="font-extrabold text-base text-center mb-1">ลบประวัติการเช็คอิน</h3>
+          <h3 class="font-extrabold text-base text-center mb-1">{{ $t('checkin.deleteModalTitle') }}</h3>
           <p class="text-xs text-center text-slate-400 mb-6">
             {{ $t('checkin.confirmDelete') }} ({{ formatHistoryDate(entryToDelete.dateKey || entryToDelete.savedAt) }})
           </p>
@@ -1309,14 +1309,14 @@
               @click="entryToDelete = null"
               :class="['flex-1 py-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer', isDarkMode ? 'border-slate-700 hover:bg-slate-800 text-slate-300' : 'border-slate-200 hover:bg-slate-50 text-slate-600']"
             >
-              ยกเลิก
+              {{ $t('checkin.cancel') }}
             </button>
             <button
               type="button"
               @click="executeDelete"
               class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition cursor-pointer"
             >
-              ยืนยันการลบ
+              {{ $t('checkin.confirmDeleteBtn') }}
             </button>
           </div>
         </div>
@@ -1342,14 +1342,14 @@
               @click="showClearAllModal = false"
               :class="['flex-1 py-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer', isDarkMode ? 'border-slate-700 hover:bg-slate-800 text-slate-300' : 'border-slate-200 hover:bg-slate-50 text-slate-600']"
             >
-              ยกเลิก
+              {{ $t('checkin.cancel') }}
             </button>
             <button
               type="button"
               @click="executeClearAll"
               class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition cursor-pointer"
             >
-              ยืนยันการลบทั้งหมด
+              {{ $t('checkin.confirmClearAllBtn') }}
             </button>
           </div>
         </div>
@@ -1899,11 +1899,11 @@ function formatHistoryDate(dateInput) {
 // ==================== Contextual Comfort Message ====================
 const moodComfortMessage = computed(() => {
   const score = selectedMood.value?.score ?? 4
-  if (score === 5) return 'ยินดีด้วยกับวันที่สดใสของคุณ! การบันทึกความสุขในวันนี้จะกลายเป็นพลังบวกในวันข้างหน้า'
-  if (score === 4) return 'เป็นวันที่น่าพึงพอใจและราบรื่น ขอให้คุณมีความสุขกับช่วงเวลาสบายใจนี้'
-  if (score === 3) return 'วันธรรมดาๆ ที่เรื่อยๆ สบายๆ เป็นส่วนหนึ่งของจังหวะชีวิตที่ดี ยินดีที่คุณได้สำรวจใจตัวเอง'
-  if (score === 2) return 'วันที่อาจมีเรื่องเหนื่อยล้าหรือกังวล PhuenJaiZone ขอส่งกำลังใจให้คุณ ค่อยๆ ผ่อนคลายนะ'
-  return 'หากวันนี้รู้สึกแย่หรือหนักหนา ไม่เป็นไรเลยที่จะยอมรับความรู้สึกนี้ ลองพักสักครู่และดูแลตนเองนะ'
+  if (score === 5) return t('checkin.moodDesc5')
+  if (score === 4) return t('checkin.moodDesc4')
+  if (score === 3) return t('checkin.moodDesc3')
+  if (score === 2) return t('checkin.moodDesc2')
+  return t('checkin.moodDesc1')
 })
 
 // ==================== Stats Calculation ====================
@@ -2100,7 +2100,7 @@ async function saveCheckin() {
       router.replace('/login')
       return
     }
-    triggerToast('บันทึกไม่สำเร็จ', err.response?.data?.error || 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้ กรุณาลองอีกครั้ง')
+    triggerToast(t('checkin.saveFailedTitle'), err.response?.data?.error || t('checkin.saveFailedDesc'))
   } finally {
     isSaving.value = false
   }
@@ -2124,10 +2124,10 @@ async function executeDelete() {
       todayCheckin.value = null
     }
     entryToDelete.value = null
-    triggerToast(t('checkin.deleteSuccess'), 'นำรายการเช็คอินออกจากฐานข้อมูลเรียบร้อยแล้ว')
+    triggerToast(t('checkin.deleteSuccess'), t('checkin.deleteSuccessDesc'))
   } catch (err) {
     console.error('Delete checkin error:', err)
-    triggerToast('ลบไม่สำเร็จ', err.response?.data?.error || 'เกิดข้อผิดพลาดในการลบข้อมูล')
+    triggerToast(t('checkin.deleteFailedTitle'), err.response?.data?.error || t('checkin.deleteFailedDesc'))
   }
 }
 
@@ -2137,10 +2137,10 @@ async function executeClearAll() {
     checkinHistory.value = []
     todayCheckin.value = null
     showClearAllModal.value = false
-    triggerToast(t('checkin.deleteSuccess'), 'ล้างประวัติการเช็คอินทั้งหมดเรียบร้อยแล้ว')
+    triggerToast(t('checkin.deleteSuccess'), t('checkin.clearAllSuccessDesc'))
   } catch (err) {
     console.error('Clear all checkin history error:', err)
-    triggerToast('ลบไม่สำเร็จ', err.response?.data?.error || 'เกิดข้อผิดพลาดในการลบประวัติทั้งหมด')
+    triggerToast(t('checkin.deleteFailedTitle'), err.response?.data?.error || t('checkin.clearAllFailedDesc'))
   }
 }
 
@@ -2220,7 +2220,7 @@ function syncTodayCheckinFromHistory() {
 
 async function refreshData() {
   await loadData()
-  triggerToast('รีเฟรชข้อมูลแล้ว', 'ดึงประวัติการเช็คอินล่าสุดจากฐานข้อมูลเรียบร้อย')
+  triggerToast(t('checkin.refreshSuccessTitle'), t('checkin.refreshSuccessDesc'))
 }
 
 onMounted(() => {
