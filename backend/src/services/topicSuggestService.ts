@@ -3,6 +3,7 @@ import type { ChatTopicKey } from "./groqService";
 import {
   mapChipsToCards,
   TOPIC_CHIP_MAP,
+  TOPIC_CHIPS,
   TopicChipId,
 } from "../data/topicChips";
 import { DassSeverity } from "./assessmentParser";
@@ -89,15 +90,27 @@ const formatDassSeverity = (
     : DASS_SEVERITY_LABELS_TH[severity];
 };
 
+const CANONICAL_CHIP_ORDER: Readonly<Record<TopicChipId, number>> =
+  TOPIC_CHIPS.reduce((acc, chip, idx) => {
+    acc[chip.id] = idx;
+    return acc;
+  }, {} as Record<TopicChipId, number>);
+
+export const sortChipsCanonically = (
+  chips: readonly TopicChipId[]
+): TopicChipId[] =>
+  [...chips].sort((a, b) => CANONICAL_CHIP_ORDER[a] - CANONICAL_CHIP_ORDER[b]);
+
 export const TOPIC_SUGGEST_SYSTEM_PROMPT = `You are "Nong Mook" (น้องมุกห่วงใย), a gentle mental-wellbeing chat companion for Thai university students.
 Your ONLY task is to rank 1 to 3 conversation topic cards from the allowed list provided by the user based on the stress chips they selected and their latest DASS-21 dimension levels.
 
 STRICT RULES:
 1. Return ONLY valid JSON with exact shape: { "ranking": ["<card_key>", ...], "reason": "<one gentle sentence>" }.
 2. "ranking" MUST contain 1 to 3 unique card keys chosen STRICTLY from the allowed cards list. Never invent or include any card outside the allowed list.
-3. Do NOT diagnose any mental health condition, do NOT recommend medical treatment, and do NOT mention DASS scores, DASS levels, or assessment results in "reason".
-4. Do NOT weight or assume any problem category is inherently more severe than another (treat all topic categories with equal weight).
-5. "reason" MUST be written in the requested language ("th" = Thai, "en" = English), at most 1 short sentence (under 200 characters), in Nong Mook's warm and gentle tone.`;
+3. The order in which chips are listed has NO meaning. Rank the allowed cards based on the number and weight of selected chips that relate to each card.
+4. Do NOT diagnose any mental health condition, do NOT recommend medical treatment, and do NOT mention DASS scores, DASS levels, or assessment results in "reason".
+5. Do NOT weight or assume any problem category is inherently more severe than another (treat all topic categories with equal weight).
+6. "reason" MUST be written in the requested language ("th" = Thai, "en" = English), MUST specifically reference the stress topics (chip names) the user selected rather than a generic sentence, and be at most 1 short sentence (under 200 characters) in Nong Mook's warm and gentle tone.`;
 
 export const buildTopicSuggestMessages = (
   chips: readonly TopicChipId[],
@@ -105,13 +118,19 @@ export const buildTopicSuggestMessages = (
   dassSummary: DassSummaryForPrompt,
   locale: "th" | "en"
 ): Array<{ role: "system" | "user"; content: string }> => {
-  const chipLabels = chips
+  const canonicalChips = sortChipsCanonically(chips);
+  const canonicalCards = mapChipsToCards(canonicalChips).filter((c) =>
+    allowedCards.includes(c)
+  );
+  const finalCards = canonicalCards.length > 0 ? canonicalCards : allowedCards;
+
+  const chipLabels = canonicalChips
     .filter((id) => id !== "other")
     .map((id) =>
       locale === "en" ? TOPIC_CHIP_MAP[id].labelEn : TOPIC_CHIP_MAP[id].labelTh
     );
 
-  const cardDescriptions = allowedCards.map((key) =>
+  const cardDescriptions = finalCards.map((key) =>
     locale === "en"
       ? `${key} (${CARD_LABELS_EN[key]})`
       : `${key} (${CARD_LABELS_TH[key]})`

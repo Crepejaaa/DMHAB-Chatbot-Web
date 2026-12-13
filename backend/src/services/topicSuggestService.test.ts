@@ -206,3 +206,45 @@ test("suggestTopicsWithAi & parser: invalid AI outputs fall back cleanly", async
   });
   assert.deepEqual(res5, { fallback: true, cards: ["study", "money"] });
 });
+
+test("C11: same chip set in two different orders produces identical prompt sent to Groq", async () => {
+  const capturedPayloads: Array<Array<{ role: string; content: string }>> = [];
+  const mockClient: GroqLikeClient = {
+    chat: {
+      completions: {
+        create: async (params) => {
+          capturedPayloads.push(params.messages);
+          return {
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    ranking: ["study", "money"],
+                    reason: "จากเรื่องเกรดและเงินไม่พอใช้ ลองเริ่มคุยเรื่องการเรียนก่อนนะคะ",
+                  }),
+                },
+              },
+            ],
+          };
+        },
+      },
+    },
+  };
+
+  await suggestTopicsWithAi({
+    chips: ["money", "sleep", "grades"],
+    dassSummary: { depression: 0, anxiety: 1, stress: 2 },
+    locale: "th",
+    groqClient: mockClient,
+  });
+
+  await suggestTopicsWithAi({
+    chips: ["grades", "money", "sleep"],
+    dassSummary: { depression: 0, anxiety: 1, stress: 2 },
+    locale: "th",
+    groqClient: mockClient,
+  });
+
+  assert.equal(capturedPayloads.length, 2);
+  assert.deepEqual(capturedPayloads[0], capturedPayloads[1]);
+});
