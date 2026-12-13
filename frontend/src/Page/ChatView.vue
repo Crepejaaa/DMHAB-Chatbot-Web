@@ -614,6 +614,27 @@
         </div>
       </header>
 
+      <!-- Sticky 1323 Hotline Banner (C4: shown when session ever had SEVERE or crisis) -->
+      <div
+        v-if="sessionHasCrisisOrSevere"
+        :class="[
+          'px-3 sm:px-4 py-2 border-b shrink-0 flex flex-wrap items-center justify-between gap-2 text-xs',
+          isDarkMode
+            ? 'bg-rose-950/90 border-rose-800 text-rose-100'
+            : 'bg-rose-50 border-rose-200 text-rose-900'
+        ]"
+      >
+        <span class="font-semibold leading-snug">
+          {{ $t('chat.hotlineBannerText') }}
+        </span>
+        <a
+          href="tel:1323"
+          class="inline-flex items-center gap-1 rounded-full bg-rose-600 hover:bg-rose-700 text-white px-3 py-1 text-xs font-bold shrink-0 transition-colors"
+        >
+          {{ $t('chat.callHotline') }}
+        </a>
+      </div>
+
       <!-- Subbar: View First 5 Answers Collapsible (เมื่อมีคำตอบแล้ว) -->
       <div
         v-if="!showAdviceScreen && sessionAnswers.length > 0"
@@ -1600,6 +1621,8 @@ const newMessageLength = computed(() => Array.from(newMessage.value).length)
 const isMessageTooLong = computed(() => newMessageLength.value > MAX_CHAT_MESSAGE_CHARS)
 const micTruncatedNotice = ref(false)
 let micTruncatedTimer = null
+const sessionHasCrisisOrSevere = ref(false)
+const hasShownSevereModalInSession = ref(false)
 
 // Web Speech API - Voice to Text
 const isRecording = ref(false)
@@ -1979,6 +2002,9 @@ const loadSessionById = async (sessionId) => {
     currentSessionId.value = data.session.id
     currentTopic.value = data.session.topic
     isCompleted.value = data.session.status === 'COMPLETED'
+    const isPrevSevere = data.session.overallMood === 'SEVERE'
+    sessionHasCrisisOrSevere.value = isPrevSevere
+    hasShownSevereModalInSession.value = isPrevSevere
     applyScaleResult(data.result || null)
     summaryDetail.value = buildEnrichedSummary(data.session.summaryDetail || null, data.result || null)
     feedbackRating.value = data.session.feedbackRating || null
@@ -2066,6 +2092,8 @@ const createNewSessionWithTopic = async (topicKey) => {
     currentSessionId.value = data.session.id
     currentTopic.value = data.session.topic
     isCompleted.value = false
+    sessionHasCrisisOrSevere.value = false
+    hasShownSevereModalInSession.value = false
     summaryDetail.value = null
     feedbackRating.value = null
     feedbackSubmitted.value = false
@@ -2194,8 +2222,16 @@ const sendMessage = async (overrideText = null, optionScore = null) => {
       currentPhase.value = data.phase || 'FREE_CHAT'
       currentQuestion.value = data.nextQuestion || null
 
-      if (data.severity_level === 'SEVERE') {
+      if (data.crisis === true) {
+        sessionHasCrisisOrSevere.value = true
+        hasShownSevereModalInSession.value = true
         isEmergency.value = true
+      } else if (data.severity_level === 'SEVERE') {
+        sessionHasCrisisOrSevere.value = true
+        if (!hasShownSevereModalInSession.value) {
+          hasShownSevereModalInSession.value = true
+          isEmergency.value = true
+        }
       }
     }
 
