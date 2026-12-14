@@ -25,6 +25,11 @@ import {
   scoreDass21FromAnswers,
   scorePhqAFromAnswers,
 } from "../services/assessmentAccessService";
+import {
+  createHandoffCode,
+  HANDOFF_TTL_SEC,
+  redeemHandoffCode,
+} from "../services/loginHandoffService";
 
 if (!process.env.JWT_SECRET) {
   throw new Error("Missing JWT_SECRET environment variable");
@@ -167,6 +172,46 @@ export const register = async (req: Request, res: Response): Promise<void> => {
   }
 };
 
+const buildLoginPayload = (
+  user: {
+    id: number;
+    username: string;
+    email: string;
+    role: string;
+    avatarUrl?: string | null;
+  },
+  message: string = "เข้าสู่ระบบสำเร็จ"
+) => {
+  // สร้าง Token ส่งกลับไปให้ Client ใช้ยืนยันตัวตนในครั้งถัดไป
+  const token = jwt.sign(
+    { userId: user.id, role: user.role },
+    JWT_SECRET,
+    { expiresIn: ACCESS_TOKEN_EXPIRES_IN }
+  );
+
+  // สร้าง Refresh Token
+  const refreshToken = jwt.sign(
+    { userId: user.id, role: user.role },
+    process.env.REFRESH_TOKEN_SECRET || JWT_SECRET,
+    { expiresIn: "7d" } // Refresh token is long-lived
+  );
+
+  return {
+    message,
+    token,
+    refreshToken,
+    user: {
+      id: user.id,
+      name: user.username,
+      username: user.username,
+      email: user.email,
+      role: user.role,
+      avatar: user.avatarUrl || "avatar_dog",
+      avatarUrl: user.avatarUrl || "avatar_dog",
+    },
+  };
+};
+
 export const login = async (req: Request, res: Response): Promise<void> => {
   try {
     const { email, password } = req.body;
@@ -183,37 +228,47 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    // สร้าง Token ส่งกลับไปให้ Client ใช้ยืนยันตัวตนในครั้งถัดไป
-    const token = jwt.sign(
-      { userId: user.id, role: user.role },
-      JWT_SECRET,
-      { expiresIn: ACCESS_TOKEN_EXPIRES_IN }
-    );
-
-    // สร้าง Refresh Token
-    const refreshToken = jwt.sign(
-      { userId: user.id, role: user.role },
-      process.env.REFRESH_TOKEN_SECRET || JWT_SECRET,
-      { expiresIn: "7d" } // Refresh token is long-lived
-    );
-
-    // 👇 เพิ่มการส่งก้อนข้อมูล user และ role กลับไปให้หน้าบ้าน (จาก commit d7fe903)
-    res.status(200).json({
-      message: "เข้าสู่ระบบสำเร็จ", 
-      token, 
-      refreshToken,
-      user: {
-        id: user.id,
-        name: user.username,
-        username: user.username,
-        email: user.email,
-        role: user.role,
-        avatar: user.avatarUrl || "avatar_dog",
-        avatarUrl: user.avatarUrl || "avatar_dog"
-      }
-    });
+    res.status(200).json(buildLoginPayload(user));
   } catch (error) {
     res.status(500).json({ error: "เซิร์ฟเวอร์ขัดข้อง", details: error });
+  }
+};
+
+// POST /api/auth/handoff — สร้างรหัสส่งต่อชั่วคราวแบบใช้ครั้งเดียว (อายุ 120 วินาที) สำหรับเปิดหน้าแชทใน Edge
+export const createAuthHandoff = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = Number(req.user?.userId);
+    if (!Number.isInteger(userId) || userId <= 0) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
+    const code = createHandoffCode(userId);
+    res.status(200).json({ code, expiresInSec: HANDOFF_TTL_SEC });
+  } catch {
+    res.status(500).json({ error: "เซิร์ฟเวอร์ขัดข้อง" });
+  }
+};
+
+// POST /api/auth/handoff/redeem — แลกรหัสส่งต่อเป็น session เดิม (ใช้ได้ครั้งเดียว)
+export const redeemAuthHandoff = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const rawCode = typeof req.body?.code === "string" ? req.body.code.trim() : "";
+    const userId = redeemHandoffCode(rawCode);
+    if (!userId) {
+      res.status(400).json({ error: "HANDOFF_INVALID" });
+      return;
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      res.status(400).json({ error: "HANDOFF_INVALID" });
+      return;
+    }
+
+    res.status(200).json(buildLoginPayload(user, "HANDOFF_OK"));
+  } catch {
+    res.status(500).json({ error: "เซิร์ฟเวอร์ขัดข้อง" });
   }
 };
 

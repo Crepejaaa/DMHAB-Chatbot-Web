@@ -12,7 +12,9 @@ import {
   updateProfile,
   changePassword,
   forgotPassword,
-  resetPassword
+  resetPassword,
+  createAuthHandoff,
+  redeemAuthHandoff
 } from "../controllers/authController";
 import { verifyAdmin, verifyToken } from "../middlewares/authMiddleware";
 import {
@@ -27,6 +29,8 @@ const router = Router();
 router.post("/register", registerLimiter, register);
 router.post("/login", loginLimiter, login);
 router.post("/refresh", refresh);
+router.post("/auth/handoff", verifyToken, authLimiter, createAuthHandoff);
+router.post("/auth/handoff/redeem", authLimiter, redeemAuthHandoff);
 router.post("/auth/forgot-password", authLimiter, forgotPassword);
 router.post("/forgot-password", authLimiter, forgotPassword);
 router.post("/auth/reset-password", authLimiter, resetPassword);
