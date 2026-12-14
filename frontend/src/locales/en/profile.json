@@ -24,7 +24,10 @@
     "profileSaved": "Your profile and avatar have been saved",
     "profileUpdateFailed": "Unable to update your profile",
     "registerSuccess": "Registration successful",
-    "registerFailed": "An error occurred during registration"
+    "registerFailed": "An error occurred during registration",
+    "handoff": {
+      "loading": "Taking you to the chat..."
+    }
   },
   "app": {
     "adminDenied": "You do not have permission to access the admin page"

@@ -72,3 +72,36 @@ export const chatLimiter = rateLimit({
   },
   statusCode: 429,
 });
+
+export const handoffCreateRateLimitKey = chatRateLimitKey;
+
+export const handoffRedeemRateLimitKey = (req: Request): string =>
+  `handoff:${ipKeyGenerator(req.ip || "")}`;
+
+// 5. Rate limiter สำหรับสร้างรหัสส่งต่อ Edge (30 ครั้ง / 15 นาที ต่อ user:<userId>)
+// แยกจาก authLimiter เพื่อไม่ให้การขอรหัสใหม่ทุก 110 วินาทีไปนับรวมกับ forgot/reset/change-password
+export const handoffCreateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 นาที
+  max: 30,
+  keyGenerator: handoffCreateRateLimitKey,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: "HANDOFF_RATE_LIMITED",
+  },
+  statusCode: 429,
+});
+
+// 6. Rate limiter สำหรับแลกรหัสส่งต่อ Edge (60 ครั้ง / 15 นาที ต่อ handoff:<ip>)
+// แยกจาก authLimiter เพื่อไม่ให้ผู้ใช้ในเครือข่าย Wi-Fi เดียวกันบล็อกการลืมรหัสผ่านของคนอื่น
+export const handoffRedeemLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 นาที
+  max: 60,
+  keyGenerator: handoffRedeemRateLimitKey,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: "HANDOFF_RATE_LIMITED",
+  },
+  statusCode: 429,
+});

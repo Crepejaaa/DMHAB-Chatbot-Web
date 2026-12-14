@@ -105,10 +105,27 @@
             <p :class="['text-xs leading-relaxed', isDarkMode ? 'text-slate-200' : 'text-slate-700']">
               {{ t('chat.ttsGuide.windowsNonEdgeBody') }}
             </p>
+            <div class="space-y-1.5">
+              <a
+                v-if="ttsEdgeLaunchUrl"
+                :href="ttsEdgeLaunchUrl"
+                class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0D9488] px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#045F54] transition-colors cursor-pointer"
+              >
+                <span>{{ t('chat.ttsGuide.openInEdgeBtn') }}</span>
+              </a>
+              <p :class="['text-[11px] leading-relaxed', isDarkMode ? 'text-slate-300' : 'text-slate-600']">
+                {{ t('chat.ttsGuide.openInEdgeHint') }}
+              </p>
+            </div>
             <button
               type="button"
               @click="copyCurrentPageLink"
-              class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0D9488] px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#045F54] transition-colors cursor-pointer"
+              :class="[
+                'inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer',
+                isDarkMode
+                  ? 'bg-transparent border-teal-300 text-teal-300 hover:bg-teal-950/50'
+                  : 'bg-white border-[#0D9488] text-[#0D9488] hover:bg-teal-50'
+              ]"
             >
               <span>{{ ttsCopySuccess ? t('chat.ttsGuide.copyLinkSuccess') : t('chat.ttsGuide.copyLinkBtn') }}</span>
             </button>
@@ -1821,7 +1838,10 @@ const ttsUnavailableNotice = ref(false)
 const ttsGuideMode = ref('unknown')
 const ttsCopySuccess = ref(false)
 const ttsCopyFallbackUrl = ref('')
+const ttsEdgeLaunchUrl = ref('')
 let ttsCopyTimer = null
+let ttsHandoffRefreshTimer = null
+let ttsHandoffSeq = 0
 let speakRequestSeq = 0
 let cancelPendingVoiceWait = null
 
@@ -1853,10 +1873,42 @@ const detectTtsGuideMode = () => {
   return 'unknown'
 }
 
+const clearTtsHandoffTimer = () => {
+  if (ttsHandoffRefreshTimer) {
+    clearTimeout(ttsHandoffRefreshTimer)
+    ttsHandoffRefreshTimer = null
+  }
+}
+
+const refreshTtsEdgeHandoffUrl = async () => {
+  if (ttsGuideMode.value !== 'windows_non_edge' || !ttsUnavailableNotice.value) return
+  const seq = ++ttsHandoffSeq
+  clearTtsHandoffTimer()
+  try {
+    const res = await axios.post('/api/auth/handoff')
+    const code = typeof res.data?.code === 'string' ? res.data.code.trim() : ''
+    if (!code || seq !== ttsHandoffSeq || !ttsUnavailableNotice.value || ttsGuideMode.value !== 'windows_non_edge') {
+      return
+    }
+    const targetPath = window.location.pathname + window.location.search
+    ttsEdgeLaunchUrl.value =
+      'microsoft-edge:' +
+      `${window.location.origin}/auth/handoff#code=${encodeURIComponent(code)}&redirect=${encodeURIComponent(targetPath)}`
+    ttsHandoffRefreshTimer = setTimeout(() => {
+      refreshTtsEdgeHandoffUrl()
+    }, 110_000)
+  } catch {
+    // คงลิงก์สำรองเดิมไว้หากขอรหัสส่งต่อไม่สำเร็จ
+  }
+}
+
 const closeTtsGuide = () => {
+  ttsHandoffSeq += 1
+  clearTtsHandoffTimer()
   ttsUnavailableNotice.value = false
   ttsCopySuccess.value = false
   ttsCopyFallbackUrl.value = ''
+  ttsEdgeLaunchUrl.value = ''
 }
 
 const copyCurrentPageLink = async () => {
@@ -1960,9 +2012,13 @@ const speakWithBrowserVoice = async (text, index) => {
       // เครื่องผู้ใช้ไม่มีเสียงไทยติดตั้ง — แสดงแผงแนะนำตามระบบ/เบราว์เซอร์แทนการอ่านด้วยเสียงอังกฤษ
       playingMessageIndex.value = null
       ttsGuideMode.value = detectTtsGuideMode()
+      ttsEdgeLaunchUrl.value = 'microsoft-edge:' + window.location.href
       ttsCopySuccess.value = false
       ttsCopyFallbackUrl.value = ''
       ttsUnavailableNotice.value = true
+      if (ttsGuideMode.value === 'windows_non_edge') {
+        refreshTtsEdgeHandoffUrl()
+      }
       return
     }
   } else {
@@ -1998,6 +2054,7 @@ onUnmounted(() => {
   if (recognition && isRecording.value) recognition.stop()
   if (thankYouTimer) clearTimeout(thankYouTimer)
   if (ttsCopyTimer) clearTimeout(ttsCopyTimer)
+  clearTtsHandoffTimer()
   if (micTruncatedTimer) clearTimeout(micTruncatedTimer)
   if (rateLimitInterval) clearInterval(rateLimitInterval)
 })

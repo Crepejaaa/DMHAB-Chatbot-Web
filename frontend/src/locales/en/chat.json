@@ -33,6 +33,8 @@
       "subtitle": "Install a Thai voice using the steps for your system so Nong Mook can read Thai messages aloud.",
       "windowsNonEdgeTitle": "Open in Microsoft Edge for Thai voice",
       "windowsNonEdgeBody": "This browser cannot read Thai aloud on Windows yet. Open this page in Microsoft Edge and press the speaker button again.",
+      "openInEdgeBtn": "Open this page in Microsoft Edge",
+      "openInEdgeHint": "Chrome will ask first. Choose \"Open Microsoft Edge\".",
       "copyLinkBtn": "Copy this page link",
       "copyLinkSuccess": "Link copied",
       "copyLinkManualHint": "Couldn't copy automatically. Please select and copy the link below:",
