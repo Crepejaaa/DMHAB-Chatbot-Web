@@ -77,6 +77,27 @@ export const useAuthStore = defineStore('auth', {
         };
       }
     },
+    applySession(data) {
+      if (!data?.token) return false;
+      this.token = data.token;
+      const refreshToken = data.refreshToken;
+      if (refreshToken) {
+        localStorage.setItem('refreshToken', refreshToken);
+      }
+      const incomingUser = data.user || {};
+      const email = incomingUser.email || '';
+      this.user = {
+        email,
+        name: incomingUser.name || incomingUser.username || (email ? email.split('@')[0] : ''),
+        ...incomingUser,
+      };
+      localStorage.setItem('token', this.token);
+      localStorage.setItem('user', JSON.stringify(this.user));
+      if (incomingUser.role) {
+        localStorage.setItem('userRole', incomingUser.role);
+      }
+      return true;
+    },
     async updateUserProfile(profile = {}) {
       const selectedAvatar =
         typeof profile.avatar === 'string' && profile.avatar.trim()

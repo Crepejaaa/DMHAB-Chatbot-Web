@@ -1840,6 +1840,8 @@ const ttsCopySuccess = ref(false)
 const ttsCopyFallbackUrl = ref('')
 const ttsEdgeLaunchUrl = ref('')
 let ttsCopyTimer = null
+let ttsHandoffRefreshTimer = null
+let ttsHandoffSeq = 0
 let speakRequestSeq = 0
 let cancelPendingVoiceWait = null
 
@@ -1871,7 +1873,38 @@ const detectTtsGuideMode = () => {
   return 'unknown'
 }
 
+const clearTtsHandoffTimer = () => {
+  if (ttsHandoffRefreshTimer) {
+    clearTimeout(ttsHandoffRefreshTimer)
+    ttsHandoffRefreshTimer = null
+  }
+}
+
+const refreshTtsEdgeHandoffUrl = async () => {
+  if (ttsGuideMode.value !== 'windows_non_edge' || !ttsUnavailableNotice.value) return
+  const seq = ++ttsHandoffSeq
+  clearTtsHandoffTimer()
+  try {
+    const res = await axios.post('/api/auth/handoff')
+    const code = typeof res.data?.code === 'string' ? res.data.code.trim() : ''
+    if (!code || seq !== ttsHandoffSeq || !ttsUnavailableNotice.value || ttsGuideMode.value !== 'windows_non_edge') {
+      return
+    }
+    const targetPath = window.location.pathname + window.location.search
+    ttsEdgeLaunchUrl.value =
+      'microsoft-edge:' +
+      `${window.location.origin}/auth/handoff#code=${encodeURIComponent(code)}&redirect=${encodeURIComponent(targetPath)}`
+    ttsHandoffRefreshTimer = setTimeout(() => {
+      refreshTtsEdgeHandoffUrl()
+    }, 110_000)
+  } catch {
+    // คงลิงก์สำรองเดิมไว้หากขอรหัสส่งต่อไม่สำเร็จ
+  }
+}
+
 const closeTtsGuide = () => {
+  ttsHandoffSeq += 1
+  clearTtsHandoffTimer()
   ttsUnavailableNotice.value = false
   ttsCopySuccess.value = false
   ttsCopyFallbackUrl.value = ''
@@ -1983,6 +2016,9 @@ const speakWithBrowserVoice = async (text, index) => {
       ttsCopySuccess.value = false
       ttsCopyFallbackUrl.value = ''
       ttsUnavailableNotice.value = true
+      if (ttsGuideMode.value === 'windows_non_edge') {
+        refreshTtsEdgeHandoffUrl()
+      }
       return
     }
   } else {
@@ -2018,6 +2054,7 @@ onUnmounted(() => {
   if (recognition && isRecording.value) recognition.stop()
   if (thankYouTimer) clearTimeout(thankYouTimer)
   if (ttsCopyTimer) clearTimeout(ttsCopyTimer)
+  clearTtsHandoffTimer()
   if (micTruncatedTimer) clearTimeout(micTruncatedTimer)
   if (rateLimitInterval) clearInterval(rateLimitInterval)
 })
