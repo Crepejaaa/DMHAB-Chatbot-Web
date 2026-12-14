@@ -19,6 +19,8 @@ import {
 import { verifyAdmin, verifyToken } from "../middlewares/authMiddleware";
 import {
   authLimiter,
+  handoffCreateLimiter,
+  handoffRedeemLimiter,
   loginLimiter,
   registerLimiter,
 } from "../middlewares/rateLimitMiddleware";
@@ -29,8 +31,8 @@ const router = Router();
 router.post("/register", registerLimiter, register);
 router.post("/login", loginLimiter, login);
 router.post("/refresh", refresh);
-router.post("/auth/handoff", verifyToken, authLimiter, createAuthHandoff);
-router.post("/auth/handoff/redeem", authLimiter, redeemAuthHandoff);
+router.post("/auth/handoff", verifyToken, handoffCreateLimiter, createAuthHandoff);
+router.post("/auth/handoff/redeem", handoffRedeemLimiter, redeemAuthHandoff);
 router.post("/auth/forgot-password", authLimiter, forgotPassword);
 router.post("/forgot-password", authLimiter, forgotPassword);
 router.post("/auth/reset-password", authLimiter, resetPassword);
