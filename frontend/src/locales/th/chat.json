@@ -33,6 +33,8 @@
       "subtitle": "ติดตั้งเสียงภาษาไทยตามขั้นตอนของระบบที่คุณใช้งาน เพื่อให้น้องมุกอ่านข้อความเป็นเสียงภาษาไทยได้",
       "windowsNonEdgeTitle": "เปิดด้วย Microsoft Edge เพื่อฟังเสียงภาษาไทย",
       "windowsNonEdgeBody": "เบราว์เซอร์นี้ยังอ่านภาษาไทยบน Windows ไม่ได้ เปิดเว็บนี้ด้วย Microsoft Edge แล้วกดปุ่มลำโพงอีกครั้ง",
+      "openInEdgeBtn": "เปิดหน้านี้ใน Microsoft Edge",
+      "openInEdgeHint": "Chrome จะถามก่อน ให้กด \"เปิด Microsoft Edge\" · ใน Edge อาจต้องเข้าสู่ระบบอีกครั้ง",
       "copyLinkBtn": "คัดลอกลิงก์หน้านี้",
       "copyLinkSuccess": "คัดลอกลิงก์แล้ว",
       "copyLinkManualHint": "คัดลอกอัตโนมัติไม่ได้ กรุณาคัดลอกลิงก์ด้านล่างเอง:",
