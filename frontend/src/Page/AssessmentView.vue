@@ -104,7 +104,38 @@
           <p class="text-sm text-[#64748B] leading-relaxed">{{ $t('assessment.dassInstruction') }}</p>
         </div>
 
-        <div class="overflow-x-auto px-4 sm:px-8 pb-8">
+        <!-- มือถือ (< 768px): ทีละข้อ ตัวเลือกเรียงลงมา -->
+        <ol class="md:hidden px-5 pb-6">
+          <li v-for="(q, idx) in dassQuestions" :key="q.id" class="py-5 border-t border-gray-200 first:border-t-0">
+            <p :id="`${q.id}-label`" class="text-base font-semibold text-[#1E293B] leading-relaxed mb-3">{{ idx + 1 }}. {{ q.text }}</p>
+            <div role="radiogroup" :aria-labelledby="`${q.id}-label`" class="space-y-2">
+              <button
+                v-for="opt in dassOptions"
+                :key="opt.value"
+                type="button"
+                role="radio"
+                :aria-checked="answers[q.id] === opt.value"
+                @click="answers[q.id] = opt.value"
+                :class="[
+                  'w-full min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-lg border text-left text-sm leading-relaxed text-[#1E293B]',
+                  answers[q.id] === opt.value ? 'border-[#0D9488] bg-[#0D9488]/15 font-semibold' : 'border-gray-200 bg-white'
+                ]"
+              >
+                <span
+                  aria-hidden="true"
+                  :class="[
+                    'w-5 h-5 shrink-0 rounded-full border-2',
+                    answers[q.id] === opt.value ? 'border-[#0D9488] bg-[#0D9488]' : 'border-slate-300'
+                  ]"
+                ></span>
+                <span>{{ opt.label }}</span>
+              </button>
+            </div>
+          </li>
+        </ol>
+
+        <!-- จอ 768px ขึ้นไป: ตารางเดิม -->
+        <div class="hidden md:block overflow-x-auto px-4 sm:px-8 pb-8">
           <table class="w-full text-sm border-collapse min-w-[640px]">
             <thead>
               <tr class="bg-[#0D9488]/15">
