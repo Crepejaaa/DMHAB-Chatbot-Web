@@ -31,6 +31,7 @@
           <span class="text-xs font-semibold text-white">{{ $t('nav.darkMode') }}</span>
           <button
             @click="isDarkMode = !isDarkMode"
+            :aria-label="$t('profileMenu.toggleDarkMode')"
             :class="isDarkMode ? 'bg-white' : 'bg-black/20'"
             class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-200 focus:outline-none border border-white/30"
           >

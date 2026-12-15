@@ -3,7 +3,7 @@
   <router-link
     v-if="isAdmin"
     to="/admin"
-    class="hover:text-[#D1FAE5] transition"
+    class="hover:underline underline-offset-4 transition"
     active-class="text-white font-bold underline decoration-2 underline-offset-4"
   >
     {{ $t('nav.admin') }}

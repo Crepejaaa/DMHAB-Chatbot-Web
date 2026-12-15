@@ -4,7 +4,7 @@
     <!-- 1. Navbar (เหมือน HomeView) -->
     <nav class="bg-[#0D9488] text-white border-b border-white/20 px-6 py-3 flex justify-between items-center sticky top-0 z-50">
       <div class="flex items-center gap-3">
-        <router-link to="/services" class="hover:bg-white/20 p-2 rounded-lg transition" :title="$t('serviceDetail.backToServices')">
+        <router-link to="/services" class="hover:bg-white/20 p-2 rounded-lg transition" :title="$t('serviceDetail.backToServices')" :aria-label="$t('serviceDetail.backToServices')">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
@@ -32,6 +32,7 @@
           <span class="text-xs font-semibold text-white">{{ $t('nav.darkMode') }}</span>
           <button
             @click="isDarkMode = !isDarkMode"
+            :aria-label="$t('profileMenu.toggleDarkMode')"
             :class="isDarkMode ? 'bg-white' : 'bg-black/20'"
             class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-200 focus:outline-none border border-white/30"
           >

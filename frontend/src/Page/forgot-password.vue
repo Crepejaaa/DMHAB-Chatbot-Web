@@ -9,7 +9,7 @@
         
         <!-- ฝั่งซ้าย: ปุ่ม Back (ย้อนกลับไปหน้า Home) -->
         <div class="flex items-center gap-4">
-          <router-link to="/" class="hover:bg-white/20 p-2 rounded-lg transition" :title="$t('forgotPassword.backHome')">
+          <router-link to="/" class="hover:bg-white/20 p-2 rounded-lg transition" :title="$t('forgotPassword.backHome')" :aria-label="$t('forgotPassword.backHome')">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>

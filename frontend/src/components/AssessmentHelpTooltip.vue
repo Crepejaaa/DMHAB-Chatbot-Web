@@ -208,7 +208,7 @@ onUnmounted(() => {
 
 .modal-fade-enter-active > div,
 .modal-fade-leave-active > div {
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+  transition: transform 0.2s ease-out, opacity 0.2s ease-out;
 }
 
 .modal-fade-enter-from > div,
