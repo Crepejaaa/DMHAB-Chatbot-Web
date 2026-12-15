@@ -1,23 +1,18 @@
 <template>
-  <div :class="['login-page register-page page-dark-surface min-h-screen flex flex-col font-sans bg-[#FCFBF8] text-[#1E293B]', isDarkMode ? 'dark-mode-page' : '']">
+  <div :class="['login-page register-page page-dark-surface min-h-screen flex flex-col font-sans bg-[#FAF9F5] text-[#1E293B]', isDarkMode ? 'dark-mode-page' : '']">
 
     <!-- Header & Hero Section (ส่วนแถบสีเขียวด้านบน) -->
-    <div class="bg-gradient-to-r from-[#21776A] to-[#349E8D] text-white relative overflow-hidden">
-      <!-- Background decorative line (จำลองเส้นโค้ง) -->
-      <div class="absolute top-0 left-0 w-full h-full opacity-20 pointer-events-none">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
-          <path d="M0,50 Q25,80 50,50 T100,50" fill="none" stroke="white" stroke-width="0.5" />
-        </svg>
-      </div>
+    <div class="bg-[#0D9488] text-white">
   
       <!-- Top Navbar -->
-      <div class="container mx-auto px-6 py-4 flex items-center justify-between relative z-10">
+      <div class="border-b border-white/20">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between">
 
         <!-- ฝั่งซ้าย: ปุ่ม Back (ย้อนกลับ) -->
         <div class="flex items-center gap-4">
           <button 
             @click="$router.back()" 
-            class="hover:bg-white/20 p-2 rounded-full transition text-white" 
+            class="hover:bg-white/20 p-2 rounded-lg transition text-white" 
             :title="$t('register.back')"
           >
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
@@ -34,38 +29,39 @@
         </div>
 
       </div>
+      </div>
 
       <!-- Hero Title -->
-      <div class="container mx-auto px-10 pt-10 pb-28 relative z-10">
-        <div class="border-l-4 border-white pl-4">
+      <div class="container mx-auto px-6 py-10">
+        <div>
           <h1 class="text-3xl font-bold mb-2">{{ $t('register.title') }}</h1>
-          <p class="text-sm text-white/80 italic">{{ $t('register.subtitle') }}</p>
+          <p class="text-sm text-white">{{ $t('register.subtitle') }}</p>
         </div>
       </div>
     </div>
 
     <!-- Form Section -->
-    <main class="flex-1 container mx-auto px-4 -mt-20 relative z-20 pb-16 flex justify-center">
-      <div class="bg-white rounded-[2rem] shadow-xl w-full max-w-lg pt-16 pb-10 px-8 sm:px-12 relative">
+    <main class="flex-1 container mx-auto px-4 pt-20 pb-16 flex justify-center">
+      <div class="bg-white border border-gray-200 rounded-2xl w-full max-w-lg pt-16 pb-10 px-8 sm:px-12 relative">
 
         <!-- วงกลมใหญ่ด้านบนสุด แสดงอวตารสัตว์ที่เลือก (แทนไอคอนกล้องเดิม) -->
         <div
-          class="absolute -top-12 left-1/2 transform -translate-x-1/2 w-24 h-24 bg-[#F1F5F9] rounded-full border-4 border-white shadow-md flex items-center justify-center overflow-hidden transition-all duration-300"
+          class="absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24 bg-[#F1F5F9] rounded-full border-4 border-white flex items-center justify-center overflow-hidden transition-all duration-200"
           :title="selectedAvatarObj?.label || $t('register.yourAvatar')"
         >
           <img
             v-if="selectedAvatarObj"
             :src="selectedAvatarObj.src"
             :alt="selectedAvatarObj.label"
-            class="w-full h-full object-cover transition-transform duration-300"
+            class="w-full h-full object-cover transition-transform duration-200"
           />
         </div>
 
-        <h2 class="text-center text-xl font-bold text-gray-800 mb-3">{{ $t('register.title') }}</h2>
+        <h2 class="text-center text-xl font-bold text-[#1E293B] mb-3">{{ $t('register.title') }}</h2>
 
         <!-- พื้นที่เลือก Avatar สัตว์น่ารัก 5 ตัว (Animal Avatar Selector) -->
         <div class="mb-6">
-          <p class="text-center text-xs font-semibold text-gray-500 mb-3">
+          <p class="text-center text-sm font-semibold text-[#64748B] mb-3">
             {{ $t('register.avatarPrompt', { label: selectedAvatarObj?.label }) }}
           </p>
           <div class="flex items-center justify-center gap-3 sm:gap-4">
@@ -79,8 +75,8 @@
               :class="[
                 'relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden transition-all duration-200 cursor-pointer focus:outline-none',
                 form.avatar === item.id
-                  ? 'ring-4 ring-[#29CBAE] ring-offset-2 scale-110 shadow-md'
-                  : 'opacity-75 hover:opacity-100 hover:scale-105 ring-1 ring-gray-200'
+                  ? 'ring-4 ring-[#0D9488] ring-offset-2 scale-110'
+                  : 'opacity-75 hover:opacity-100 ring-1 ring-gray-200'
               ]"
             >
               <img :src="item.src" :alt="item.label" class="w-full h-full object-cover" />
@@ -91,21 +87,21 @@
         <form @submit.prevent="handleRegister" class="space-y-4">
           <!-- Name -->
           <div>
-            <label class="block text-sm font-bold text-gray-700 mb-1">{{ $t('register.name') }}</label>
+            <label class="block text-sm font-bold text-[#1E293B] mb-1">{{ $t('register.name') }}</label>
             <input v-model="form.name" type="text" :placeholder="$t('register.namePlaceholder')" required
-              class="login-field register-field w-full rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#349E8D] outline-none placeholder-gray-400" />
+              class="login-field register-field w-full rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-[#0D9488] outline-none placeholder-gray-400" />
           </div>
 
           <!-- Email -->
           <div>
-            <label class="block text-sm font-bold text-gray-700 mb-1">{{ $t('register.email') }}</label>
+            <label class="block text-sm font-bold text-[#1E293B] mb-1">{{ $t('register.email') }}</label>
             <input v-model="form.email" type="email" :placeholder="$t('register.emailPlaceholder')" required
-              class="login-field register-field w-full rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#349E8D] outline-none placeholder-gray-400" />
+              class="login-field register-field w-full rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-[#0D9488] outline-none placeholder-gray-400" />
           </div>
 
           <!-- Password -->
           <div>
-            <label class="block text-sm font-bold text-gray-700 mb-1">{{ $t('register.password') }}</label>
+            <label class="block text-sm font-bold text-[#1E293B] mb-1">{{ $t('register.password') }}</label>
             <div class="relative">
               <input
                 v-model="form.password"
@@ -113,14 +109,14 @@
                 :placeholder="$t('register.passwordPlaceholder')"
                 required
                 minlength="8"
-                class="login-field register-field w-full rounded-xl pl-4 pr-11 py-3 text-sm focus:ring-2 focus:ring-[#349E8D] outline-none placeholder-gray-400"
+                class="login-field register-field w-full rounded-lg pl-4 pr-11 py-3 text-sm focus:ring-2 focus:ring-[#0D9488] outline-none placeholder-gray-400"
               />
               <button
                 type="button"
                 @click="showPassword = !showPassword"
                 :title="showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
                 :aria-label="showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
-                class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-[#21776A] transition-colors cursor-pointer focus:outline-none"
+                class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#64748B] hover:text-[#0D9488] transition-colors cursor-pointer focus:outline-none"
               >
                 <svg v-if="showPassword" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -135,21 +131,21 @@
 
           <!-- Confirm Password -->
           <div>
-            <label class="block text-sm font-bold text-gray-700 mb-1">{{ $t('register.confirmPassword') }}</label>
+            <label class="block text-sm font-bold text-[#1E293B] mb-1">{{ $t('register.confirmPassword') }}</label>
             <div class="relative">
               <input
                 v-model="form.confirmPassword"
                 :type="showConfirmPassword ? 'text' : 'password'"
                 :placeholder="$t('register.confirmPlaceholder')"
                 required
-                class="login-field register-field w-full rounded-xl pl-4 pr-11 py-3 text-sm focus:ring-2 focus:ring-[#349E8D] outline-none placeholder-gray-400"
+                class="login-field register-field w-full rounded-lg pl-4 pr-11 py-3 text-sm focus:ring-2 focus:ring-[#0D9488] outline-none placeholder-gray-400"
               />
               <button
                 type="button"
                 @click="showConfirmPassword = !showConfirmPassword"
                 :title="showConfirmPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
                 :aria-label="showConfirmPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
-                class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-[#21776A] transition-colors cursor-pointer focus:outline-none"
+                class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#64748B] hover:text-[#0D9488] transition-colors cursor-pointer focus:outline-none"
               >
                 <svg v-if="showConfirmPassword" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -174,12 +170,12 @@
               id="terms" 
               :checked="form.acceptTerms" 
               @click.prevent="handleTermsCheckboxClick"
-              class="h-4 w-4 accent-[#0D9488] text-teal-600 focus:ring-teal-500 border-gray-300 rounded transition-all cursor-pointer shrink-0"
+              class="h-4 w-4 accent-[#0D9488] text-[#0D9488] focus:ring-[#0D9488] border-gray-300 rounded transition-all cursor-pointer shrink-0"
             />
             <a
               href="#"
               @click.prevent="openTermsModal"
-              class="text-sm text-[#21776A] hover:text-[#045F54] underline underline-offset-4 decoration-[#349E8D] cursor-pointer font-semibold select-none transition-colors"
+              class="text-sm text-[#0D9488] underline underline-offset-4 decoration-[#0D9488] cursor-pointer font-semibold select-none transition-colors"
             >
               {{ $t('register.acceptTerms') }}
             </a>
@@ -203,10 +199,10 @@
               type="submit"
               :disabled="!recaptchaToken || isLoading"
               :class="[
-                'w-full font-bold py-3.5 px-4 rounded-xl shadow-md transition transform flex items-center justify-center gap-2',
+                'w-full font-bold py-3.5 px-4 rounded-lg transition flex items-center justify-center gap-2',
                 (!recaptchaToken || isLoading)
-                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-60'
-                  : 'bg-[#29CBAE] hover:bg-[#25B89D] text-white active:scale-95 cursor-pointer'
+                  ? 'bg-gray-100 border border-gray-200 text-[#64748B] cursor-not-allowed'
+                  : 'bg-[#0D9488] hover:bg-[#0D9488]/90 text-white cursor-pointer'
               ]"
             >
               <span v-if="isLoading">{{ $t('register.registering') }}</span>
@@ -221,39 +217,37 @@
     <Transition name="terms-modal">
       <div
         v-if="showTermsModal"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-[2px]"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
         @click.self="closeTermsModal"
       >
-        <div class="bg-white rounded-[1.75rem] px-6 pt-7 pb-6 text-left overflow-hidden shadow-2xl w-full max-w-lg border border-gray-100">
+        <div class="bg-white rounded-2xl px-6 pt-7 pb-6 text-left overflow-hidden shadow-2xl w-full max-w-lg border border-gray-200">
           <!-- Icon โล่สีเขียวมิ้นต์ด้านบน -->
-          <div class="mx-auto flex items-center justify-center h-14 w-14 rounded-full bg-[#CCFBF1]">
-            <svg class="h-7 w-7 text-[#0D9488]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg class="mx-auto h-7 w-7 text-[#0D9488]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.033C3.12 6.516 3 7.248 3 8c0 5.525 3.797 10.269 9 11.622 0-.752-.12-1.484-.382-2.016z" />
             </svg>
-          </div>
 
           <!-- หัวข้อ Modal -->
           <div class="mt-4 text-center">
-            <h3 class="text-xl font-extrabold text-[#1E293B]" id="modal-title">
+            <h3 class="text-xl font-bold text-[#1E293B]" id="modal-title">
               {{ $t('register.modal.title') }}
             </h3>
 
             <!-- กล่องเนื้อหาเงื่อนไข (Scrollable) -->
-            <div class="mt-4 text-sm text-gray-600 bg-[#F8FAFC] p-4 rounded-2xl text-left border border-gray-200 max-h-64 overflow-y-auto space-y-3 leading-relaxed">
+            <div class="mt-4 text-sm text-[#64748B] bg-[#F8FAFC] p-4 rounded-lg text-left border border-gray-200 max-h-64 overflow-y-auto space-y-3 leading-relaxed">
               <p class="font-bold text-[#1E293B]">{{ $t('register.modal.intro') }}</p>
-              <p class="font-medium text-gray-700">{{ $t('register.modal.privacyHeading') }}</p>
-              <ul class="list-disc list-inside text-xs sm:text-sm space-y-1.5 text-gray-600 pl-1">
+              <p class="font-medium text-[#1E293B]">{{ $t('register.modal.privacyHeading') }}</p>
+              <ul class="list-disc list-inside text-sm space-y-1.5 text-[#64748B] pl-1">
                 <li>{{ $t('register.modal.privacy1') }}</li>
                 <li>{{ $t('register.modal.privacy2') }}</li>
                 <li>{{ $t('register.modal.privacy3') }}</li>
               </ul>
-              <p class="font-bold text-rose-600 bg-rose-50 p-3 rounded-xl border border-rose-200 text-xs sm:text-sm leading-relaxed">
+              <p class="font-bold text-rose-600 bg-rose-50 p-3 rounded-lg border border-rose-200 text-sm leading-relaxed">
                 {{ $t('register.modal.disclaimer') }}
               </p>
-              <p class="text-xs sm:text-sm text-gray-700">
+              <p class="text-sm text-[#1E293B]">
                 {{ $t('register.modal.emergency') }}
               </p>
             </div>
@@ -263,14 +257,14 @@
           <div class="mt-6 grid grid-cols-2 gap-3">
             <button 
               type="button" 
-              class="w-full inline-flex justify-center items-center rounded-full border border-gray-300 shadow-xs px-5 py-2.5 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0D9488] cursor-pointer transition"
+              class="w-full inline-flex justify-center items-center rounded-lg border border-gray-300 px-5 py-2.5 bg-white text-sm font-semibold text-[#1E293B] hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0D9488] cursor-pointer transition"
               @click="closeTermsModal"
             >
               {{ $t('register.modal.close') }}
             </button>
             <button 
               type="button" 
-              class="w-full inline-flex justify-center items-center rounded-full border border-transparent shadow-sm px-5 py-2.5 bg-[#0D9488] hover:bg-[#045F54] text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0D9488] cursor-pointer transition"
+              class="w-full inline-flex justify-center items-center rounded-lg border border-transparent px-5 py-2.5 bg-[#0D9488] hover:bg-[#0D9488]/90 text-base font-semibold text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0D9488] cursor-pointer transition"
               @click="acceptAndClose"
             >
               {{ $t('register.modal.accept') }}
@@ -281,7 +275,7 @@
     </Transition>
 
     <!-- Footer -->
-    <footer class="bg-gradient-to-r from-[#21776A] to-[#349E8D] text-white py-10 text-sm">
+    <footer class="bg-[#0D9488] text-white py-10 text-sm">
       <div class="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
         <div>
           <!-- โลโก้ Footer -->
@@ -291,28 +285,28 @@
             </div>
             <span class="font-bold text-lg">{{ $t('common.brand') }}</span>
           </div>
-          <p class="text-white/70 text-xs leading-relaxed">{{ $t('common.footerDesc') }}</p>
+          <p class="text-white text-sm leading-relaxed">{{ $t('common.footerDesc') }}</p>
         </div>
         <div>
           <h4 class="font-bold mb-4">{{ $t('common.footerServices') }}</h4>
-          <ul class="space-y-2 text-white/80 text-xs">
-            <li><a href="#" class="hover:text-white">{{ $t('common.footerCheckin') }}</a></li>
-            <li><a href="#" class="hover:text-white">{{ $t('common.footerService2') }}</a></li>
-            <li><router-link to="/blog" class="hover:text-white">{{ $t('common.footerService3') }}</router-link></li>
+          <ul class="space-y-2 text-white text-sm">
+            <li><a href="#" class="hover:underline">{{ $t('common.footerCheckin') }}</a></li>
+            <li><a href="#" class="hover:underline">{{ $t('common.footerService2') }}</a></li>
+            <li><router-link to="/blog" class="hover:underline">{{ $t('common.footerService3') }}</router-link></li>
           </ul>
         </div>
         <div>
           <h4 class="font-bold mb-4">{{ $t('common.footerContact') }}</h4>
-          <ul class="space-y-2 text-white/80 text-xs">
+          <ul class="space-y-2 text-white text-sm">
             <li class="flex items-center gap-2"><Mail :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> PhuenJaiZone@gmail.com</li>
           </ul>
         </div>
         <div>
           <h4 class="font-bold mb-4">{{ $t('common.footerHotline') }}</h4>
-          <p class="text-white/80 text-xs">{{ $t('blog.footer.hotlineLine') }}</p>
+          <p class="text-white text-sm">{{ $t('blog.footer.hotlineLine') }}</p>
         </div>
       </div>
-      <div class="container mx-auto px-6 mt-8 pt-6 border-t border-white/20 text-center text-white/60 text-xs">
+      <div class="container mx-auto px-6 mt-8 pt-6 border-t border-white/20 text-center text-white text-sm">
         <p>{{ $t('blog.footer.rightsAuth') }}</p>
       </div>
     </footer>

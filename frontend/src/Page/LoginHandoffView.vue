@@ -1,18 +1,18 @@
 <template>
   <div
     :class="[
-      'min-h-screen flex items-center justify-center px-4 transition-colors duration-300',
-      isDarkMode ? 'bg-[#0F172A] text-slate-100' : 'bg-[#F8FAFC] text-slate-800'
+      'min-h-screen flex items-center justify-center px-4 transition-colors duration-200',
+      isDarkMode ? 'bg-[#0F172A] text-slate-100' : 'bg-[#F8FAFC] text-[#1E293B]'
     ]"
   >
     <div
       :class="[
-        'w-full max-w-sm rounded-2xl border p-8 text-center shadow-sm space-y-4',
-        isDarkMode ? 'bg-[#1E293B] border-slate-700' : 'bg-white border-slate-200'
+        'w-full max-w-sm rounded-2xl border p-8 text-center space-y-4',
+        isDarkMode ? 'bg-[#1E293B] border-slate-700' : 'bg-white border-gray-200'
       ]"
     >
       <div class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#0D9488]/25 border-t-[#0D9488]"></div>
-      <p :class="['text-sm font-medium', isDarkMode ? 'text-slate-200' : 'text-slate-700']">
+      <p :class="['text-sm font-medium', isDarkMode ? 'text-slate-200' : 'text-[#1E293B]']">
         {{ $t('auth.handoff.loading') }}
       </p>
     </div>

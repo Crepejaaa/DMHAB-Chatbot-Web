@@ -1,23 +1,17 @@
 <template>
-  <div :class="['login-page page-dark-surface min-h-screen flex flex-col font-sans bg-[#FCFBF8] text-[#1E293B]', isDarkMode ? 'dark-mode-page' : '']">
+  <div :class="['login-page page-dark-surface min-h-screen flex flex-col font-sans bg-[#FAF9F5] text-[#1E293B]', isDarkMode ? 'dark-mode-page' : '']">
     
     <!-- Header & Hero Section (ส่วนแถบสีเขียวด้านบน) -->
-    <div class="bg-gradient-to-r from-[#21776A] to-[#349E8D] text-white relative overflow-hidden">
-      <!-- Background decorative line (จำลองเส้นโค้ง) -->
-      <div class="absolute top-0 left-0 w-full h-full opacity-20 pointer-events-none">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
-          <path d="M0,50 Q25,80 50,50 T100,50" fill="none" stroke="white" stroke-width="0.5"/>
-        </svg>
-      </div>
-
+    <div class="bg-[#0D9488] text-white">
       <!-- Top Navbar (ปรับให้ตรงกับ Register) -->
-      <div class="container mx-auto px-6 py-4 flex items-center justify-between relative z-10">
+      <div class="border-b border-white/20">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between">
         
         <!-- ฝั่งซ้าย: ปุ่ม Back (ย้อนกลับ) -->
         <div class="flex items-center gap-4">
           <button 
             @click="$router.back()" 
-            class="hover:bg-white/20 p-2 rounded-full transition text-white" 
+            class="hover:bg-white/20 p-2 rounded-lg transition text-white" 
             :title="$t('login.back')"
           >
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -32,54 +26,48 @@
             <span class="text-xl font-bold tracking-wide text-white">{{ $t('common.brand') }}</span>
         </div>
       </div>
+      </div>
 
       <!-- Hero Title -->
-      <div class="container mx-auto px-10 pt-10 pb-28 relative z-10">
-        <div class="border-l-4 border-white pl-4">
+      <div class="container mx-auto px-6 py-10">
+        <div>
           <h1 class="text-3xl font-bold mb-2">{{ $t('login.title') }}</h1>
-          <p class="text-sm text-white/80 italic">{{ $t('login.subtitle') }}</p>
+          <p class="text-sm text-white">{{ $t('login.subtitle') }}</p>
         </div>
       </div>
     </div>
 
     <!-- Form Section -->
-    <main class="flex-1 container mx-auto px-4 -mt-20 relative z-20 pb-16 flex justify-center">
-      <div class="bg-white rounded-[2rem] shadow-xl w-full max-w-lg pt-14 pb-10 px-8 sm:px-12 relative">
+    <main class="flex-1 container mx-auto px-4 pt-10 pb-16 flex justify-center">
+      <div class="bg-white border border-gray-200 rounded-2xl w-full max-w-lg py-10 px-8 sm:px-12 relative">
         
-        <!-- รูปโปรไฟล์ผู้ใช้ (ไอคอนคน ด้านบนกึ่งกลางฟอร์ม) -->
-        <div class="absolute -top-10 left-1/2 transform -translate-x-1/2 w-20 h-20 bg-[#F1F5F9] rounded-full border-4 border-white shadow-sm flex items-center justify-center">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-[#349E8D]" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
-          </svg>
-        </div>
-
-        <h2 class="text-center text-xl font-bold text-gray-800 mb-8">{{ $t('login.cardTitle') }}</h2>
+        <h2 class="text-center text-xl font-bold text-[#1E293B] mb-8">{{ $t('login.cardTitle') }}</h2>
 
         <form @submit.prevent="handleLogin" class="space-y-5">
           <!-- Email -->
           <div>
-            <label class="block text-sm font-bold text-gray-700 mb-1">{{ $t('login.email') }}</label>
+            <label class="block text-sm font-bold text-[#1E293B] mb-1">{{ $t('login.email') }}</label>
             <input v-model="form.email" type="email" :placeholder="$t('login.emailPlaceholder')" required
-              class="login-field w-full bg-[#F1F5F9] border-none rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#349E8D] outline-none placeholder-gray-400" />
+              class="login-field w-full bg-[#F1F5F9] border border-gray-200 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-[#0D9488] outline-none placeholder-gray-400" />
           </div>
 
           <!-- Password -->
           <div>
-            <label class="block text-sm font-bold text-gray-700 mb-1">{{ $t('login.password') }}</label>
+            <label class="block text-sm font-bold text-[#1E293B] mb-1">{{ $t('login.password') }}</label>
             <input v-model="form.password" type="password" :placeholder="$t('login.passwordPlaceholder')" required
-              class="login-field w-full bg-[#F1F5F9] border-none rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#349E8D] outline-none placeholder-gray-400" />
+              class="login-field w-full bg-[#F1F5F9] border border-gray-200 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-[#0D9488] outline-none placeholder-gray-400" />
           </div>
 
           <!-- Remember me & Forgot Password -->
           <div class="flex items-center justify-between pt-1">
             <div class="flex items-center">
               <input id="remember" v-model="form.rememberMe" type="checkbox"
-                class="w-5 h-5 bg-[#F1F5F9] border-gray-300 rounded text-[#349E8D] focus:ring-[#349E8D]" />
-              <label for="remember" class="ml-2 text-sm text-gray-700 font-medium">{{ $t('login.remember') }}</label>
+                class="w-5 h-5 bg-[#F1F5F9] border-gray-300 rounded text-[#0D9488] focus:ring-[#0D9488]" />
+              <label for="remember" class="ml-2 text-sm text-[#1E293B] font-medium">{{ $t('login.remember') }}</label>
             </div>
             
             <!-- Link ไปหน้า forgot-password -->
-            <router-link to="/forgot-password" class="text-sm text-[#21776A] hover:text-[#185B51] font-bold hover:underline transition">
+            <router-link to="/forgot-password" class="text-sm text-[#0D9488] font-bold hover:underline transition">
               {{ $t('login.forgot') }}
             </router-link>
           </div>
@@ -94,7 +82,7 @@
             <button 
               type="submit" 
               :disabled="isLoading"
-              class="w-full bg-[#29CBAE] hover:bg-[#25B89D] text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition transform active:scale-95 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              class="w-full bg-[#0D9488] hover:bg-[#0D9488]/90 text-white font-bold py-3.5 px-4 rounded-lg transition cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               <!-- อนิเมชันโหลด SVG (จะแสดงเมื่อ isLoading เป็น true) -->
               <svg v-if="isLoading" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -108,8 +96,8 @@
           
           <!-- Not a member link -->
           <div class="text-center pt-2">
-            <p class="text-sm text-gray-600">{{ $t('login.noAccount') }} 
-              <router-link to="/register" class="text-[#349E8D] font-bold hover:underline">{{ $t('login.registerHere') }}</router-link>
+            <p class="text-sm text-[#64748B]">{{ $t('login.noAccount') }} 
+              <router-link to="/register" class="text-[#0D9488] font-bold hover:underline">{{ $t('login.registerHere') }}</router-link>
             </p>
           </div>
         </form>
@@ -117,7 +105,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-gradient-to-r from-[#21776A] to-[#349E8D] text-white py-10 text-sm">
+    <footer class="bg-[#0D9488] text-white py-10 text-sm">
       <div class="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
         <div>
           <!-- โลโก้ Footer -->
@@ -127,28 +115,28 @@
             </div>
             <span class="font-bold text-lg">{{ $t('common.brand') }}</span>
           </div>
-          <p class="text-white/70 text-xs leading-relaxed">{{ $t('common.footerDesc') }}</p>
+          <p class="text-white text-sm leading-relaxed">{{ $t('common.footerDesc') }}</p>
         </div>
         <div>
           <h4 class="font-bold mb-4">{{ $t('common.footerServices') }}</h4>
-          <ul class="space-y-2 text-white/80 text-xs">
-            <li><a href="#" class="hover:text-white">{{ $t('common.footerCheckin') }}</a></li>
-            <li><a href="#" class="hover:text-white">{{ $t('common.footerService2') }}</a></li>
-            <li><router-link to="/blog" class="hover:text-white">{{ $t('common.footerService3') }}</router-link></li>
+          <ul class="space-y-2 text-white text-sm">
+            <li><a href="#" class="hover:underline">{{ $t('common.footerCheckin') }}</a></li>
+            <li><a href="#" class="hover:underline">{{ $t('common.footerService2') }}</a></li>
+            <li><router-link to="/blog" class="hover:underline">{{ $t('common.footerService3') }}</router-link></li>
           </ul>
         </div>
         <div>
           <h4 class="font-bold mb-4">{{ $t('common.footerContact') }}</h4>
-          <ul class="space-y-2 text-white/80 text-xs">
+          <ul class="space-y-2 text-white text-sm">
             <li class="flex items-center gap-2"><Mail :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> PhuenJaiZone@gmail.com</li>
           </ul>
         </div>
         <div>
           <router-link to="/admin" class="font-bold mb-4 block hover:underline">{{ $t('common.footerHotline') }}</router-link>
-          <p class="text-white/80 text-xs">{{ $t('blog.footer.hotlineLine') }}</p>
+          <p class="text-white text-sm">{{ $t('blog.footer.hotlineLine') }}</p>
         </div>
       </div>
-      <div class="container mx-auto px-6 mt-8 pt-6 border-t border-white/20 text-center text-white/60 text-xs">
+      <div class="container mx-auto px-6 mt-8 pt-6 border-t border-white/20 text-center text-white text-sm">
         <p>{{ $t('blog.footer.rightsAuth') }}</p>
       </div>
     </footer>

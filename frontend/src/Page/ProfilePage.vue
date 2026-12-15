@@ -1,12 +1,12 @@
 <template>
-  <div :class="['min-h-screen flex flex-col bg-[#FAF9F5] font-sans text-[#1E293B] transition-all duration-500', isDarkMode ? 'dark-mode-page' : '']">
+  <div :class="['min-h-screen flex flex-col bg-[#FAF9F5] font-sans text-[#1E293B] transition-all duration-200', isDarkMode ? 'dark-mode-page' : '']">
     <!-- 1. Navbar -->
-    <nav class="bg-gradient-to-r from-[#045F54] via-[#0D9488] to-[#059669] text-white px-6 py-3 flex justify-between items-center shadow-md sticky top-0 z-[100]">
+    <nav class="bg-[#0D9488] text-white border-b border-white/20 px-6 py-3 flex justify-between items-center sticky top-0 z-[100]">
       <div class="flex items-center gap-2 sm:gap-3">
         <button
           type="button"
           @click="$router.options.history.state?.back ? $router.back() : $router.push('/')"
-          class="hover:bg-white/20 p-2 rounded-full transition text-white shrink-0 cursor-pointer flex items-center justify-center"
+          class="hover:bg-white/20 p-2 rounded-lg transition text-white shrink-0 cursor-pointer flex items-center justify-center"
           :title="$t('common.backHome')"
           :aria-label="$t('common.backHome')"
         >
@@ -24,26 +24,26 @@
       </div>
 
       <div class="hidden md:flex gap-8 items-center text-sm font-medium">
-        <router-link to="/" class="hover:text-[#D1FAE5] transition">{{ $t('nav.home') }}</router-link>
-        <router-link to="/about" class="hover:text-[#D1FAE5] transition">{{ $t('nav.about') }}</router-link>
-        <router-link to="/services" class="hover:text-[#D1FAE5] transition">{{ $t('nav.services') }}</router-link>
-        <router-link to="/blog" class="hover:text-[#D1FAE5] transition">{{ $t('nav.blog') }}</router-link>
+        <router-link to="/" class="hover:underline underline-offset-4 transition">{{ $t('nav.home') }}</router-link>
+        <router-link to="/about" class="hover:underline underline-offset-4 transition">{{ $t('nav.about') }}</router-link>
+        <router-link to="/services" class="hover:underline underline-offset-4 transition">{{ $t('nav.services') }}</router-link>
+        <router-link to="/blog" class="hover:underline underline-offset-4 transition">{{ $t('nav.blog') }}</router-link>
         <AdminNavLink />
       </div>
 
       <div class="flex items-center gap-3 text-sm">
         <LanguageSwitcher />
 
-        <div class="hidden md:flex items-center gap-2 mr-2 bg-black/10 px-3 py-1.5 rounded-full border border-white/20 shadow-sm" :title="$t('nav.darkModeTitle')">
+        <div class="hidden md:flex items-center gap-2 mr-2 bg-black/10 px-3 py-1.5 rounded-lg border border-white/20" :title="$t('nav.darkModeTitle')">
           <span class="text-xs font-semibold text-white">{{ $t('nav.darkMode') }}</span>
           <button
             @click="isDarkMode = !isDarkMode"
-            :class="isDarkMode ? 'bg-white' : 'bg-[#045F54]'"
-            class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-300 focus:outline-none shadow-inner border border-white/30"
+            :class="isDarkMode ? 'bg-white' : 'bg-black/20'"
+            class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-200 focus:outline-none border border-white/30"
           >
             <span
               :class="isDarkMode ? 'translate-x-4 bg-[#1E293B]' : 'translate-x-1 bg-white'"
-              class="inline-block h-3 w-3 transform rounded-full transition-transform duration-300"
+              class="inline-block h-3 w-3 transform rounded-full transition-transform duration-200"
             ></span>
           </button>
         </div>
@@ -53,44 +53,37 @@
     </nav>
 
     <!-- 2. Header Banner -->
-    <header class="bg-gradient-to-r from-[#045F54] via-[#0D9488] to-[#059669] text-white pt-8 pb-16 px-6 lg:px-12 relative overflow-hidden shadow-md">
-      <div class="absolute right-0 top-0 w-1/2 h-full opacity-10 pointer-events-none">
-        <svg viewBox="0 0 500 500" class="w-full h-full">
-          <path d="M 0,250 C 150,100 350,400 500,250" fill="none" stroke="currentColor" stroke-width="8"/>
-        </svg>
-      </div>
-
+    <header class="bg-[#0D9488] text-white py-10 px-6 lg:px-12">
       <div class="container mx-auto px-6 lg:px-10 relative z-10">
-        <div class="flex gap-4 items-stretch">
-          <div class="w-1.5 bg-white/80 rounded-full"></div>
+        <div>
           <div>
-            <h1 class="text-3xl md:text-4xl font-extrabold text-white mb-2 tracking-tight">{{ $t('profile.title') }}</h1>
-            <p class="text-xs md:text-sm text-[#D1FAE5] italic">{{ $t('profile.quote') }}</p>
+            <h1 class="text-3xl md:text-4xl font-bold text-white mb-2 tracking-tight">{{ $t('profile.title') }}</h1>
+            <p class="text-sm text-white">{{ $t('profile.quote') }}</p>
           </div>
         </div>
       </div>
     </header>
 
     <main class="flex-1 max-w-4xl mx-auto w-full px-6 py-10">
-      <div :class="['rounded-[2rem] shadow-lg border px-6 py-8 md:px-10 md:py-10 transition-all duration-300', isDarkMode ? 'bg-[#1E293B] border-slate-700' : 'bg-white border-gray-100']">
+      <div :class="['rounded-2xl border px-6 py-8 md:px-10 md:py-10 transition-all duration-200', isDarkMode ? 'bg-[#1E293B] border-slate-700' : 'bg-white border-gray-200']">
         <!-- ส่วนแสดงผลอวตารหลัก (Profile Preview) และ Animal Avatar Selector 5 ตัว -->
         <div class="flex flex-col items-center mb-8">
           <!-- วงกลมใหญ่แสดงอวตารสัตว์ที่เลือก -->
           <div
-            :class="['h-28 w-28 sm:h-32 sm:w-32 rounded-full overflow-hidden border-4 border-[#0D9488]/30 shadow-md flex items-center justify-center transition-all duration-300', isDarkMode ? 'bg-[#0F172A]' : 'bg-[#F1F5F9]']"
+            :class="['h-28 w-28 sm:h-32 sm:w-32 rounded-full overflow-hidden border-4 border-[#0D9488]/30 flex items-center justify-center transition-all duration-200', isDarkMode ? 'bg-[#0F172A]' : 'bg-[#F1F5F9]']"
             :title="selectedAvatarObj?.label || $t('profile.avatarTitle')"
           >
             <img
               v-if="selectedAvatarObj"
               :src="selectedAvatarObj.src"
               :alt="selectedAvatarObj.label"
-              class="h-full w-full object-cover transition-transform duration-300"
+              class="h-full w-full object-cover transition-transform duration-200"
             />
           </div>
 
           <!-- Animal Avatar Selector (สุนัข, แมว, กระต่าย, หมี, นก) -->
           <div class="mt-5 text-center">
-            <p :class="['text-xs sm:text-sm font-semibold mb-3', isDarkMode ? 'text-slate-300' : 'text-gray-500']">
+            <p :class="['text-sm font-semibold mb-3', isDarkMode ? 'text-slate-300' : 'text-[#64748B]']">
               {{ $t('profile.avatarChoose', { label: selectedAvatarObj?.label }) }}
             </p>
             <div class="flex items-center justify-center gap-3 sm:gap-4">
@@ -104,10 +97,10 @@
                 :class="[
                   'relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden transition-all duration-200 cursor-pointer focus:outline-none',
                   form.avatar === item.id
-                    ? 'ring-4 ring-[#0D9488] ring-offset-2 scale-110 shadow-md'
+                    ? 'ring-4 ring-[#0D9488] ring-offset-2 scale-110'
                     : isDarkMode
-                      ? 'opacity-75 hover:opacity-100 hover:scale-105 ring-1 ring-slate-600 bg-[#0F172A]'
-                      : 'opacity-75 hover:opacity-100 hover:scale-105 ring-1 ring-gray-200 bg-white'
+                      ? 'opacity-75 hover:opacity-100 ring-1 ring-slate-600 bg-[#0F172A]'
+                      : 'opacity-75 hover:opacity-100 ring-1 ring-gray-200 bg-white'
                 ]"
               >
                 <img :src="item.src" :alt="item.label" class="w-full h-full object-cover" />
@@ -117,19 +110,19 @@
         </div>
 
         <div class="space-y-5">
-          <div :class="['rounded-xl border px-4 py-3 transition-colors', isDarkMode ? 'border-slate-700 bg-[#0F172A]' : 'border-gray-200 bg-[#F8FAFC]']">
-            <label :class="['block text-sm font-semibold mb-1', isDarkMode ? 'text-slate-300' : 'text-gray-700']">{{ $t('profile.nameLabel') }}</label>
-            <input v-model="form.name" :class="['w-full bg-transparent text-lg font-medium outline-none', isDarkMode ? 'text-white placeholder-slate-500' : 'text-gray-800 placeholder-gray-400']" :placeholder="$t('profile.namePlaceholder')" />
+          <div :class="['rounded-lg border px-4 py-3 transition-colors', isDarkMode ? 'border-slate-700 bg-[#0F172A]' : 'border-gray-200 bg-[#F8FAFC]']">
+            <label :class="['block text-sm font-semibold mb-1', isDarkMode ? 'text-slate-300' : 'text-[#1E293B]']">{{ $t('profile.nameLabel') }}</label>
+            <input v-model="form.name" :class="['w-full bg-transparent text-lg font-medium outline-none', isDarkMode ? 'text-white placeholder-slate-500' : 'text-[#1E293B] placeholder-gray-400']" :placeholder="$t('profile.namePlaceholder')" />
           </div>
 
-          <div :class="['rounded-xl border px-4 py-3 transition-colors', isDarkMode ? 'border-slate-700 bg-[#0F172A]/70' : 'border-gray-200 bg-[#F8FAFC]']">
-            <label :class="['block text-sm font-semibold mb-1', isDarkMode ? 'text-slate-300' : 'text-gray-700']">{{ $t('profile.emailLabel') }}</label>
-            <input v-model="form.email" type="email" readonly disabled :title="$t('profile.emailReadonly')" :class="['w-full bg-transparent text-lg font-medium outline-none cursor-not-allowed select-none', isDarkMode ? 'text-slate-400' : 'text-gray-500']" placeholder="name@example.com" />
+          <div :class="['rounded-lg border px-4 py-3 transition-colors', isDarkMode ? 'border-slate-700 bg-[#0F172A]/70' : 'border-gray-200 bg-[#F8FAFC]']">
+            <label :class="['block text-sm font-semibold mb-1', isDarkMode ? 'text-slate-300' : 'text-[#1E293B]']">{{ $t('profile.emailLabel') }}</label>
+            <input v-model="form.email" type="email" readonly disabled :title="$t('profile.emailReadonly')" :class="['w-full bg-transparent text-lg font-medium outline-none cursor-not-allowed select-none', isDarkMode ? 'text-slate-400' : 'text-[#64748B]']" placeholder="name@example.com" />
           </div>
           <button
             type="button"
             @click="openPasswordModal"
-            :class="['w-full rounded-xl border px-4 py-3 text-base font-bold transition cursor-pointer', isDarkMode ? 'border-[#2BB7A8] text-[#2BB7A8] hover:bg-[#2BB7A8]/20' : 'border-[#2BB7A8] text-[#2BB7A8] hover:bg-[#2BB7A8]/10']"
+            :class="['w-full rounded-lg border px-4 py-3 text-base font-bold transition cursor-pointer', isDarkMode ? 'border-[#0D9488] text-[#0D9488] hover:bg-[#0D9488]/20' : 'border-[#0D9488] text-[#0D9488] hover:bg-[#0D9488]/10']"
           >
             {{ $t('profile.resetPassword') }}
           </button>
@@ -140,7 +133,7 @@
             type="button"
             :disabled="isSaving"
             @click="cancelEdit"
-            class="rounded-2xl bg-[#F87171] px-4 py-3 text-base font-bold text-white shadow-md transition hover:bg-[#EF4444] cursor-pointer disabled:opacity-60"
+            class="rounded-lg border border-gray-300 bg-white px-4 py-3 text-base font-bold text-[#1E293B] transition hover:bg-gray-50 cursor-pointer disabled:opacity-60"
           >
             {{ $t('profile.cancel') }}
           </button>
@@ -148,7 +141,7 @@
             type="button"
             :disabled="isSaving"
             @click="saveProfile"
-            class="rounded-2xl bg-[#2BB7A8] px-4 py-3 text-base font-bold text-white shadow-md transition hover:bg-[#1FA79B] cursor-pointer disabled:opacity-60"
+            class="rounded-lg bg-[#0D9488] px-4 py-3 text-base font-bold text-white transition hover:bg-[#0D9488]/90 cursor-pointer disabled:opacity-60"
           >
             {{ isSaving ? $t('profile.saving') : $t('profile.save') }}
           </button>
@@ -156,18 +149,18 @@
       </div>
     </main>
 
-    <footer class="bg-gradient-to-r from-[#045F54] via-[#0D9488] to-[#059669] text-white pt-12 pb-6">
+    <footer class="bg-[#0D9488] text-white pt-12 pb-6">
       <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-4 gap-8 pb-8 border-b border-white/20 text-sm">
         <div>
           <div class="flex items-center gap-1 mb-3">
             <img src="/phuenjaizone-logo.jpg" :alt="$t('common.logoAlt')" class="w-10 h-10 object-contain rounded-full" />
             <span class="font-bold text-lg">{{ $t('common.brand') }}</span>
           </div>
-          <p class="text-xs text-[#D1FAE5] leading-relaxed">{{ $t('common.footerDesc') }}</p>
+          <p class="text-sm text-white leading-relaxed">{{ $t('common.footerDesc') }}</p>
         </div>
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerServices') }}</h4>
-          <ul class="space-y-2 text-xs text-[#D1FAE5]">
+          <ul class="space-y-2 text-sm text-white">
             <li>{{ $t('common.footerService1') }}</li>
             <li>{{ $t('common.footerService2') }}</li>
             <li>{{ $t('common.footerService3') }}</li>
@@ -175,45 +168,45 @@
         </div>
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerContact') }}</h4>
-          <ul class="space-y-2 text-xs text-[#D1FAE5]">
+          <ul class="space-y-2 text-sm text-white">
             <li class="flex items-center gap-2"><Phone :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> +123 456 789</li>
           </ul>
         </div>
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerHotline') }}</h4>
-          <p class="text-xs text-[#D1FAE5]">{{ $t('common.hotlineText') }}</p>
+          <p class="text-sm text-white">{{ $t('common.hotlineText') }}</p>
         </div>
       </div>
-      <div class="text-center text-xs text-[#A7F3D0] pt-6">{{ $t('common.copyright') }}</div>
+      <div class="text-center text-sm text-white pt-6">{{ $t('common.copyright') }}</div>
     </footer>
     <!-- Modal เปลี่ยนรหัสผ่าน -->
     <div v-if="showPasswordModal" class="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 px-4" @click.self="closePasswordModal">
-      <form @submit.prevent="changePassword" :class="['w-full max-w-md rounded-2xl p-6 shadow-xl space-y-4 border', isDarkMode ? 'bg-[#1E293B] text-white border-slate-700' : 'bg-white text-[#1E293B] border-gray-100']">
+      <form @submit.prevent="changePassword" :class="['w-full max-w-md rounded-2xl p-6 space-y-4 border', isDarkMode ? 'bg-[#1E293B] text-white border-slate-700' : 'bg-white text-[#1E293B] border-gray-200']">
         <h3 class="text-xl font-bold text-center">{{ $t('profile.resetTitle') }}</h3>
 
         <div>
-          <label :class="['block text-sm font-semibold mb-1', isDarkMode ? 'text-slate-300' : 'text-gray-700']">{{ $t('profile.oldPassword') }}</label>
-          <input v-model="passwordForm.oldPassword" type="password" autocomplete="current-password" :placeholder="$t('profile.oldPasswordPlaceholder')" :class="['w-full rounded-xl border px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#2BB7A8]', isDarkMode ? 'bg-[#0F172A] border-slate-700 text-white placeholder-slate-500' : 'bg-[#F8FAFC] border-gray-200 text-gray-800']" />
+          <label :class="['block text-sm font-semibold mb-1', isDarkMode ? 'text-slate-300' : 'text-[#1E293B]']">{{ $t('profile.oldPassword') }}</label>
+          <input v-model="passwordForm.oldPassword" type="password" autocomplete="current-password" :placeholder="$t('profile.oldPasswordPlaceholder')" :class="['w-full rounded-lg border px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#0D9488]', isDarkMode ? 'bg-[#0F172A] border-slate-700 text-white placeholder-slate-500' : 'bg-[#F8FAFC] border-gray-200 text-[#1E293B]']" />
           <div class="mt-1 text-right">
             <router-link to="/forgot-password" class="text-xs font-semibold text-[#0D9488] hover:underline">{{ $t('profile.forgotPassword') }}</router-link>
           </div>
         </div>
 
         <div>
-          <label :class="['block text-sm font-semibold mb-1', isDarkMode ? 'text-slate-300' : 'text-gray-700']">{{ $t('profile.newPassword') }}</label>
-          <input v-model="passwordForm.newPassword" type="password" autocomplete="new-password" :placeholder="$t('profile.newPasswordPlaceholder')" :class="['w-full rounded-xl border px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#2BB7A8]', isDarkMode ? 'bg-[#0F172A] border-slate-700 text-white placeholder-slate-500' : 'bg-[#F8FAFC] border-gray-200 text-gray-800']" />
+          <label :class="['block text-sm font-semibold mb-1', isDarkMode ? 'text-slate-300' : 'text-[#1E293B]']">{{ $t('profile.newPassword') }}</label>
+          <input v-model="passwordForm.newPassword" type="password" autocomplete="new-password" :placeholder="$t('profile.newPasswordPlaceholder')" :class="['w-full rounded-lg border px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#0D9488]', isDarkMode ? 'bg-[#0F172A] border-slate-700 text-white placeholder-slate-500' : 'bg-[#F8FAFC] border-gray-200 text-[#1E293B]']" />
         </div>
 
         <div>
-          <label :class="['block text-sm font-semibold mb-1', isDarkMode ? 'text-slate-300' : 'text-gray-700']">{{ $t('profile.confirmPassword') }}</label>
-          <input v-model="passwordForm.confirmPassword" type="password" autocomplete="new-password" :placeholder="$t('profile.confirmPasswordPlaceholder')" :class="['w-full rounded-xl border px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#2BB7A8]', isDarkMode ? 'bg-[#0F172A] border-slate-700 text-white placeholder-slate-500' : 'bg-[#F8FAFC] border-gray-200 text-gray-800']" />
+          <label :class="['block text-sm font-semibold mb-1', isDarkMode ? 'text-slate-300' : 'text-[#1E293B]']">{{ $t('profile.confirmPassword') }}</label>
+          <input v-model="passwordForm.confirmPassword" type="password" autocomplete="new-password" :placeholder="$t('profile.confirmPasswordPlaceholder')" :class="['w-full rounded-lg border px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#0D9488]', isDarkMode ? 'bg-[#0F172A] border-slate-700 text-white placeholder-slate-500' : 'bg-[#F8FAFC] border-gray-200 text-[#1E293B]']" />
         </div>
 
         <p v-if="passwordError" class="text-sm text-red-500">{{ passwordError }}</p>
 
         <div class="grid grid-cols-2 gap-3 pt-2">
-          <button type="button" :disabled="isChangingPassword" @click="closePasswordModal" class="rounded-xl bg-[#F87171] px-4 py-2.5 font-bold text-white hover:bg-[#EF4444] cursor-pointer disabled:opacity-60">{{ $t('profile.cancel') }}</button>
-          <button type="submit" :disabled="isChangingPassword" class="rounded-xl bg-[#2BB7A8] px-4 py-2.5 font-bold text-white hover:bg-[#1FA79B] cursor-pointer disabled:opacity-60">{{ isChangingPassword ? $t('profile.saving') : $t('profile.confirmChange') }}</button>
+          <button type="button" :disabled="isChangingPassword" @click="closePasswordModal" class="rounded-lg border border-gray-300 bg-white px-4 py-2.5 font-bold text-[#1E293B] hover:bg-gray-50 cursor-pointer disabled:opacity-60">{{ $t('profile.cancel') }}</button>
+          <button type="submit" :disabled="isChangingPassword" class="rounded-lg bg-[#0D9488] px-4 py-2.5 font-bold text-white hover:bg-[#0D9488]/90 cursor-pointer disabled:opacity-60">{{ isChangingPassword ? $t('profile.saving') : $t('profile.confirmChange') }}</button>
         </div>
       </form>
     </div>  </div>
