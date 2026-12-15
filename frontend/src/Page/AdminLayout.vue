@@ -85,7 +85,7 @@
     <!-- Success Toast -->
     <Transition name="toast">
       <div v-if="showSuccessToast" class="fixed bottom-6 right-6 z-[200] flex items-center gap-3 bg-[#0D9488] text-white px-5 py-3.5 rounded-2xl shadow-2xl">
-        <span class="text-xl">✅</span>
+        <CircleCheck :size="20" :stroke-width="2" class="shrink-0" aria-hidden="true" />
         <div>
           <p class="font-bold text-sm">{{ toastMessage }}</p>
           <p class="text-xs text-[#D1FAE5]">{{ $t('admin.layout.savedNote') }}</p>
@@ -97,6 +97,7 @@
 </template>
 
 <script setup>
+import { CircleCheck } from '@lucide/vue'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 import { ref, inject, provide, computed } from 'vue'
 import { useRoute } from 'vue-router'

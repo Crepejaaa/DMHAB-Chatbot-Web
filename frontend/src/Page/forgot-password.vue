@@ -137,7 +137,7 @@
         <div>
           <h4 class="font-bold mb-4">{{ $t('common.footerContact') }}</h4>
           <ul class="space-y-2 text-white/80 text-xs">
-            <li class="flex items-center gap-2">✉️ PhuenJaiZone@gmail.com</li>
+            <li class="flex items-center gap-2"><Mail :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> PhuenJaiZone@gmail.com</li>
           </ul>
         </div>
         <div>
@@ -153,6 +153,7 @@
 </template>
 
 <script setup>
+import { Mail } from '@lucide/vue'
 import { ref, inject } from 'vue'
 import { useI18n } from 'vue-i18n'
 import axios from '../api/axios'

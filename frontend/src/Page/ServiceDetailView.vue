@@ -97,9 +97,7 @@
             class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md hover:border-[#0D9488]/30 transition-all duration-300 group"
           >
             <div class="flex items-start gap-4">
-              <div class="w-12 h-12 bg-gradient-to-br from-[#0D9488]/10 to-[#059669]/10 rounded-xl flex items-center justify-center text-2xl flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
-                {{ feature.icon }}
-              </div>
+              <component :is="feature.icon" :size="24" :stroke-width="2" class="mt-0.5 shrink-0 text-[#0D9488]" aria-hidden="true" />
               <div>
                 <h3 class="font-bold text-[#1E293B] text-lg mb-1">{{ feature.title }}</h3>
                 <p class="text-sm text-[#64748B] leading-relaxed">{{ feature.description }}</p>
@@ -153,7 +151,7 @@
                 @click="$router.push('/daily-checkin')"
                 class="bg-white text-[#0D9488] px-8 py-3 rounded-full font-bold text-sm hover:bg-[#D1FAE5] transition shadow-md flex items-center gap-2 justify-center"
               >
-                {{ $t('serviceDetail.btnCheckin') }}
+                <NotebookPen :size="20" :stroke-width="2" aria-hidden="true" /> {{ $t('serviceDetail.btnCheckin') }}
               </button>
 
               <!-- ปุ่มพิเศษสำหรับ relaxation service -->
@@ -162,7 +160,7 @@
                 @click="$router.push('/activity-tracker')"
                 class="bg-white text-[#0D9488] px-8 py-3 rounded-full font-bold text-sm hover:bg-[#D1FAE5] transition shadow-md flex items-center gap-2 justify-center"
               >
-                {{ $t('serviceDetail.btnRelaxation') }}
+                <Gamepad2 :size="20" :stroke-width="2" aria-hidden="true" /> {{ $t('serviceDetail.btnRelaxation') }}
               </button>
 
               <!-- ปุ่มสำหรับ listening-space -->
@@ -171,7 +169,7 @@
                 @click="$router.push('/chat')"
                 class="bg-white text-[#0D9488] px-8 py-3 rounded-full font-bold text-sm hover:bg-[#D1FAE5] transition shadow-md flex items-center gap-2 justify-center"
               >
-                {{ $t('serviceDetail.btnListening') }}
+                <MessageCircle :size="20" :stroke-width="2" aria-hidden="true" /> {{ $t('serviceDetail.btnListening') }}
               </button>
 
               <!-- ปุ่มเริ่มต้นใช้งานสำหรับ assessment และอื่นๆ -->
@@ -220,8 +218,8 @@
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerContact') }}</h4>
           <ul class="space-y-2 text-xs text-[#D1FAE5]">
-            <li>📞 02-XXX-XXXX</li>
-            <li>✉️ PhuenJaiZone@Domain.com</li>
+            <li class="flex items-center gap-2"><Phone :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> 02-XXX-XXXX</li>
+            <li class="flex items-center gap-2"><Mail :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> PhuenJaiZone@Domain.com</li>
           </ul>
         </div>
         <div>
@@ -238,6 +236,7 @@
 </template>
 
 <script setup>
+import { Phone, Mail, NotebookPen, ChartLine, Bell, Lock, FileText, Zap, TrendingUp, Lightbulb, Clock, HandHeart, LifeBuoy, Target, Leaf, BookOpen, Trophy, Gamepad2, MessageCircle } from '@lucide/vue'
 import { inject, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ProfileMenu from '../components/ProfileMenu.vue'
@@ -258,10 +257,10 @@ const servicesData = computed(() => ({
     subtitle: t('serviceDetail.data.dailyCheckin.subtitle'),
     overview: t('serviceDetail.data.dailyCheckin.overview'),
     features: [
-      { icon: '📝', title: t('serviceDetail.data.dailyCheckin.f1Title'), description: t('serviceDetail.data.dailyCheckin.f1Desc') },
-      { icon: '📊', title: t('serviceDetail.data.dailyCheckin.f2Title'), description: t('serviceDetail.data.dailyCheckin.f2Desc') },
-      { icon: '🔔', title: t('serviceDetail.data.dailyCheckin.f3Title'), description: t('serviceDetail.data.dailyCheckin.f3Desc') },
-      { icon: '🔒', title: t('serviceDetail.data.dailyCheckin.f4Title'), description: t('serviceDetail.data.dailyCheckin.f4Desc') }
+      { icon: NotebookPen, title: t('serviceDetail.data.dailyCheckin.f1Title'), description: t('serviceDetail.data.dailyCheckin.f1Desc') },
+      { icon: ChartLine, title: t('serviceDetail.data.dailyCheckin.f2Title'), description: t('serviceDetail.data.dailyCheckin.f2Desc') },
+      { icon: Bell, title: t('serviceDetail.data.dailyCheckin.f3Title'), description: t('serviceDetail.data.dailyCheckin.f3Desc') },
+      { icon: Lock, title: t('serviceDetail.data.dailyCheckin.f4Title'), description: t('serviceDetail.data.dailyCheckin.f4Desc') }
     ],
     steps: [
       { title: t('serviceDetail.data.dailyCheckin.s1Title'), description: t('serviceDetail.data.dailyCheckin.s1Desc') },
@@ -275,10 +274,10 @@ const servicesData = computed(() => ({
     subtitle: t('serviceDetail.data.assessment.subtitle'),
     overview: t('serviceDetail.data.assessment.overview'),
     features: [
-      { icon: '📄', title: t('serviceDetail.data.assessment.f1Title'), description: t('serviceDetail.data.assessment.f1Desc') },
-      { icon: '⚡', title: t('serviceDetail.data.assessment.f2Title'), description: t('serviceDetail.data.assessment.f2Desc') },
-      { icon: '📈', title: t('serviceDetail.data.assessment.f3Title'), description: t('serviceDetail.data.assessment.f3Desc') },
-      { icon: '💡', title: t('serviceDetail.data.assessment.f4Title'), description: t('serviceDetail.data.assessment.f4Desc') }
+      { icon: FileText, title: t('serviceDetail.data.assessment.f1Title'), description: t('serviceDetail.data.assessment.f1Desc') },
+      { icon: Zap, title: t('serviceDetail.data.assessment.f2Title'), description: t('serviceDetail.data.assessment.f2Desc') },
+      { icon: TrendingUp, title: t('serviceDetail.data.assessment.f3Title'), description: t('serviceDetail.data.assessment.f3Desc') },
+      { icon: Lightbulb, title: t('serviceDetail.data.assessment.f4Title'), description: t('serviceDetail.data.assessment.f4Desc') }
     ],
     steps: [
       { title: t('serviceDetail.data.assessment.s1Title'), description: t('serviceDetail.data.assessment.s1Desc') },
@@ -292,10 +291,10 @@ const servicesData = computed(() => ({
     subtitle: t('serviceDetail.data.listeningSpace.subtitle'),
     overview: t('serviceDetail.data.listeningSpace.overview'),
     features: [
-      { icon: '🕐', title: t('serviceDetail.data.listeningSpace.f1Title'), description: t('serviceDetail.data.listeningSpace.f1Desc') },
-      { icon: '🤗', title: t('serviceDetail.data.listeningSpace.f2Title'), description: t('serviceDetail.data.listeningSpace.f2Desc') },
-      { icon: '🔐', title: t('serviceDetail.data.listeningSpace.f3Title'), description: t('serviceDetail.data.listeningSpace.f3Desc') },
-      { icon: '🆘', title: t('serviceDetail.data.listeningSpace.f4Title'), description: t('serviceDetail.data.listeningSpace.f4Desc') }
+      { icon: Clock, title: t('serviceDetail.data.listeningSpace.f1Title'), description: t('serviceDetail.data.listeningSpace.f1Desc') },
+      { icon: HandHeart, title: t('serviceDetail.data.listeningSpace.f2Title'), description: t('serviceDetail.data.listeningSpace.f2Desc') },
+      { icon: Lock, title: t('serviceDetail.data.listeningSpace.f3Title'), description: t('serviceDetail.data.listeningSpace.f3Desc') },
+      { icon: LifeBuoy, title: t('serviceDetail.data.listeningSpace.f4Title'), description: t('serviceDetail.data.listeningSpace.f4Desc') }
     ],
     steps: [
       { title: t('serviceDetail.data.listeningSpace.s1Title'), description: t('serviceDetail.data.listeningSpace.s1Desc') },
@@ -309,10 +308,10 @@ const servicesData = computed(() => ({
     subtitle: t('serviceDetail.data.relaxation.subtitle'),
     overview: t('serviceDetail.data.relaxation.overview'),
     features: [
-      { icon: '🎯', title: t('serviceDetail.data.relaxation.f1Title'), description: t('serviceDetail.data.relaxation.f1Desc') },
-      { icon: '🧘', title: t('serviceDetail.data.relaxation.f2Title'), description: t('serviceDetail.data.relaxation.f2Desc') },
-      { icon: '📚', title: t('serviceDetail.data.relaxation.f3Title'), description: t('serviceDetail.data.relaxation.f3Desc') },
-      { icon: '🏆', title: t('serviceDetail.data.relaxation.f4Title'), description: t('serviceDetail.data.relaxation.f4Desc') }
+      { icon: Target, title: t('serviceDetail.data.relaxation.f1Title'), description: t('serviceDetail.data.relaxation.f1Desc') },
+      { icon: Leaf, title: t('serviceDetail.data.relaxation.f2Title'), description: t('serviceDetail.data.relaxation.f2Desc') },
+      { icon: BookOpen, title: t('serviceDetail.data.relaxation.f3Title'), description: t('serviceDetail.data.relaxation.f3Desc') },
+      { icon: Trophy, title: t('serviceDetail.data.relaxation.f4Title'), description: t('serviceDetail.data.relaxation.f4Desc') }
     ],
     steps: [
       { title: t('serviceDetail.data.relaxation.s1Title'), description: t('serviceDetail.data.relaxation.s1Desc') },

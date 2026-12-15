@@ -141,8 +141,8 @@
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerContact') }}</h4>
           <ul class="space-y-2 text-xs text-[#D1FAE5]">
-            <li>📞 02-XXX-XXXX</li>
-            <li>✉️ PhuenJaiZone@Domain.com</li>
+            <li class="flex items-center gap-2"><Phone :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> 02-XXX-XXXX</li>
+            <li class="flex items-center gap-2"><Mail :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> PhuenJaiZone@Domain.com</li>
           </ul>
         </div>
         <div>
@@ -173,9 +173,7 @@
           </svg>
         </button>
 
-        <div class="mx-auto flex items-center justify-center h-14 w-14 rounded-full bg-teal-50 border border-teal-200 text-2xl mb-4">
-          🎮
-        </div>
+        <Gamepad2 :size="24" :stroke-width="2" class="mx-auto mb-4 text-[#0D9488]" aria-hidden="true" />
 
         <h3 class="text-lg sm:text-xl font-extrabold text-[#1E293B] mb-2">
           {{ $t('home.gamePopup.title') }}
@@ -207,6 +205,7 @@
 </template>
 
 <script setup>
+import { Phone, Mail, Gamepad2 } from '@lucide/vue'
 import { inject, computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import ProfileMenu from '../components/ProfileMenu.vue'

@@ -79,7 +79,7 @@
       <div class="grid md:grid-cols-3 gap-6 items-stretch">
         <div class="scroll-anim opacity-0 translate-y-16 transition-all duration-700 delay-100 ease-out h-full">
           <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center h-full hover:shadow-md transition">
-            <div class="text-3xl mb-4">❤️</div>
+            <Heart :size="24" :stroke-width="2" class="mb-4 text-[#0D9488]" aria-hidden="true" />
             <h3 class="font-bold text-lg mb-2">{{ $t('home.feature1Title') }}</h3>
             <p class="text-xs text-[#64748B]">{{ $t('home.feature1Desc') }}</p>
           </div>
@@ -87,7 +87,7 @@
 
         <div class="scroll-anim opacity-0 translate-y-16 transition-all duration-700 delay-300 ease-out h-full">
           <div class="bg-gradient-to-b from-[#0D9488] to-[#059669] text-white p-8 rounded-2xl shadow-lg transform md:-translate-y-2 flex flex-col items-center justify-center h-full">
-            <div class="text-3xl mb-4">✨</div>
+            <Clock :size="24" :stroke-width="2" class="mb-4" aria-hidden="true" />
             <h3 class="font-bold text-lg mb-2">{{ $t('home.feature2Title') }}</h3>
             <p class="text-xs text-[#D1FAE5]">{{ $t('home.feature2Desc') }}</p>
           </div>
@@ -95,7 +95,7 @@
 
         <div class="scroll-anim opacity-0 translate-y-16 transition-all duration-700 delay-500 ease-out h-full">
           <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center h-full hover:shadow-md transition">
-            <div class="text-3xl mb-4">🛡️</div>
+            <ShieldCheck :size="24" :stroke-width="2" class="mb-4 text-[#0D9488]" aria-hidden="true" />
             <h3 class="font-bold text-lg mb-2">{{ $t('home.feature3Title') }}</h3>
             <p class="text-xs text-[#64748B]">{{ $t('home.feature3Desc') }}</p>
           </div>
@@ -143,11 +143,11 @@
           </h2>
           <div class="space-y-4 text-sm">
             <div class="flex items-center gap-3 bg-[#FAF9F5] p-3 rounded-xl border border-gray-100 transition hover:bg-[#D1FAE5]/30">
-              <span class="bg-[#0D9488]/10 p-2 rounded-lg text-[#0D9488]">🩺</span>
+              <ClipboardCheck :size="20" :stroke-width="2" class="shrink-0 text-[#0D9488]" aria-hidden="true" />
               <span class="font-medium text-[#1E293B]">{{ $t('homeExtra.professionalAssessment') }}</span>
             </div>
             <div class="flex items-center gap-3 bg-[#FAF9F5] p-3 rounded-xl border border-gray-100 transition hover:bg-[#D1FAE5]/30">
-              <span class="bg-[#0D9488]/10 p-2 rounded-lg text-[#0D9488]">💡</span>
+              <Lightbulb :size="20" :stroke-width="2" class="shrink-0 text-[#0D9488]" aria-hidden="true" />
               <span class="font-medium text-[#1E293B]">{{ $t('homeExtra.realTimeGuidance') }}</span>
             </div>
           </div>
@@ -258,8 +258,8 @@
         <div>
           <router-link to="/contact" class="font-bold mb-3 block hover:underline">{{ $t('common.footerContact') }}</router-link>
           <ul class="space-y-2 text-xs text-[#D1FAE5]">
-            <li>📞 02-XXX-XXXX</li>
-            <li>✉️ PhuenJaiZone@Domain.com</li>
+            <li class="flex items-center gap-2"><Phone :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> 02-XXX-XXXX</li>
+            <li class="flex items-center gap-2"><Mail :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> PhuenJaiZone@Domain.com</li>
           </ul>
         </div>
         <div>
@@ -290,9 +290,7 @@
           </svg>
         </button>
 
-        <div class="mx-auto flex items-center justify-center h-14 w-14 rounded-full bg-teal-50 border border-teal-200 text-2xl mb-4">
-          🎮
-        </div>
+        <Gamepad2 :size="24" :stroke-width="2" class="mx-auto mb-4 text-[#0D9488]" aria-hidden="true" />
 
         <h3 class="text-lg sm:text-xl font-extrabold text-[#1E293B] mb-2">
           {{ $t('home.gamePopup.title') }}
@@ -324,6 +322,7 @@
 </template>
 
 <script setup>
+import { Phone, Mail, Heart, Clock, ShieldCheck, ClipboardCheck, Lightbulb, Gamepad2 } from '@lucide/vue'
 import { dateLocale } from '../i18n'
 import { inject, onMounted, onUnmounted, ref, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'

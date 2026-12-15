@@ -187,7 +187,7 @@
             rel="noopener"
             class="underline text-[#0D9488] hover:text-[#045F54] ml-1"
           >
-            {{ $t('assessment.phqa.citationLinkText') }} ↗
+            {{ $t('assessment.phqa.citationLinkText') }} <ExternalLink :size="16" :stroke-width="2" class="inline-block align-[-3px]" aria-hidden="true" />
           </a>
         </p>
       </div>
@@ -245,8 +245,8 @@
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerContact') }}</h4>
           <ul class="space-y-2 text-xs text-[#D1FAE5]">
-            <li>📞 02-XXX-XXXX</li>
-            <li>✉️ PhuenJaiZone@Domain.com</li>
+            <li class="flex items-center gap-2"><Phone :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> 02-XXX-XXXX</li>
+            <li class="flex items-center gap-2"><Mail :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> PhuenJaiZone@Domain.com</li>
           </ul>
         </div>
         <div>
@@ -263,6 +263,7 @@
 </template>
 
 <script setup>
+import { Phone, Mail, ExternalLink } from '@lucide/vue'
 import { ref, inject, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'

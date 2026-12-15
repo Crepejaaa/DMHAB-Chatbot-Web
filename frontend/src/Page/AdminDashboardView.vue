@@ -327,7 +327,7 @@
           </div>
 
           <div class="mt-6 pt-4 border-t border-gray-100 text-xs text-gray-500 bg-gray-50/60 p-3 rounded-xl">
-            {{ $t('admin.dashboard.usersInsight', { pct: userPercent }) }}
+            <Lightbulb :size="16" :stroke-width="2" class="inline-block align-[-3px] mr-1" aria-hidden="true" />{{ $t('admin.dashboard.usersInsight', { pct: userPercent }) }}
           </div>
         </div>
 
@@ -397,7 +397,7 @@
           </div>
 
           <div class="mt-6 pt-4 border-t border-gray-100 text-xs text-gray-500 bg-gray-50/60 p-3 rounded-xl">
-            {{ $t('admin.dashboard.levelInsight', { level: dominantLevelText }) }}
+            <ClipboardList :size="16" :stroke-width="2" class="inline-block align-[-3px] mr-1" aria-hidden="true" />{{ $t('admin.dashboard.levelInsight', { level: dominantLevelText }) }}
           </div>
         </div>
 
@@ -448,6 +448,7 @@
 </template>
 
 <script setup>
+import { Lightbulb, ClipboardList } from '@lucide/vue'
 import { dateLocale } from '../i18n'
 import { ref, computed, onMounted } from 'vue'
 import axios from '../api/axios'

@@ -58,7 +58,7 @@
           <div class="w-1.5 bg-white/80 rounded-full"></div>
           <div>
             <div class="flex items-center gap-3 mb-3">
-              <span class="text-4xl">🎮</span>
+              <Gamepad2 :size="24" :stroke-width="2" class="shrink-0" aria-hidden="true" />
               <h1 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">{{ $t('activity.title') }}</h1>
             </div>
             <p class="text-sm md:text-base text-[#D1FAE5] max-w-2xl leading-relaxed">{{ $t('activity.subtitle') }}</p>
@@ -101,7 +101,7 @@
               v-if="!isFaceUp(index)"
               class="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#0D9488] to-[#059669] shadow-md flex items-center justify-center text-white text-2xl"
             >
-              🧠
+              <Brain :size="24" :stroke-width="2" aria-hidden="true" />
             </div>
             <!-- ด้านหน้าการ์ด (เปิด) -->
             <div
@@ -126,7 +126,7 @@
               type="button"
               :disabled="isChoiceLocked(choice.pairId)"
               @click="chooseEmoji(choice.pairId)"
-              class="px-4 py-2 rounded-full border-2 text-xs sm:text-sm font-semibold transition-colors disabled:cursor-not-allowed"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border-2 text-xs sm:text-sm font-semibold transition-colors disabled:cursor-not-allowed"
               :class="[
                 matchedPairIds.has(choice.pairId)
                   ? 'bg-[#D1FAE5] border-[#059669] text-[#045F54] opacity-70'
@@ -134,6 +134,7 @@
                 wrongPairId === choice.pairId ? '!bg-red-50 !border-red-400 !text-red-600' : ''
               ]"
             >
+              <component :is="PAIR_ICONS[choice.pairId]" :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" />
               {{ choice.label }}
             </button>
           </div>
@@ -164,8 +165,8 @@
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerContact') }}</h4>
           <ul class="space-y-2 text-xs text-[#D1FAE5]">
-            <li>📞 02-XXX-XXXX</li>
-            <li>✉️ PhuenJaiZone@Domain.com</li>
+            <li class="flex items-center gap-2"><Phone :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> 02-XXX-XXXX</li>
+            <li class="flex items-center gap-2"><Mail :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> PhuenJaiZone@Domain.com</li>
           </ul>
         </div>
         <div>
@@ -184,9 +185,7 @@
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
     >
       <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 sm:p-7 text-center border-t-4 border-[#059669] modal-surface">
-        <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] mb-4 text-3xl">
-          🎉
-        </div>
+        <CircleCheck :size="24" :stroke-width="2" class="mx-auto mb-4 text-[#0D9488]" aria-hidden="true" />
         <h3 class="text-lg sm:text-xl font-extrabold text-[#1E293B] mb-2">
           {{ $t('activity.completeTitle') }}
         </h3>
@@ -207,9 +206,9 @@
           <button
             type="button"
             @click="resetGame"
-            class="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-[#045F54] to-[#0D9488] hover:from-[#0D9488] hover:to-[#059669] text-white text-sm font-semibold shadow-md transition-all"
+            class="inline-flex items-center justify-center gap-2 flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-[#045F54] to-[#0D9488] hover:from-[#0D9488] hover:to-[#059669] text-white text-sm font-semibold shadow-md transition-all"
           >
-            {{ $t('activity.playAgain') }}
+            <RotateCcw :size="20" :stroke-width="2" aria-hidden="true" /> {{ $t('activity.playAgain') }}
           </button>
         </div>
       </div>
@@ -219,6 +218,7 @@
 </template>
 
 <script setup>
+import { Phone, Mail, Gamepad2, Brain, CircleCheck, RotateCcw, Smile, Annoyed, Moon, Angry, Frown, Award } from '@lucide/vue'
 import { inject, ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -231,6 +231,9 @@ const route = useRoute()
 const router = useRouter()
 
 const isDarkMode = inject('isDarkMode', false)
+
+// ไอคอนประจำอารมณ์ของแต่ละคู่การ์ด
+const PAIR_ICONS = { p1: Smile, p2: Annoyed, p3: Moon, p4: Angry, p5: Frown, p6: Award }
 
 // ถ้ามาจากปุ่ม "เริ่มต้นใช้งาน" หน้าแรก (?next=assessment) ให้พาไปหน้าแบบประเมินอัตโนมัติเมื่อเล่นจบ
 const goToAssessmentNext = computed(() => route.query.next === 'assessment')

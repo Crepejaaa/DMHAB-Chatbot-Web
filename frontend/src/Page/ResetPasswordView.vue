@@ -29,7 +29,7 @@
       <div class="container mx-auto px-10 pt-10 pb-28 relative z-10">
         <div class="border-l-4 border-white pl-4">
           <h1 class="text-3xl font-bold mb-2">ตั้งรหัสผ่านใหม่</h1>
-          <p class="text-sm text-white/80 italic">"กำหนดรหัสผ่านใหม่เพื่อความปลอดภัยของบัญชีคุณ"</p>
+          <p class="text-sm text-white/80 italic">กำหนดรหัสผ่านใหม่เพื่อความปลอดภัยของบัญชีคุณ</p>
         </div>
       </div>
     </div>
@@ -194,7 +194,7 @@
         <div>
           <h4 class="font-bold mb-4">Contact</h4>
           <ul class="space-y-2 text-white/80 text-xs">
-            <li class="flex items-center gap-2">✉️ PhuenJaiZone@gmail.com</li>
+            <li class="flex items-center gap-2"><Mail :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> PhuenJaiZone@gmail.com</li>
           </ul>
         </div>
         <div>
@@ -210,6 +210,7 @@
 </template>
 
 <script setup>
+import { Mail } from '@lucide/vue'
 import { ref, computed, inject } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '../api/axios'

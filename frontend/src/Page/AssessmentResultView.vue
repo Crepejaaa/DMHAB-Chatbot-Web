@@ -44,7 +44,7 @@
                   href="tel:1323"
                   class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold rounded-full shadow-sm text-white bg-rose-600 hover:bg-rose-700 transition-colors duration-200"
                 >
-                  📞 {{ $t('assessmentResult.callDmh') }}
+                  <Phone :size="20" :stroke-width="2" aria-hidden="true" /> {{ $t('assessmentResult.callDmh') }}
                 </a>
                 <button
                   type="button"
@@ -115,7 +115,7 @@
                 href="tel:1323"
                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-semibold rounded-full shadow-sm text-white bg-rose-600 hover:bg-rose-700 transition-colors duration-200"
               >
-                📞 {{ $t('assessmentResult.callDmh') }}
+                <Phone :size="20" :stroke-width="2" aria-hidden="true" /> {{ $t('assessmentResult.callDmh') }}
               </a>
               <button
                 type="button"
@@ -142,7 +142,7 @@
               @click="goBack"
               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-medium rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
             >
-              ← {{ $t('common.backHome') }}
+              <ArrowLeft :size="20" :stroke-width="2" aria-hidden="true" /> {{ $t('common.backHome') }}
             </button>
           </div>
         </template>
@@ -176,7 +176,7 @@
                 href="tel:1323"
                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-semibold rounded-full shadow-sm text-white bg-rose-600 hover:bg-rose-700 transition-colors duration-200"
               >
-                📞 {{ $t('assessmentResult.callDmh') }}
+                <Phone :size="20" :stroke-width="2" aria-hidden="true" /> {{ $t('assessmentResult.callDmh') }}
               </a>
               <button
                 type="button"
@@ -203,7 +203,7 @@
               @click="goBack"
               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-medium rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
             >
-              ← {{ $t('common.backHome') }}
+              <ArrowLeft :size="20" :stroke-width="2" aria-hidden="true" /> {{ $t('common.backHome') }}
             </button>
           </div>
         </template>
@@ -235,7 +235,7 @@
                 <p class="font-semibold text-gray-800">{{ $t('assessmentResult.privacyHeading') }}</p>
                 <p>{{ $t('assessmentResult.term1') }}</p>
                 <p class="font-bold text-rose-600 bg-rose-50 p-2 rounded border border-rose-200">
-                  {{ $t('assessmentResult.termImportant') }}
+                  <TriangleAlert :size="16" :stroke-width="2" class="inline-block align-[-3px] mr-1" aria-hidden="true" />{{ $t('assessmentResult.termImportant') }}
                 </p>
                 <p>{{ $t('assessmentResult.term2') }}</p>
               </div>
@@ -283,6 +283,7 @@
 </template>
 
 <script setup>
+import { Phone, ArrowLeft, TriangleAlert } from '@lucide/vue'
 import { ref, computed, onMounted, inject } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '../api/axios'

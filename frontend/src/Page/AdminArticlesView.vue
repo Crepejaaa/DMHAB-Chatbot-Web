@@ -88,7 +88,8 @@
           <!-- Modal Header -->
           <div class="bg-gradient-to-r from-[#045F54] to-[#0D9488] px-6 py-5 flex items-center justify-between">
             <div>
-              <h3 class="text-lg font-extrabold text-white">
+              <h3 class="flex items-center gap-2 text-lg font-extrabold text-white">
+                <component :is="editingArticle?.id ? Pencil : NotebookPen" :size="20" :stroke-width="2" class="shrink-0" aria-hidden="true" />
                 {{ editingArticle?.id ? $t('admin.articles.modalEdit') : $t('admin.articles.modalCreate') }}
               </h3>
               <p class="text-xs text-[#D1FAE5] mt-0.5">{{ $t('admin.articles.modalSubtitle') }}</p>
@@ -209,7 +210,7 @@
 
             <!-- Preview card -->
             <div v-if="articleForm.title || articleForm.content" class="border border-dashed border-[#0D9488]/30 rounded-2xl p-4 bg-[#F0FDF9]">
-              <p class="text-xs font-bold text-[#0D9488] mb-2 uppercase tracking-wider">{{ $t('admin.articles.previewLabel') }}</p>
+              <p class="text-xs font-bold text-[#0D9488] mb-2 uppercase tracking-wider flex items-center gap-1.5"><Eye :size="16" :stroke-width="2" aria-hidden="true" /> {{ $t('admin.articles.previewLabel') }}</p>
               <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
                 <div class="flex items-center gap-2 mb-2">
                   <span v-if="articleForm.category" :class="categoryColor(articleForm.category)" class="px-2 py-0.5 rounded-full text-[10px] font-bold border">
@@ -226,7 +227,7 @@
 
           <!-- Modal Footer -->
           <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between bg-gray-50/50">
-            <p class="text-xs text-gray-400">{{ $t('admin.articles.requiredNoteBefore') }} <span class="text-rose-500 font-bold">*</span> {{ $t('admin.articles.requiredNoteAfter') }}</p>
+            <p class="text-xs text-gray-400"><TriangleAlert :size="16" :stroke-width="2" class="inline-block align-[-3px] mr-1" aria-hidden="true" />{{ $t('admin.articles.requiredNoteBefore') }} <span class="text-rose-500 font-bold">*</span> {{ $t('admin.articles.requiredNoteAfter') }}</p>
             <div class="flex gap-3">
               <button
                 @click="closeArticleEditor"
@@ -277,6 +278,7 @@
 </template>
 
 <script setup>
+import { Pencil, NotebookPen, Eye, TriangleAlert } from '@lucide/vue'
 import { dateLocale } from '../i18n'
 import { ref, computed, inject, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'

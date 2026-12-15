@@ -557,7 +557,7 @@
                     >
                       <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                       <span>{{ item.media.length === 1 ? $t('checkin.watchVideo') : (locale === 'en' ? (m.labelEn || m.label) : m.label) }}</span>
-                      <span aria-hidden="true">↗</span>
+                      <ExternalLink :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" />
                     </a>
                   </div>
                 </div>
@@ -1440,6 +1440,7 @@
 </template>
 
 <script setup>
+import { ExternalLink } from '@lucide/vue'
 import { ref, computed, onMounted, onUnmounted, watch, inject } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
