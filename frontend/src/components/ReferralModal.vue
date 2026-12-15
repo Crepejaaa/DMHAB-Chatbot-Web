@@ -158,7 +158,7 @@
               href="https://ooca.co/"
               target="_blank"
               rel="noopener"
-              class="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0D9488] px-3 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-[#045F54] focus:outline-none focus:ring-2 focus:ring-[#0D9488] transition-colors"
+              class="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0D9488] px-3 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-[#0D9488]/90 focus:outline-none focus:ring-2 focus:ring-[#0D9488] transition-colors"
             >
               <span>{{ $t('assessmentResult.referral.oocaBtn') }}</span>
               <ExternalLink :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" />

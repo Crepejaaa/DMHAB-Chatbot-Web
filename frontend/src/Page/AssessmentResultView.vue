@@ -1,28 +1,28 @@
 <template>
-  <div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8" :class="{ 'dark-mode-page': isDarkMode }">
-    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+  <div class="min-h-screen bg-[#FAF9F5] py-12 px-4 sm:px-6 lg:px-8" :class="{ 'dark-mode-page': isDarkMode }">
+    <div class="max-w-3xl mx-auto bg-white border border-gray-200 rounded-2xl overflow-hidden">
       <div class="px-6 py-8 sm:p-10">
         <div class="flex justify-end mb-4">
-          <div class="bg-[#045F54] rounded-full"><LanguageSwitcher /></div>
+          <div class="bg-[#0D9488] rounded-lg"><LanguageSwitcher /></div>
         </div>
 
         <!-- โหลดผลล่าสุดเมื่อเปิดหน้า /assessment-result ตรง ๆ -->
         <div v-if="isLoadingLatest" class="py-16 flex flex-col items-center justify-center gap-3">
-          <div class="h-9 w-9 animate-spin rounded-full border-4 border-teal-200 border-t-[#0D9488]"></div>
+          <div class="h-9 w-9 animate-spin rounded-full border-4 border-gray-200 border-t-[#0D9488]"></div>
         </div>
 
         <!-- กรณีที่ 1: พบความเสี่ยงภาวะซึมเศร้าจาก DASS-21 -> ชวนทำแบบประเมิน PHQ-A โดยไม่แสดงระดับภาวะซึมเศร้า -->
         <template v-else-if="isDepressionRiskInvite">
           <div class="text-center py-4 sm:py-6">
-            <div class="mx-auto mb-5 w-20 h-20 rounded-full bg-teal-50 border-2 border-teal-200 flex items-center justify-center overflow-hidden shadow-sm">
+            <div class="mx-auto mb-5 w-20 h-20 rounded-full bg-[#0D9488]/15 border-2 border-gray-200 flex items-center justify-center overflow-hidden">
               <img src="/phuenjaizone-logo.jpg" :alt="$t('common.logoAlt')" class="w-full h-full object-contain" />
             </div>
 
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-4 leading-snug">
+            <h1 class="text-2xl sm:text-3xl font-bold text-[#1E293B] mb-4 leading-snug">
               {{ $t('assessmentResult.nongMukInviteTitle') }}
             </h1>
 
-            <p class="text-base sm:text-lg text-gray-600 max-w-xl mx-auto leading-relaxed mb-8">
+            <p class="text-base sm:text-lg text-[#64748B] max-w-xl mx-auto leading-relaxed mb-8">
               {{ $t('assessmentResult.nongMukInviteDesc') }}
             </p>
 
@@ -65,14 +65,14 @@
               <button
                 type="button"
                 @click="goToPhqA"
-                class="w-full sm:w-auto inline-flex items-center justify-center px-8 py-3.5 text-base font-bold rounded-full shadow-md text-white bg-gradient-to-r from-[#045F54] to-[#0D9488] hover:from-[#034d44] hover:to-[#0b8277] transition-all duration-200 cursor-pointer"
+                class="w-full sm:w-auto inline-flex items-center justify-center px-8 py-3.5 text-base font-bold rounded-lg text-white bg-[#0D9488] hover:bg-[#0D9488]/90 transition-all duration-200 cursor-pointer"
               >
                 {{ $t('assessmentResult.nongMukInviteAccept') }}
               </button>
               <button
                 type="button"
                 @click="goBack"
-                class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 text-base font-medium rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
+                class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 text-base font-medium rounded-lg border border-gray-300 bg-white text-[#1E293B] hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
               >
                 {{ $t('assessmentResult.nongMukInviteLater') }}
               </button>
@@ -82,29 +82,29 @@
 
         <!-- กรณีที่ 2: ผลแบบประเมินเพิ่มเติม PHQ-A -->
         <template v-else-if="isPhqaResult">
-          <h1 class="text-3xl font-extrabold text-gray-900 text-center mb-6">{{ $t('assessmentResult.title') }}</h1>
+          <h1 class="text-3xl font-bold text-[#1E293B] text-center mb-6">{{ $t('assessmentResult.title') }}</h1>
 
           <div class="text-center mb-8">
-            <p class="text-sm font-semibold text-gray-500 mb-3">{{ $t('assessmentResult.phqaResultTitle') }}</p>
+            <p class="text-sm font-semibold text-[#64748B] mb-3">{{ $t('assessmentResult.phqaResultTitle') }}</p>
 
             <div class="inline-block rounded-2xl border px-8 py-5 mb-4" :class="phqaStyle.card">
-              <p class="text-2xl sm:text-3xl font-extrabold" :class="phqaStyle.text">
+              <p class="text-2xl sm:text-3xl font-bold" :class="phqaStyle.text">
                 {{ $t(`assessmentResult.phqaLevel.${phqaSeverity}`) }}
               </p>
             </div>
 
-            <p class="mt-2 text-base sm:text-lg text-gray-700 max-w-xl mx-auto leading-relaxed">
+            <p class="mt-2 text-base sm:text-lg text-[#1E293B] max-w-xl mx-auto leading-relaxed">
               {{ $t(`assessmentResult.phqaAdvice.${phqaSeverity}`) }}
             </p>
 
             <div
               v-if="phqaSuicideRisk"
-              class="mt-5 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium max-w-xl mx-auto leading-relaxed"
+              class="mt-5 p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium max-w-xl mx-auto leading-relaxed"
             >
               {{ $t('assessmentResult.phqaSuicideAlert') }}
             </div>
 
-            <p class="text-xs text-gray-500 mt-5 leading-relaxed">
+            <p class="text-sm text-[#64748B] mt-5 leading-relaxed">
               {{ $t('assessmentResult.phqaDisclaimer') }}
             </p>
           </div>
@@ -133,14 +133,14 @@
             <button
               v-else
               @click="openTermsModal"
-              class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200 cursor-pointer"
+              class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-semibold rounded-lg text-white bg-[#0D9488] hover:bg-[#0D9488]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0D9488] transition-colors duration-200 cursor-pointer"
             >
               {{ $t('assessmentResult.talkToBot') }}
             </button>
             <button
               type="button"
               @click="goBack"
-              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-medium rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-medium rounded-lg border border-gray-300 bg-white text-[#1E293B] hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
             >
               <ArrowLeft :size="20" :stroke-width="2" aria-hidden="true" /> {{ $t('common.backHome') }}
             </button>
@@ -149,10 +149,10 @@
 
         <!-- กรณีที่ 3: ผล DASS-21 ปกติ (ไม่พบความเสี่ยงภาวะซึมเศร้า) -->
         <template v-else>
-          <h1 class="text-3xl font-extrabold text-gray-900 text-center mb-6">{{ $t('assessmentResult.title') }}</h1>
+          <h1 class="text-3xl font-bold text-[#1E293B] text-center mb-6">{{ $t('assessmentResult.title') }}</h1>
 
           <div class="text-center mb-8">
-            <h2 class="text-lg font-bold text-gray-800 mb-4">{{ $t('assessmentResult.dassTitle') }}</h2>
+            <h2 class="text-lg font-bold text-[#1E293B] mb-4">{{ $t('assessmentResult.dassTitle') }}</h2>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
               <div
                 v-for="dim in dimensionCards"
@@ -160,13 +160,13 @@
                 class="rounded-2xl border p-4 text-center"
                 :class="dim.cardClass"
               >
-                <p class="text-sm font-semibold text-gray-700 mb-1">{{ dim.label }}</p>
-                <p class="text-xl font-extrabold" :class="dim.textClass">{{ dim.levelLabel }}</p>
+                <p class="text-sm font-semibold text-[#1E293B] mb-1">{{ dim.label }}</p>
+                <p class="text-xl font-bold" :class="dim.textClass">{{ dim.levelLabel }}</p>
               </div>
             </div>
-            <p class="text-xs text-gray-500 mb-6 leading-relaxed">{{ $t('assessmentResult.dassNote') }}</p>
-            <h2 class="text-2xl font-semibold text-gray-800">{{ suggestionTitle }}</h2>
-            <p class="mt-4 text-lg text-gray-600">{{ suggestionDetail }}</p>
+            <p class="text-sm text-[#64748B] mb-6 leading-relaxed">{{ $t('assessmentResult.dassNote') }}</p>
+            <h2 class="text-2xl font-semibold text-[#1E293B]">{{ suggestionTitle }}</h2>
+            <p class="mt-4 text-lg text-[#64748B]">{{ suggestionDetail }}</p>
           </div>
 
           <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 mt-8">
@@ -194,14 +194,14 @@
             <!-- เปิด Terms Modal ก่อนเข้าแชต (แสดงทั้งระดับปกติ ปานกลาง และกรณี DASS ซึมเศร้าปกติแต่ด้านอื่นรุนแรง) -->
             <button
               @click="openTermsModal"
-              class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200 cursor-pointer"
+              class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-semibold rounded-lg text-white bg-[#0D9488] hover:bg-[#0D9488]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0D9488] transition-colors duration-200 cursor-pointer"
             >
               {{ $t('assessmentResult.talkToBot') }}
             </button>
             <button
               type="button"
               @click="goBack"
-              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-medium rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-medium rounded-lg border border-gray-300 bg-white text-[#1E293B] hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
             >
               <ArrowLeft :size="20" :stroke-width="2" aria-hidden="true" /> {{ $t('common.backHome') }}
             </button>
@@ -218,21 +218,19 @@
       <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" @click="closeTermsModal"></div>
         <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-        <div class="inline-block align-bottom bg-white rounded-2xl px-6 pt-6 pb-6 text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+        <div class="inline-block align-bottom bg-white rounded-2xl px-6 pt-6 pb-6 text-left overflow-hidden shadow-2xl transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <div>
-            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-teal-100">
-              <svg class="h-6 w-6 text-teal-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg class="mx-auto h-6 w-6 text-[#0D9488]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.033C3.12 6.516 3 7.248 3 8c0 5.525 3.797 10.269 9 11.622 5.203-1.353 9-6.097 9-11.622 0-.752-.12-1.484-.382-2.016z" />
               </svg>
-            </div>
             <div class="mt-3 text-center sm:mt-5">
-              <h3 class="text-xl font-bold text-gray-900" id="terms-modal-title">
+              <h3 class="text-xl font-bold text-[#1E293B]" id="terms-modal-title">
                 {{ $t('assessmentResult.termsTitle') }}
               </h3>
 
               <!-- ข้อความนโยบายความเป็นส่วนตัวและคำเตือนสำคัญ -->
-              <div class="mt-4 text-sm text-gray-600 bg-gray-50 p-4 rounded-xl text-left border border-gray-200 max-h-48 overflow-y-auto space-y-2">
-                <p class="font-semibold text-gray-800">{{ $t('assessmentResult.privacyHeading') }}</p>
+              <div class="mt-4 text-sm text-[#64748B] bg-gray-50 p-4 rounded-lg text-left border border-gray-200 max-h-48 overflow-y-auto space-y-2">
+                <p class="font-semibold text-[#1E293B]">{{ $t('assessmentResult.privacyHeading') }}</p>
                 <p>{{ $t('assessmentResult.term1') }}</p>
                 <p class="font-bold text-rose-600 bg-rose-50 p-2 rounded border border-rose-200">
                   <TriangleAlert :size="16" :stroke-width="2" class="inline-block align-[-3px] mr-1" aria-hidden="true" />{{ $t('assessmentResult.termImportant') }}
@@ -246,9 +244,9 @@
                   type="checkbox"
                   id="accept-terms"
                   v-model="isAccepted"
-                  class="h-5 w-5 text-teal-600 focus:ring-teal-500 border-gray-300 rounded cursor-pointer"
+                  class="h-5 w-5 text-[#0D9488] focus:ring-[#0D9488] border-gray-300 rounded cursor-pointer"
                 />
-                <label for="accept-terms" class="text-sm font-medium text-gray-700 cursor-pointer select-none">
+                <label for="accept-terms" class="text-sm font-medium text-[#1E293B] cursor-pointer select-none">
                   {{ $t('assessmentResult.accept') }}
                 </label>
               </div>
@@ -261,8 +259,8 @@
               type="button"
               :disabled="!isAccepted"
               :class="[
-                'w-full inline-flex justify-center rounded-full border border-transparent shadow-sm px-5 py-2.5 text-base font-medium text-white transition-all duration-200 sm:text-sm',
-                isAccepted ? 'bg-teal-600 hover:bg-teal-700 focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 cursor-pointer' : 'bg-gray-300 cursor-not-allowed opacity-60'
+                'w-full inline-flex justify-center rounded-lg border px-5 py-2.5 text-base font-semibold transition-all duration-200',
+                isAccepted ? 'border-transparent text-white bg-[#0D9488] hover:bg-[#0D9488]/90 focus:ring-2 focus:ring-offset-2 focus:ring-[#0D9488] cursor-pointer' : 'border-gray-200 bg-gray-100 text-[#64748B] cursor-not-allowed'
               ]"
               @click="proceedToChat"
             >
@@ -270,7 +268,7 @@
             </button>
             <button
               type="button"
-              class="w-full inline-flex justify-center rounded-full border border-gray-300 shadow-sm px-5 py-2.5 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm cursor-pointer"
+              class="w-full inline-flex justify-center rounded-lg border border-gray-300 px-5 py-2.5 bg-white text-base font-medium text-[#1E293B] hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0D9488] cursor-pointer"
               @click="closeTermsModal"
             >
               {{ $t('assessmentResult.cancel') }}
