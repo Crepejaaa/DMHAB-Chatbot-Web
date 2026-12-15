@@ -1,12 +1,12 @@
 <template>
   <!-- ปุ่มสลับภาษา TH | EN -->
-  <div class="flex items-center bg-black/10 rounded-full border border-white/20 shadow-sm p-0.5 text-xs font-semibold">
+  <div class="flex items-center bg-black/20 rounded-lg border border-white/20 p-0.5 text-xs font-semibold">
     <button
       v-for="lang in languages"
       :key="lang.code"
       @click="setLocale(lang.code)"
-      :class="locale === lang.code ? 'bg-white text-[#045F54]' : 'text-white hover:bg-white/10'"
-      class="px-2.5 py-1 rounded-full transition-colors duration-200"
+      :class="locale === lang.code ? 'bg-white text-[#0D9488]' : 'text-white hover:bg-white/10'"
+      class="px-2.5 py-1 rounded-lg transition-colors duration-200"
     >
       {{ lang.label }}
     </button>
