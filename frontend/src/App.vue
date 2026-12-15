@@ -86,7 +86,7 @@ body {
   color: #e2e8f0 !important;
 }
 
-.dark-mode .mobile-menu-toggle-line {
+.dark-mode .mobile-menu-toggle-line:not(#_) {
   background-color: #ffffff !important;
 }
 

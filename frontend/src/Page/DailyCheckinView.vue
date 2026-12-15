@@ -1,13 +1,13 @@
 <template>
-  <div :class="['min-h-screen flex flex-col font-sans text-[#1E293B] transition-colors duration-500', isDarkMode ? 'dark-mode-page bg-[#0F172A] text-slate-100' : 'bg-[#F8FAF9]']">
+  <div :class="['min-h-screen flex flex-col font-sans text-[#1E293B] transition-colors duration-200', isDarkMode ? 'dark-mode-page bg-[#0F172A] text-slate-100' : 'bg-[#FAF9F5]']">
 
     <!-- ========== 1. Top Navbar ========== -->
-    <nav class="bg-gradient-to-r from-[#045F54] via-[#0D9488] to-[#059669] text-white px-6 py-3 flex justify-between items-center shadow-md sticky top-0 z-[100]">
+    <nav class="bg-[#0D9488] text-white border-b border-white/20 px-6 py-3 flex justify-between items-center sticky top-0 z-[100]">
       <div class="flex items-center gap-2 sm:gap-3">
         <button
           type="button"
           @click="$router.push('/services')"
-          class="hover:bg-white/20 p-2 rounded-full transition text-white shrink-0 cursor-pointer flex items-center justify-center"
+          class="hover:bg-white/20 p-2 rounded-lg transition text-white shrink-0 cursor-pointer flex items-center justify-center"
           :title="$t('common.back')"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -16,33 +16,33 @@
         </button>
         <router-link to="/" class="flex items-center gap-1.5 sm:gap-2">
           <div class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center shrink-0">
-            <img src="/phuenjaizone-logo.jpg" alt="PhuenJaiZone Logo" class="w-full h-full object-contain rounded-full shadow-sm" />
+            <img src="/phuenjaizone-logo.jpg" alt="PhuenJaiZone Logo" class="w-full h-full object-contain rounded-full" />
           </div>
           <span class="text-xl font-bold tracking-wide">{{ $t('common.brand') }}</span>
         </router-link>
       </div>
 
       <div class="hidden md:flex gap-8 items-center text-sm font-medium">
-        <router-link to="/" class="hover:text-[#D1FAE5] transition">{{ $t('nav.home') }}</router-link>
-        <router-link to="/about" class="hover:text-[#D1FAE5] transition">{{ $t('nav.about') }}</router-link>
-        <router-link to="/services" class="hover:text-[#D1FAE5] transition">{{ $t('nav.services') }}</router-link>
-        <router-link to="/blog" class="hover:text-[#D1FAE5] transition">{{ $t('nav.blog') }}</router-link>
+        <router-link to="/" class="hover:underline underline-offset-4 transition">{{ $t('nav.home') }}</router-link>
+        <router-link to="/about" class="hover:underline underline-offset-4 transition">{{ $t('nav.about') }}</router-link>
+        <router-link to="/services" class="hover:underline underline-offset-4 transition">{{ $t('nav.services') }}</router-link>
+        <router-link to="/blog" class="hover:underline underline-offset-4 transition">{{ $t('nav.blog') }}</router-link>
         <AdminNavLink />
       </div>
 
       <div class="flex gap-3 items-center text-sm">
         <LanguageSwitcher />
 
-        <div class="hidden md:flex items-center gap-2 mr-2 bg-black/10 px-3 py-1.5 rounded-full border border-white/20 shadow-sm" :title="$t('nav.darkModeTitle')">
+        <div class="hidden md:flex items-center gap-2 mr-2 bg-black/10 px-3 py-1.5 rounded-lg border border-white/20" :title="$t('nav.darkModeTitle')">
           <span class="text-xs font-semibold text-white">{{ $t('nav.darkMode') }}</span>
           <button
             @click="isDarkMode = !isDarkMode"
-            :class="isDarkMode ? 'bg-white' : 'bg-[#045F54]'"
-            class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-300 focus:outline-none shadow-inner border border-white/30"
+            :class="isDarkMode ? 'bg-white' : 'bg-black/20'"
+            class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-200 focus:outline-none border border-white/30"
           >
             <span
               :class="isDarkMode ? 'translate-x-4 bg-[#1E293B]' : 'translate-x-1 bg-white'"
-              class="inline-block h-3 w-3 transform rounded-full transition-transform duration-300"
+              class="inline-block h-3 w-3 transform rounded-full transition-transform duration-200"
             ></span>
           </button>
         </div>
@@ -52,53 +52,36 @@
     </nav>
 
     <!-- ========== 2. Hero Header ========== -->
-    <header class="bg-gradient-to-r from-[#045F54] via-[#0D9488] to-[#059669] text-white pt-8 pb-24 px-6 lg:px-12 relative overflow-hidden shadow-sm">
-      <div class="absolute inset-0 pointer-events-none opacity-10">
-        <svg viewBox="0 0 800 400" class="w-full h-full object-cover">
-          <path d="M 0,200 Q 200,80 400,200 T 800,200" fill="none" stroke="currentColor" stroke-width="12" />
-          <circle cx="700" cy="100" r="140" fill="none" stroke="currentColor" stroke-width="8" />
-          <circle cx="120" cy="300" r="90" fill="none" stroke="currentColor" stroke-width="6" />
-        </svg>
-      </div>
-
-      <div class="container mx-auto max-w-5xl relative z-10">
+    <header class="bg-[#0D9488] text-white py-10 px-6 lg:px-12">
+      <div class="container mx-auto max-w-5xl">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div class="flex gap-4 items-start">
-            <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/25 shadow-inner shrink-0 mt-1">
-              <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-                <path d="m9 16 2 2 4-4" />
-              </svg>
-            </div>
+          <div>
             <div>
-              <div class="flex items-center gap-2 mb-1 flex-wrap">
-                <span class="text-xs uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-white/20 text-[#D1FAE5] border border-white/20">
+              <div class="flex items-center gap-x-4 gap-y-1 mb-1 flex-wrap">
+                <span class="text-sm font-semibold text-white">
                   {{ $t('checkin.today') }} • {{ todayShortDate }}
                 </span>
-                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-400/20 text-[#D1FAE5] border border-emerald-300/30 flex items-center gap-1">
+                <span class="text-sm text-white flex items-center gap-1">
                   <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>
                   Database Synced
                 </span>
               </div>
-              <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+              <h1 class="text-3xl md:text-4xl font-bold text-white tracking-tight">
                 {{ $t('checkin.title') }}
               </h1>
-              <p class="text-xs md:text-sm text-[#D1FAE5] max-w-xl mt-1 leading-relaxed">
+              <p class="text-sm text-white max-w-xl mt-1 leading-relaxed">
                 {{ $t('checkin.subtitle') }}
               </p>
             </div>
           </div>
 
           <!-- Quick Today Status Widget -->
-          <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-4 flex items-center gap-4 text-xs shrink-0 self-start md:self-auto shadow-sm">
-            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" :class="todayCheckin ? 'bg-emerald-400/25 text-emerald-200' : 'bg-amber-400/25 text-amber-200'">
+          <div class="border border-white/40 rounded-2xl p-4 flex items-center gap-4 text-xs shrink-0 self-start md:self-auto">
+            <div class="shrink-0">
               <svg v-if="todayCheckin" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
               </svg>
-              <svg v-else class="w-5 h-5 text-white animate-spin-slow" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg v-else class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="12" />
               </svg>
             </div>
@@ -106,7 +89,7 @@
               <p class="font-bold text-white text-sm">
                 {{ todayCheckin ? $t('checkin.checkedIn') : $t('checkin.notCheckedIn') }}
               </p>
-              <p class="text-[#D1FAE5] text-[11px] mt-0.5">
+              <p class="text-white text-sm mt-0.5">
                 <span v-if="todayCheckin">{{ getMoodLabel(todayCheckin.score) }} ({{ todayCheckin.score }}/5)</span>
                 <span v-else>{{ $t('checkin.oneMinuteHint') }}</span>
               </p>
@@ -117,23 +100,21 @@
     </header>
 
     <!-- ========== 3. Main Content Container ========== -->
-    <main class="flex-1 w-full max-w-5xl mx-auto px-4 md:px-6 -mt-16 pb-16 space-y-8 relative z-20">
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 md:px-6 pt-10 pb-16 space-y-8">
 
       <!-- ==================== STEP 1 : Today Check-in Form Card ==================== -->
-      <section class="rounded-3xl shadow-xl overflow-hidden border transition-all duration-300"
-        :class="isDarkMode ? 'bg-[#1E293B] border-slate-700/60' : 'bg-white border-slate-100'">
+      <section class="rounded-2xl overflow-hidden border transition-all duration-200"
+        :class="isDarkMode ? 'bg-[#1E293B] border-slate-700/60' : 'bg-white border-gray-200'">
 
         <!-- Card Header Banner -->
-        <div class="bg-gradient-to-r from-[#0D9488] to-[#059669] px-6 py-4 flex items-center justify-between text-white">
+        <div class="px-6 md:px-8 py-4 flex items-center justify-between gap-3 border-b" :class="isDarkMode ? 'border-slate-700/60 text-white' : 'border-gray-200 text-[#1E293B]'">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
-              <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <svg class="w-5 h-5 shrink-0 text-[#0D9488]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
               </svg>
-            </div>
             <div>
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-[#D1FAE5]">{{ todayFullDate }}</p>
-              <h2 class="font-extrabold text-base md:text-lg leading-tight">
+              <p class="text-sm text-[#64748B]">{{ todayFullDate }}</p>
+              <h2 class="font-bold text-base md:text-lg leading-tight">
                 {{ todayCheckin ? $t('checkin.updateCheckin') : $t('checkin.howFeel') }}
               </h2>
             </div>
@@ -141,12 +122,12 @@
 
           <!-- Status Pill -->
           <div class="flex items-center gap-2">
-            <span v-if="todayCheckin" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/20 text-white border border-white/25">
+            <span v-if="todayCheckin" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#64748B] whitespace-nowrap">
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
               {{ $t('checkin.checkedIn') }}
             </span>
-            <span v-else class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/20 text-white border border-white/25">
-              <span class="w-2 h-2 rounded-full bg-amber-300 animate-ping"></span>
+            <span v-else class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#64748B] whitespace-nowrap">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
               {{ $t('checkin.notCheckedIn') }}
             </span>
           </div>
@@ -157,67 +138,65 @@
           <!-- แถบลำดับขั้น 1-2-3 (แสดงความคืบหน้าและเครื่องหมายถูกเมื่อทำแล้ว) -->
           <div
             :class="[
-              'grid grid-cols-3 gap-2 rounded-2xl border p-2.5 sm:p-3',
-              isDarkMode ? 'bg-slate-800/70 border-slate-700' : 'bg-teal-50/60 border-teal-100'
+              'grid grid-cols-3 gap-2'
             ]"
           >
             <a
               href="#checkin-step-1"
               :class="[
-                'flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-xl px-2 sm:px-2.5 py-2 text-xs font-bold text-center sm:text-left min-w-0 transition-colors',
+                'flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg px-2 sm:px-2.5 py-2 text-xs font-bold text-center sm:text-left min-w-0 transition-colors',
                 step1Done
                   ? (isDarkMode ? 'bg-emerald-950/70 text-emerald-200 border border-emerald-700/70' : 'bg-emerald-100/80 text-emerald-900 border border-emerald-200')
-                  : (isDarkMode ? 'bg-slate-900/60 text-slate-300 border border-slate-700' : 'bg-white text-slate-700 border border-slate-200')
+                  : (isDarkMode ? 'bg-slate-900/60 text-slate-300 border border-slate-700' : 'bg-white text-[#1E293B] border border-gray-200')
               ]"
             >
-              <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px] font-extrabold"
+              <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs font-bold"
                 :class="step1Done ? 'bg-emerald-600 text-white' : 'bg-[#0D9488] text-white'">
                 <svg v-if="step1Done" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
                 <span v-else>1</span>
               </span>
-              <span class="whitespace-normal leading-tight break-words line-clamp-2">{{ $t('checkin.steps.step1') }}</span>
+              <span class="whitespace-normal leading-snug break-words">{{ $t('checkin.steps.step1') }}</span>
             </a>
 
             <a
               href="#checkin-step-2"
               :class="[
-                'flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-xl px-2 sm:px-2.5 py-2 text-xs font-bold text-center sm:text-left min-w-0 transition-colors',
+                'flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg px-2 sm:px-2.5 py-2 text-xs font-bold text-center sm:text-left min-w-0 transition-colors',
                 step2Done
                   ? (isDarkMode ? 'bg-emerald-950/70 text-emerald-200 border border-emerald-700/70' : 'bg-emerald-100/80 text-emerald-900 border border-emerald-200')
-                  : (isDarkMode ? 'bg-slate-900/60 text-slate-300 border border-slate-700' : 'bg-white text-slate-700 border border-slate-200')
+                  : (isDarkMode ? 'bg-slate-900/60 text-slate-300 border border-slate-700' : 'bg-white text-[#1E293B] border border-gray-200')
               ]"
             >
-              <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px] font-extrabold"
+              <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs font-bold"
                 :class="step2Done ? 'bg-emerald-600 text-white' : 'bg-[#0D9488] text-white'">
                 <svg v-if="step2Done" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
                 <span v-else>2</span>
               </span>
-              <span class="whitespace-normal leading-tight break-words line-clamp-2">{{ $t('checkin.steps.step2') }}</span>
+              <span class="whitespace-normal leading-snug break-words">{{ $t('checkin.steps.step2') }}</span>
             </a>
 
             <a
               href="#checkin-step-3"
               :class="[
-                'flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-xl px-2 sm:px-2.5 py-2 text-xs font-bold text-center sm:text-left min-w-0 transition-colors',
+                'flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg px-2 sm:px-2.5 py-2 text-xs font-bold text-center sm:text-left min-w-0 transition-colors',
                 step3Done
                   ? (isDarkMode ? 'bg-emerald-950/70 text-emerald-200 border border-emerald-700/70' : 'bg-emerald-100/80 text-emerald-900 border border-emerald-200')
-                  : (isDarkMode ? 'bg-slate-900/60 text-slate-300 border border-slate-700' : 'bg-white text-slate-700 border border-slate-200')
+                  : (isDarkMode ? 'bg-slate-900/60 text-slate-300 border border-slate-700' : 'bg-white text-[#1E293B] border border-gray-200')
               ]"
             >
-              <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px] font-extrabold"
+              <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs font-bold"
                 :class="step3Done ? 'bg-emerald-600 text-white' : 'bg-[#0D9488] text-white'">
                 <svg v-if="step3Done" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
                 <span v-else>3</span>
               </span>
-              <span class="whitespace-normal leading-tight break-words line-clamp-2">{{ $t('checkin.steps.step3') }}</span>
+              <span class="whitespace-normal leading-snug break-words">{{ $t('checkin.steps.step3') }}</span>
             </a>
           </div>
 
           <!-- 1. Mood Cards Selector (5 Levels - Clean SVG Icons) -->
           <div id="checkin-step-1">
             <div class="flex items-center justify-between mb-4">
-              <label :class="['text-sm font-bold flex items-center gap-2', isDarkMode ? 'text-slate-200' : 'text-slate-800']">
-                <span class="w-2 h-2 rounded-full bg-[#0D9488]"></span>
+              <label :class="['text-sm font-bold flex items-center gap-2', isDarkMode ? 'text-slate-200' : 'text-[#1E293B]']">
                 {{ $t('checkin.howFeel') }}
               </label>
               <span class="text-xs font-semibold text-[#0D9488]">
@@ -232,22 +211,22 @@
                 type="button"
                 @click="selectMood(mood)"
                 :class="[
-                  'relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all duration-300 cursor-pointer group text-center',
+                  'relative flex flex-col items-center justify-center p-4 rounded-lg border-2 transition-all duration-200 cursor-pointer group text-center',
                   selectedMoodId === mood.id
-                    ? (isDarkMode ? 'border-[#0D9488] bg-[#0D9488]/20 shadow-lg ring-2 ring-[#0D9488]/30 scale-[1.03]' : mood.activeClass + ' border-[#0D9488] shadow-md ring-2 ring-[#0D9488]/25 scale-[1.03]')
-                    : (isDarkMode ? 'border-slate-700/60 bg-slate-800/40 hover:border-slate-600 hover:bg-slate-800' : 'border-slate-100 bg-slate-50/70 hover:border-slate-200 hover:bg-white hover:shadow-sm')
+                    ? (isDarkMode ? 'border-[#0D9488] bg-[#0D9488]/20 ring-2 ring-[#0D9488]/30' : mood.activeClass + ' border-[#0D9488] ring-2 ring-[#0D9488]/25')
+                    : (isDarkMode ? 'border-slate-700/60 bg-slate-800/40 hover:border-slate-600 hover:bg-slate-800' : 'border-gray-200 bg-white hover:border-[#0D9488]/40')
                 ]"
               >
                 <div v-if="selectedMoodId === mood.id"
-                  class="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#0D9488] text-white flex items-center justify-center shadow-sm">
+                  class="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#0D9488] text-white flex items-center justify-center">
                   <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                     <path d="M5 13l4 4L19 7"/>
                   </svg>
                 </div>
 
                 <!-- Mood SVG Icon Container -->
-                <div class="w-14 h-14 rounded-2xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 mb-2.5"
-                  :style="{ color: mood.color, backgroundColor: isDarkMode ? 'rgba(255,255,255,0.05)' : mood.iconBg }">
+                <div class="mb-2.5"
+                  :style="{ color: mood.color }">
                   <!-- Mood 5: Great -->
                   <svg v-if="mood.id === 5" class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10" />
@@ -285,18 +264,18 @@
                   </svg>
                 </div>
 
-                <span :class="['text-xs font-bold leading-tight', selectedMoodId === mood.id ? 'text-[#0D9488]' : (isDarkMode ? 'text-slate-300' : 'text-slate-700')]">
+                <span :class="['text-sm font-bold leading-snug', selectedMoodId === mood.id ? 'text-[#0D9488]' : (isDarkMode ? 'text-slate-300' : 'text-[#1E293B]')]">
                   {{ mood.label }}
                 </span>
-                <span class="text-[10px] text-slate-400 mt-0.5">
+                <span class="text-xs text-[#64748B] mt-0.5">
                   {{ mood.score }}/5
                 </span>
               </button>
             </div>
 
             <!-- Contextual Warm Feedback Quote -->
-            <div class="mt-4 p-3.5 rounded-2xl border text-xs leading-relaxed flex items-center gap-3 transition-all duration-300"
-              :class="isDarkMode ? 'bg-slate-800/60 border-slate-700/60 text-slate-300' : 'bg-emerald-50/70 border-emerald-100 text-emerald-950'">
+            <div class="mt-4 p-3.5 rounded-lg text-sm leading-relaxed flex items-center gap-3 transition-all duration-200"
+              :class="isDarkMode ? 'bg-slate-800/60 text-slate-300' : 'bg-[#0D9488]/15 text-[#1E293B]'">
               <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0" :style="{ color: selectedMood?.color }">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -309,34 +288,33 @@
           </div>
 
           <!-- 2. Detailed Dimension Sliders (Energy, Stress, Social) + คำอธิบายใต้แถบความเครียด -->
-          <div class="space-y-4 pt-2 border-t" :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-100'">
+          <div class="space-y-4 pt-2 border-t" :class="isDarkMode ? 'border-slate-700/60' : 'border-gray-200'">
             <div class="flex items-center justify-between">
-              <label :class="['text-sm font-bold flex items-center gap-2', isDarkMode ? 'text-slate-200' : 'text-slate-800']">
-                <span class="w-2 h-2 rounded-full bg-[#0D9488]"></span>
+              <label :class="['text-sm font-bold flex items-center gap-2', isDarkMode ? 'text-slate-200' : 'text-[#1E293B]']">
                 {{ $t('checkin.moreDetail') }}
               </label>
-              <span class="text-[11px] text-slate-400">{{ $t('checkin.scale1to10') }}</span>
+              <span class="text-xs text-[#64748B]">{{ $t('checkin.scale1to10') }}</span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
               <div
                 v-for="metric in moodMetrics"
                 :key="metric.id"
-                :class="['p-4 rounded-2xl border space-y-2.5 transition-all flex flex-col justify-between', isDarkMode ? 'bg-slate-800/40 border-slate-700/60' : 'bg-slate-50/50 border-slate-100']"
+                :class="['space-y-2.5 flex flex-col justify-between']"
               >
                 <div class="space-y-2.5">
                   <div class="flex justify-between items-center">
-                    <span :class="['text-xs font-bold flex items-center gap-1.5', isDarkMode ? 'text-slate-200' : 'text-slate-800']">
+                    <span :class="['text-sm font-bold flex items-center gap-1.5', isDarkMode ? 'text-slate-200' : 'text-[#1E293B]']">
                       <!-- Zap Icon for Energy -->
-                      <svg v-if="metric.id === 'energy'" class="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <svg v-if="metric.id === 'energy'" class="w-4 h-4 text-[#0D9488]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                       </svg>
                       <!-- Pulse / Brain for Stress -->
-                      <svg v-else-if="metric.id === 'stress'" class="w-4 h-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <svg v-else-if="metric.id === 'stress'" class="w-4 h-4 text-[#0D9488]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
                       </svg>
                       <!-- Users for Social -->
-                      <svg v-else class="w-4 h-4 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <svg v-else class="w-4 h-4 text-[#0D9488]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
                         <circle cx="9" cy="7" r="4" />
                         <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
@@ -344,7 +322,7 @@
                       </svg>
                       {{ $t('checkin.metrics.' + metric.id) }}
                     </span>
-                    <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-[#0D9488]/10 text-[#0D9488]">
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-[#0D9488]/10 text-[#0D9488]">
                       {{ metric.value }}/10
                     </span>
                   </div>
@@ -354,13 +332,13 @@
                     min="1"
                     max="10"
                     v-model.number="metric.value"
-                    class="w-full h-2 rounded-full appearance-none cursor-pointer"
+                    class="w-full h-2 rounded-lg appearance-none cursor-pointer"
                     :style="{
                       background: `linear-gradient(to right, #0D9488 ${(metric.value - 1) * 100 / 9}%, ${isDarkMode ? '#334155' : '#E2E8F0'} ${(metric.value - 1) * 100 / 9}%)`
                     }"
                   />
 
-                  <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+                  <div class="flex justify-between text-xs text-[#64748B] font-medium">
                     <span>{{ $t('checkin.metrics.' + metric.id + 'Low') }}</span>
                     <span>{{ $t('checkin.metrics.' + metric.id + 'High') }}</span>
                   </div>
@@ -369,8 +347,8 @@
                 <!-- 2.4 คำอธิบายใต้แถบความเครียด -->
                 <div
                   v-if="metric.id === 'stress'"
-                  class="mt-3 pt-2.5 border-t text-[11px] leading-relaxed space-y-1"
-                  :class="isDarkMode ? 'border-slate-700/70 text-slate-300' : 'border-slate-200/70 text-slate-600'"
+                  class="mt-3 text-sm leading-relaxed space-y-1"
+                  :class="isDarkMode ? 'border-slate-700/70 text-slate-300' : 'border-gray-200 text-[#64748B]'"
                 >
                   <p class="font-semibold flex items-start gap-1.5" :class="stressLevelColorClass(metric.value)">
                     <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -380,7 +358,7 @@
                     </svg>
                     <span>{{ stressDynamicText(metric.value) }}</span>
                   </p>
-                  <p class="text-[10px] text-slate-400">
+                  <p class="text-sm text-[#64748B]">
                     {{ $t('checkin.metrics.stressGuide') }}
                   </p>
                 </div>
@@ -389,13 +367,12 @@
           </div>
 
           <!-- 3. Activities / Tags with SVG Icons -->
-          <div class="space-y-3 pt-2 border-t" :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-100'">
+          <div class="space-y-3 pt-2 border-t" :class="isDarkMode ? 'border-slate-700/60' : 'border-gray-200'">
             <div class="flex items-center justify-between">
-              <label :class="['text-sm font-bold flex items-center gap-2', isDarkMode ? 'text-slate-200' : 'text-slate-800']">
-                <span class="w-2 h-2 rounded-full bg-[#0D9488]"></span>
+              <label :class="['text-sm font-bold flex items-center gap-2', isDarkMode ? 'text-slate-200' : 'text-[#1E293B]']">
                 {{ $t('checkin.activitiesToday') }}
               </label>
-              <span class="text-[11px] text-slate-400">{{ $t('checkin.multiSelect') }}</span>
+              <span class="text-xs text-[#64748B]">{{ $t('checkin.multiSelect') }}</span>
             </div>
 
             <div class="flex flex-wrap gap-2">
@@ -405,15 +382,15 @@
                 type="button"
                 @click="toggleTag(tag.key)"
                 :class="[
-                  'px-3.5 py-2 rounded-xl text-xs font-semibold border flex items-center gap-2 transition-all duration-200 cursor-pointer',
+                  'px-3.5 py-2 rounded-lg text-sm font-semibold border flex items-center gap-2 transition-all duration-200 cursor-pointer',
                   selectedTags.includes(tag.key)
-                    ? 'bg-[#0D9488] border-[#0D9488] text-white shadow-sm ring-1 ring-[#0D9488]/40 scale-[1.02]'
+                    ? 'bg-[#0D9488]/15 border-[#0D9488] text-[#1E293B]'
                     : isDarkMode
                       ? 'border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-600 hover:bg-slate-800'
-                      : 'border-slate-200 text-slate-600 bg-white hover:border-[#0D9488]/40 hover:bg-slate-50'
+                      : 'border-gray-200 text-[#64748B] bg-white hover:border-[#0D9488]/40 hover:bg-slate-50'
                 ]"
               >
-                <span class="shrink-0" :class="selectedTags.includes(tag.key) ? 'text-white' : 'text-slate-500'">
+                <span class="shrink-0" :class="selectedTags.includes(tag.key) ? 'text-[#0D9488]' : 'text-[#64748B]'">
                   <!-- 0: Exercise -->
                   <svg v-if="tag.key === '0'" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="18" cy="4" r="2"/><path d="m14 7-3 3-4-2-4 4"/><path d="m8 15 3 2 4-4 4 2"/>
@@ -473,28 +450,28 @@
           <div
             id="checkin-step-2"
             class="space-y-3 pt-4 border-t"
-            :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-100'"
+            :class="isDarkMode ? 'border-slate-700/60' : 'border-gray-200'"
           >
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <label :class="['text-sm font-bold flex items-center gap-2', isDarkMode ? 'text-slate-200' : 'text-slate-800']">
-                <span class="w-5 h-5 rounded-full bg-[#0D9488] text-white text-[11px] font-extrabold inline-flex items-center justify-center">2</span>
+              <label :class="['text-sm font-bold flex items-center gap-2', isDarkMode ? 'text-slate-200' : 'text-[#1E293B]']">
+                <span class="w-5 h-5 rounded-full bg-[#0D9488] text-white text-xs font-bold inline-flex items-center justify-center">2</span>
                 <span>{{ $t('checkin.myActivities.title') }}</span>
               </label>
-              <span class="text-[11px] text-slate-400">{{ $t('checkin.myActivities.subtitle') }}</span>
+              <span class="text-xs text-[#64748B]">{{ $t('checkin.myActivities.subtitle') }}</span>
             </div>
 
             <div
               v-if="myActivities.length === 0"
               :class="[
-                'rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs',
-                isDarkMode ? 'bg-slate-800/50 border-slate-700 text-slate-300' : 'bg-teal-50/50 border-teal-100 text-slate-600'
+                'rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm',
+                isDarkMode ? 'bg-slate-800/50 text-slate-300' : 'bg-[#0D9488]/15 text-[#1E293B]'
               ]"
             >
               <span>{{ $t('checkin.myActivities.emptyText') }}</span>
               <button
                 type="button"
                 @click="$router.push('/chat/topics')"
-                class="shrink-0 px-4 py-2 rounded-full bg-[#0D9488] hover:bg-[#045F54] text-white font-semibold transition-colors cursor-pointer"
+                class="shrink-0 px-4 py-2 rounded-lg bg-[#0D9488] hover:bg-[#0D9488]/90 text-white text-base font-semibold transition-colors cursor-pointer"
               >
                 {{ $t('checkin.myActivities.goToChatBtn') }}
               </button>
@@ -505,22 +482,18 @@
                 v-for="item in myActivities"
                 :key="'step2-' + item.id"
                 :class="[
-                  'rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 transition-all',
+                  'rounded-lg border p-4 flex flex-col justify-between gap-3',
                   item.loggedToday
                     ? (isDarkMode ? 'bg-emerald-950/40 border-emerald-600/80' : 'bg-emerald-50/70 border-emerald-400')
-                    : (isDarkMode ? 'bg-slate-800/70 border-slate-700' : 'bg-white border-teal-100 shadow-sm')
+                    : (isDarkMode ? 'bg-slate-800/70 border-slate-700' : 'bg-white border-gray-200')
                 ]"
               >
                 <div class="space-y-2">
                   <div class="flex items-center justify-between gap-2 flex-wrap">
                     <span
                       :class="[
-                        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold border',
-                        item.group === 'PHYSICAL'
-                          ? (isDarkMode ? 'bg-sky-950 border-sky-700 text-sky-200' : 'bg-sky-50 border-sky-200 text-sky-800')
-                          : item.group === 'HANDS_ON'
-                            ? (isDarkMode ? 'bg-amber-950 border-amber-700 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-800')
-                            : (isDarkMode ? 'bg-teal-950 border-teal-700 text-teal-200' : 'bg-teal-50 border-teal-200 text-[#045F54]')
+                        'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-0.5 text-xs font-bold border',
+                        isDarkMode ? 'bg-teal-950 border-teal-700 text-teal-200' : 'bg-[#0D9488]/15 border-transparent text-[#1E293B]'
                       ]"
                     >
                       <svg v-if="item.group === 'PHYSICAL'" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
@@ -528,15 +501,15 @@
                       <svg v-else class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
                       <span>{{ $t(`checkin.activityGroup.${item.group || 'STRESS_RELIEF'}`) }}</span>
                     </span>
-                    <span class="text-[11px] font-semibold text-slate-400">
+                    <span class="text-xs font-semibold text-[#64748B]">
                       {{ $t('checkin.myActivities.completedDays', { n: item.completedDaysCount || 0 }) }}
                     </span>
                   </div>
 
-                  <p :class="['text-sm font-bold leading-snug', isDarkMode ? 'text-slate-100' : 'text-slate-900']">
+                  <p :class="['text-sm font-bold leading-snug', isDarkMode ? 'text-slate-100' : 'text-[#1E293B]']">
                     {{ locale === 'en' ? (item.nameEn || item.nameTh) : (item.nameTh || item.nameEn) }}
                   </p>
-                  <p :class="['text-xs leading-relaxed', isDarkMode ? 'text-slate-300' : 'text-slate-600']">
+                  <p :class="['text-sm leading-relaxed', isDarkMode ? 'text-slate-300' : 'text-[#64748B]']">
                     {{ locale === 'en' ? (item.howToEn || item.howToTh) : (item.howToTh || item.howToEn) }}
                   </p>
 
@@ -549,10 +522,10 @@
                       target="_blank"
                       rel="noopener"
                       :class="[
-                        'inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors',
+                        'inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-sm font-semibold transition-colors',
                         isDarkMode
-                          ? 'bg-rose-950/60 border-rose-700 text-rose-200 hover:bg-rose-900/70'
-                          : 'bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100'
+                          ? 'bg-slate-800 border-slate-600 text-teal-300 hover:bg-slate-700'
+                          : 'bg-white border-gray-200 text-[#0D9488] hover:border-[#0D9488]'
                       ]"
                     >
                       <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -567,10 +540,10 @@
                   :disabled="Boolean(togglingActivityMap[item.id])"
                   @click="toggleActivityLogToday(item)"
                   :class="[
-                    'w-full inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer disabled:opacity-50',
+                    'w-full inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-base font-semibold transition-all cursor-pointer disabled:opacity-50',
                     item.loggedToday
-                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
-                      : 'bg-[#0D9488] hover:bg-[#045F54] text-white shadow-sm'
+                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                      : 'bg-[#0D9488] hover:bg-[#0D9488]/90 text-white'
                   ]"
                 >
                   <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -583,10 +556,9 @@
           </div>
 
           <!-- 4. Reflection Note (STEP 3) -->
-          <div id="checkin-step-3" class="space-y-2 pt-2 border-t" :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-100'">
+          <div id="checkin-step-3" class="space-y-2 pt-2 border-t" :class="isDarkMode ? 'border-slate-700/60' : 'border-gray-200'">
             <div class="flex items-center justify-between gap-2">
-              <label :class="['text-sm font-bold flex items-center gap-2', isDarkMode ? 'text-slate-200' : 'text-slate-800']">
-                <span class="w-2 h-2 rounded-full bg-[#0D9488]"></span>
+              <label :class="['text-sm font-bold flex items-center gap-2', isDarkMode ? 'text-slate-200' : 'text-[#1E293B]']">
                 {{ $t('checkin.noteLabel') }}
               </label>
               <div class="flex items-center gap-2">
@@ -597,12 +569,12 @@
                   :aria-pressed="isRecordingNote"
                   :title="isRecordingNote ? $t('checkin.micListening') : $t('checkin.micStart')"
                   :class="[
-                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all cursor-pointer',
+                    'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-sm font-semibold transition-all cursor-pointer',
                     isRecordingNote
-                      ? 'border-rose-500 bg-rose-500 text-white shadow-sm animate-pulse'
+                      ? 'border-rose-500 bg-rose-500 text-white animate-pulse'
                       : isDarkMode
                         ? 'border-slate-600 bg-slate-800 text-teal-300 hover:border-teal-500'
-                        : 'border-teal-200 bg-teal-50 text-[#045F54] hover:bg-teal-100'
+                        : 'border-gray-200 bg-[#0D9488]/15 text-[#1E293B] hover:bg-[#0D9488]/10'
                   ]"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -610,7 +582,7 @@
                   </svg>
                   <span>{{ isRecordingNote ? $t('checkin.micListening') : $t('checkin.micStart') }}</span>
                 </button>
-                <span class="text-[11px] text-slate-400">{{ noteText.length }}/500</span>
+                <span class="text-xs text-[#64748B]">{{ noteText.length }}/500</span>
               </div>
             </div>
 
@@ -620,14 +592,14 @@
               maxlength="500"
               :placeholder="$t('checkin.notePlaceholder')"
               :class="[
-                'w-full px-4 py-3 rounded-2xl text-sm border transition-all duration-200 resize-none focus:outline-none focus:ring-2 focus:ring-[#0D9488]/40',
-                isDarkMode ? 'bg-slate-800/60 border-slate-700 text-white placeholder-slate-500' : 'bg-slate-50 border-slate-200 text-slate-800 placeholder-slate-400'
+                'w-full px-4 py-3 rounded-lg text-sm border transition-all duration-200 resize-none focus:outline-none focus:ring-2 focus:ring-[#0D9488]/40',
+                isDarkMode ? 'bg-slate-800/60 border-slate-700 text-white placeholder-slate-500' : 'bg-slate-50 border-gray-200 text-[#1E293B] placeholder-slate-400'
               ]"
             ></textarea>
             <p
               v-if="noteMicError"
               role="alert"
-              :class="['text-xs leading-relaxed', isDarkMode ? 'text-amber-300' : 'text-amber-700']"
+              :class="['text-sm leading-relaxed', isDarkMode ? 'text-amber-300' : 'text-amber-700']"
             >
               {{ noteMicError }}
             </p>
@@ -636,7 +608,7 @@
           <!-- 5. Submit / Save Button -->
           <div class="pt-2">
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-              <div class="text-xs text-slate-400 flex items-center gap-2">
+              <div class="text-sm text-[#64748B] flex items-center gap-2">
                 <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
                 </svg>
@@ -647,7 +619,7 @@
                 type="button"
                 @click="saveCheckin"
                 :disabled="isSaving"
-                class="px-8 py-3.5 rounded-xl font-bold text-sm md:text-base text-white bg-gradient-to-r from-[#045F54] to-[#0D9488] hover:from-[#034d44] hover:to-[#0b8277] shadow-md hover:shadow-lg transform active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                class="px-8 py-3.5 rounded-lg font-bold text-base text-white bg-[#0D9488] hover:bg-[#0D9488]/90 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
               >
                 <svg v-if="isSaving" class="w-5 h-5 animate-spin text-white" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -669,9 +641,9 @@
         <div
           v-for="stat in summaryStats"
           :key="stat.key"
-          :class="['p-5 rounded-2xl border text-center transition-all duration-300 hover:scale-[1.02] shadow-sm', isDarkMode ? 'bg-[#1E293B] border-slate-700/60' : 'bg-white border-slate-100']"
+          :class="['p-5 rounded-2xl border text-center transition-all duration-200', isDarkMode ? 'bg-[#1E293B] border-slate-700/60' : 'bg-white border-gray-200']"
         >
-          <div class="w-10 h-10 rounded-xl mx-auto mb-2 flex items-center justify-center" :style="{ backgroundColor: stat.bgColor, color: stat.color }">
+          <div class="mb-2 flex justify-center text-[#0D9488]">
             <svg v-if="stat.key === 'streak'" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
             </svg>
@@ -689,22 +661,22 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
             </svg>
           </div>
-          <div class="text-2xl font-black" :style="{ color: stat.color }">{{ stat.value }}</div>
-          <div :class="['text-xs mt-1 font-medium', isDarkMode ? 'text-slate-400' : 'text-slate-500']">{{ stat.label }}</div>
+          <div class="text-2xl font-bold text-[#1E293B]">{{ stat.value }}</div>
+          <div :class="['text-xs mt-1 font-medium', isDarkMode ? 'text-slate-400' : 'text-[#64748B]']">{{ stat.label }}</div>
         </div>
       </section>
 
       <!-- ==================== STEP 3 : Mood Trend & Trajectory ==================== -->
-      <section :class="['rounded-3xl border p-6 md:p-8 shadow-sm transition-all', isDarkMode ? 'bg-[#1E293B] border-slate-700/60' : 'bg-white border-slate-100']">
+      <section :class="['rounded-2xl border p-6 md:p-8 transition-all', isDarkMode ? 'bg-[#1E293B] border-slate-700/60' : 'bg-white border-gray-200']">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div>
-            <h2 :class="['font-extrabold text-lg flex items-center gap-2', isDarkMode ? 'text-white' : 'text-slate-800']">
+            <h2 :class="['font-bold text-lg flex items-center gap-2', isDarkMode ? 'text-white' : 'text-[#1E293B]']">
               <svg class="w-5 h-5 text-[#0D9488]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
               </svg>
               {{ $t('checkin.trendTitle') }}
             </h2>
-            <p :class="['text-xs mt-0.5', isDarkMode ? 'text-slate-400' : 'text-slate-500']">{{ $t('checkin.trendDesc') }}</p>
+            <p :class="['text-sm mt-0.5', isDarkMode ? 'text-slate-400' : 'text-[#64748B]']">{{ $t('checkin.trendDesc') }}</p>
           </div>
           <div class="flex gap-2">
             <button
@@ -713,12 +685,12 @@
               type="button"
               @click="selectedDays = days"
               :class="[
-                'text-xs px-3.5 py-1.5 rounded-full font-semibold border transition-all cursor-pointer',
+                'text-sm px-3.5 py-1.5 rounded-lg font-semibold border transition-all cursor-pointer',
                 selectedDays === days
-                  ? 'bg-[#0D9488] border-[#0D9488] text-white shadow-sm'
+                  ? 'bg-[#0D9488]/15 border-[#0D9488] text-[#1E293B]'
                   : isDarkMode
                     ? 'border-slate-700 text-slate-400 hover:border-slate-600'
-                    : 'border-slate-200 text-slate-600 hover:border-slate-300'
+                    : 'border-gray-200 text-[#64748B] hover:border-slate-300'
               ]"
             >
               {{ $t('checkin.days', { n: days }) }}
@@ -727,20 +699,20 @@
         </div>
 
         <!-- Bar Chart Container -->
-        <div class="flex items-end gap-2 md:gap-3 h-40 pt-4 pb-2 px-2 border-b" :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-100'">
+        <div class="flex items-end gap-2 md:gap-3 h-44 pt-4 pb-2 px-2 border-b" :class="isDarkMode ? 'border-slate-700/60' : 'border-gray-200'">
           <div v-for="(day, i) in chartData" :key="i" class="flex-1 flex flex-col items-center gap-1.5 group h-full justify-end">
-            <span class="text-[11px] font-bold text-[#0D9488] opacity-0 group-hover:opacity-100 transition-opacity">
+            <span class="text-xs font-bold text-[#0D9488] opacity-0 group-hover:opacity-100 transition-opacity">
               {{ day.score > 0 ? day.score + '/5' : '—' }}
             </span>
             <div
-              class="w-full max-w-[36px] rounded-t-xl transition-all duration-500 relative cursor-pointer group-hover:brightness-110"
+              class="w-full max-w-[36px] rounded-t-lg relative cursor-pointer"
               :style="{
                 height: day.score > 0 ? (day.score / 5 * 100) + '%' : '6px',
                 background: day.score > 0 ? moodBarColor(day.score) : (isDarkMode ? '#334155' : '#E2E8F0')
               }"
               :title="day.label + (day.score > 0 ? ': ' + day.score + '/5' : ': ' + $t('checkin.noData'))"
             ></div>
-            <span :class="['text-[10px] font-semibold mt-1 truncate max-w-full text-center', day.isToday ? 'text-[#0D9488] font-bold' : (isDarkMode ? 'text-slate-400' : 'text-slate-500')]">
+            <span :class="['text-xs font-semibold mt-1 truncate shrink-0 max-w-full text-center', day.isToday ? 'text-[#0D9488] font-bold' : (isDarkMode ? 'text-slate-400' : 'text-[#64748B]')]">
               {{ day.label }}
             </span>
           </div>
@@ -751,24 +723,24 @@
           <div class="flex flex-wrap items-center gap-4">
             <div v-for="mood in moodLegend" :key="mood.score" class="flex items-center gap-1.5 text-xs">
               <span class="w-3 h-3 rounded-full" :style="{ backgroundColor: mood.color }"></span>
-              <span :class="isDarkMode ? 'text-slate-300' : 'text-slate-600'">{{ mood.label }}</span>
+              <span :class="isDarkMode ? 'text-slate-300' : 'text-[#64748B]'">{{ mood.label }}</span>
             </div>
           </div>
-          <span class="text-[11px] text-slate-400">{{ $t('checkin.scale1to5') }}</span>
+          <span class="text-xs text-[#64748B]">{{ $t('checkin.scale1to5') }}</span>
         </div>
       </section>
 
       <!-- ==================== STEP 4 : Database Check-in History Log + ปุ่มลบประวัติ ==================== -->
-      <section :class="['rounded-3xl border p-6 md:p-8 shadow-sm transition-all', isDarkMode ? 'bg-[#1E293B] border-slate-700/60' : 'bg-white border-slate-100']">
+      <section :class="['rounded-2xl border p-6 md:p-8 transition-all', isDarkMode ? 'bg-[#1E293B] border-slate-700/60' : 'bg-white border-gray-200']">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
-            <h2 :class="['font-extrabold text-lg flex items-center gap-2', isDarkMode ? 'text-white' : 'text-slate-800']">
+            <h2 :class="['font-bold text-lg flex items-center gap-2', isDarkMode ? 'text-white' : 'text-[#1E293B]']">
               <svg class="w-5 h-5 text-[#0D9488]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               {{ $t('checkin.historyTitle') }}
             </h2>
-            <p :class="['text-xs mt-0.5', isDarkMode ? 'text-slate-400' : 'text-slate-500']">
+            <p :class="['text-sm mt-0.5', isDarkMode ? 'text-slate-400' : 'text-[#64748B]']">
               {{ $t('checkin.dbHistoryCount', { n: checkinHistory.length }) }}
             </p>
           </div>
@@ -778,7 +750,7 @@
             <button
               type="button"
               @click="refreshData"
-              class="text-xs px-3 py-1.5 rounded-xl border border-[#0D9488]/30 text-[#0D9488] hover:bg-[#0D9488]/10 flex items-center gap-1.5 font-semibold transition cursor-pointer"
+              class="text-sm px-3 py-1.5 rounded-lg border border-[#0D9488]/30 text-[#0D9488] hover:bg-[#0D9488]/10 flex items-center gap-1.5 font-semibold transition cursor-pointer"
             >
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -788,7 +760,7 @@
             <button
               type="button"
               @click="showClearAllModal = true"
-              class="text-xs px-3 py-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-600 hover:bg-rose-500 hover:text-white flex items-center gap-1.5 font-semibold transition cursor-pointer"
+              class="text-sm px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-600 hover:bg-rose-500 hover:text-white flex items-center gap-1.5 font-semibold transition cursor-pointer"
             >
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -800,40 +772,38 @@
 
         <!-- Empty State -->
         <div v-if="checkinHistory.length === 0" class="flex flex-col items-center justify-center py-12 text-center">
-          <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-3" :class="isDarkMode ? 'bg-slate-800 text-slate-500' : 'bg-slate-100 text-slate-400'">
-            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <svg class="w-8 h-8 mb-3 text-[#64748B]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
             </svg>
-          </div>
-          <h3 :class="['text-sm font-bold', isDarkMode ? 'text-slate-300' : 'text-slate-700']">
+          <h3 :class="['text-sm font-bold', isDarkMode ? 'text-slate-300' : 'text-[#1E293B]']">
             {{ $t('checkin.noHistory') }}
           </h3>
-          <p class="text-xs text-slate-400 mt-1 max-w-sm">
+          <p class="text-sm text-[#64748B] mt-1 max-w-sm">
             {{ $t('checkin.startFirst') }}
           </p>
           <button
             type="button"
             @click="scrollToForm"
-            class="mt-4 px-4 py-2 text-xs font-bold text-white bg-[#0D9488] rounded-xl shadow-sm hover:bg-[#0b8277] transition cursor-pointer"
+            class="mt-4 px-4 py-2 text-base font-bold text-white bg-[#0D9488] rounded-lg hover:bg-[#0D9488]/90 transition cursor-pointer"
           >
             {{ $t('checkin.checkinNow') }}
           </button>
         </div>
 
         <!-- History Cards List -->
-        <div v-else class="space-y-3">
+        <div v-else>
           <div
             v-for="entry in visibleHistory"
             :key="entry.id || entry.dateKey"
             :class="[
-              'rounded-2xl p-4 border transition-all duration-200 hover:shadow-md flex items-start gap-3.5',
-              isDarkMode ? 'bg-slate-800/40 border-slate-700/60 hover:border-slate-600' : 'bg-[#FAFDFA] border-slate-200/80 hover:border-[#0D9488]/30'
+              'py-4 border-b flex items-start gap-3.5',
+              isDarkMode ? 'border-slate-700/60' : 'border-gray-200'
             ]"
           >
             <!-- Mood SVG Icon Badge -->
             <div
-              class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-sm"
-              :style="{ backgroundColor: getMoodIconBg(entry.score), color: moodBarColor(entry.score) }"
+              class="shrink-0 pt-0.5"
+              :style="{ color: moodBarColor(entry.score) }"
             >
               <svg v-if="entry.score === 5" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10" /><path d="M8 13.5c1.5 2 6.5 2 8 0" /><path d="M8 9.5c.5-.8 1.5-.8 2 0" /><path d="M14 9.5c.5-.8 1.5-.8 2 0" />
@@ -857,15 +827,15 @@
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span :class="['font-extrabold text-sm', isDarkMode ? 'text-white' : 'text-slate-800']">
+                    <span :class="['font-bold text-sm', isDarkMode ? 'text-white' : 'text-[#1E293B]']">
                       {{ getMoodLabel(entry.score) }}
                     </span>
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full"
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-lg"
                       :style="{ backgroundColor: getMoodIconBg(entry.score), color: moodBarColor(entry.score) }">
                       {{ $t('checkin.scoreOf5', { n: entry.score }) }}
                     </span>
                   </div>
-                  <p class="text-xs text-slate-400 mt-0.5">
+                  <p class="text-sm text-[#64748B] mt-0.5">
                     {{ formatHistoryDate(entry.dateKey || entry.savedAt || entry.createdAt) }}
                   </p>
                 </div>
@@ -885,26 +855,26 @@
               </div>
 
               <!-- Note -->
-              <p v-if="entry.note" :class="['text-xs mt-2 pl-2.5 border-l-2 leading-relaxed italic', isDarkMode ? 'border-[#0D9488] text-slate-300' : 'border-[#0D9488] text-slate-600']">
+              <p v-if="entry.note" :class="['text-sm mt-2 leading-relaxed', isDarkMode ? 'text-slate-300' : 'text-[#1E293B]']">
                 "{{ entry.note }}"
               </p>
 
               <!-- Dimension tags & Activity pills -->
               <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
-                <span v-if="entry.energy" class="text-[10px] px-2 py-0.5 rounded-md font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                <span v-if="entry.energy" class="text-xs px-2 py-0.5 rounded-md font-semibold bg-slate-100 text-[#64748B]">
                   {{ $t('checkin.metrics.energy') }}: {{ entry.energy }}/10
                 </span>
-                <span v-if="entry.stress" class="text-[10px] px-2 py-0.5 rounded-md font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                <span v-if="entry.stress" class="text-xs px-2 py-0.5 rounded-md font-semibold bg-slate-100 text-[#64748B]">
                   {{ $t('checkin.metrics.stress') }}: {{ entry.stress }}/10
                 </span>
-                <span v-if="entry.social" class="text-[10px] px-2 py-0.5 rounded-md font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                <span v-if="entry.social" class="text-xs px-2 py-0.5 rounded-md font-semibold bg-slate-100 text-[#64748B]">
                   {{ $t('checkin.metrics.social') }}: {{ entry.social }}/10
                 </span>
 
                 <span
                   v-for="tagKey in entry.tags"
                   :key="tagKey"
-                  class="text-[10px] px-2 py-0.5 rounded-md font-semibold bg-[#0D9488]/10 text-[#0D9488]"
+                  class="text-xs px-2 py-0.5 rounded-md font-semibold bg-[#0D9488]/10 text-[#0D9488]"
                 >
                   {{ getTagLabel(tagKey) }}
                 </span>
@@ -917,8 +887,8 @@
             type="button"
             @click="showAllHistory = !showAllHistory"
             :class="[
-              'w-full py-3 rounded-2xl text-xs font-bold border transition-all cursor-pointer mt-2',
-              isDarkMode ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+              'w-full py-3 rounded-lg text-sm font-bold border transition-all cursor-pointer mt-2',
+              isDarkMode ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-gray-200 text-[#64748B] hover:bg-slate-50'
             ]"
           >
             {{ showAllHistory ? $t('checkin.showLess') : $t('checkin.showAll', { n: checkinHistory.length }) }}
@@ -929,17 +899,17 @@
       <!-- ==================== STEP 4.5 : สิ่งเล็ก ๆ ที่ลองทำ (จากผลแบบวัดในแชท) ==================== -->
       <section
         id="my-activities-card"
-        :class="['rounded-3xl border p-6 md:p-8 shadow-sm transition-all', isDarkMode ? 'bg-[#1E293B] border-slate-700/60' : 'bg-white border-slate-100']"
+        :class="['rounded-2xl border p-6 md:p-8 transition-all', isDarkMode ? 'bg-[#1E293B] border-slate-700/60' : 'bg-white border-gray-200']"
       >
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div>
-            <h2 :class="['font-extrabold text-lg flex items-center gap-2 mb-1', isDarkMode ? 'text-white' : 'text-slate-800']">
+            <h2 :class="['font-bold text-lg flex items-center gap-2 mb-1', isDarkMode ? 'text-white' : 'text-[#1E293B]']">
               <svg class="w-5 h-5 text-[#0D9488]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               {{ $t('checkin.myActivities.title') }}
             </h2>
-            <p :class="['text-xs', isDarkMode ? 'text-slate-400' : 'text-slate-500']">
+            <p :class="['text-sm', isDarkMode ? 'text-slate-400' : 'text-[#64748B]']">
               {{ $t('checkin.myActivities.subtitle') }}
             </p>
           </div>
@@ -947,7 +917,7 @@
           <button
             type="button"
             @click="toggleActivityHistory"
-            class="text-xs px-3.5 py-1.5 rounded-xl border border-[#0D9488]/30 text-[#0D9488] hover:bg-[#0D9488]/10 flex items-center gap-1.5 font-semibold transition cursor-pointer self-start sm:self-auto shrink-0"
+            class="text-sm px-3.5 py-1.5 rounded-lg border border-[#0D9488]/30 text-[#0D9488] hover:bg-[#0D9488]/10 flex items-center gap-1.5 font-semibold transition cursor-pointer self-start sm:self-auto shrink-0"
           >
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -959,7 +929,7 @@
         <!-- กรณีโหลดไม่สำเร็จ -->
         <div
           v-if="myActivitiesLoadError"
-          :class="['p-4 rounded-2xl border text-xs text-center', isDarkMode ? 'bg-rose-950/30 border-rose-800/50 text-rose-300' : 'bg-rose-50 border-rose-200 text-rose-600']"
+          :class="['p-4 rounded-lg border text-sm text-center', isDarkMode ? 'bg-rose-950/30 border-rose-800/50 text-rose-300' : 'bg-rose-50 border-rose-200 text-rose-600']"
         >
           {{ $t('checkin.myActivities.loadError') }}
         </div>
@@ -967,21 +937,18 @@
         <!-- กรณีสถานะว่าง -->
         <div
           v-else-if="myActivities.length === 0"
-          class="flex flex-col items-center justify-center py-8 px-4 text-center rounded-2xl border border-dashed"
-          :class="isDarkMode ? 'border-slate-700 bg-slate-800/30' : 'border-teal-200/80 bg-teal-50/30'"
+          class="flex flex-col items-center justify-center py-8 px-4 text-center"
         >
-          <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-3 bg-[#0D9488]/10 text-[#0D9488]">
-            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <svg class="w-6 h-6 mb-3 text-[#0D9488]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
             </svg>
-          </div>
-          <p :class="['text-xs sm:text-sm font-medium max-w-md leading-relaxed mb-4', isDarkMode ? 'text-slate-300' : 'text-slate-600']">
+          <p :class="['text-sm font-medium max-w-md leading-relaxed mb-4', isDarkMode ? 'text-slate-300' : 'text-[#64748B]']">
             {{ $t('checkin.myActivities.emptyText') }}
           </p>
           <button
             type="button"
             @click="$router.push('/chat/topics')"
-            class="px-5 py-2.5 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#045F54] to-[#0D9488] hover:from-[#034d44] hover:to-[#0b8277] rounded-xl shadow-sm transition cursor-pointer inline-flex items-center gap-2"
+            class="px-5 py-2.5 text-base font-bold text-white bg-[#0D9488] hover:bg-[#0D9488]/90 rounded-lg transition cursor-pointer inline-flex items-center gap-2"
           >
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
@@ -996,21 +963,21 @@
             v-for="item in myActivities"
             :key="item.id"
             :class="[
-              'rounded-2xl p-5 border transition-all duration-200 flex flex-col justify-between gap-4',
+              'rounded-lg p-5 border flex flex-col justify-between gap-4',
               item.loggedToday
-                ? (isDarkMode ? 'bg-emerald-950/25 border-emerald-700/60' : 'bg-emerald-50/50 border-emerald-200')
-                : (isDarkMode ? 'bg-slate-800/40 border-slate-700/60' : 'bg-[#FAFDFA] border-slate-200/80')
+                ? (isDarkMode ? 'bg-emerald-950/25 border-emerald-700/60' : 'bg-emerald-50 border-emerald-200')
+                : (isDarkMode ? 'bg-slate-800/40 border-slate-700/60' : 'bg-white border-gray-200')
             ]"
           >
             <div>
               <div class="flex items-start justify-between gap-2 mb-2">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0D9488]/10 text-[#0D9488]">
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-[#0D9488]/10 text-[#0D9488]">
                     {{ $t('checkin.myActivities.daysLeft', { n: getRemainingDays(item.expiresAt) }) }}
                   </span>
                   <span
-                    class="text-[11px] font-bold px-2.5 py-0.5 rounded-full"
-                    :class="item.loggedToday ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-slate-500/10 text-slate-600 dark:text-slate-300'"
+                    class="text-xs font-bold px-2.5 py-0.5 rounded-lg"
+                    :class="item.loggedToday ? 'bg-[#0D9488]/10 text-[#0D9488]' : 'bg-slate-500/10 text-[#64748B]'"
                   >
                     {{ $t('checkin.myActivities.completedDays', { n: item.completedDaysCount || 0 }) }}
                   </span>
@@ -1030,17 +997,17 @@
                 </button>
               </div>
 
-              <h3 :class="['font-bold text-sm sm:text-base mb-1.5', isDarkMode ? 'text-white' : 'text-slate-800']">
+              <h3 :class="['font-bold text-sm sm:text-base mb-1.5', isDarkMode ? 'text-white' : 'text-[#1E293B]']">
                 {{ locale === 'en' ? (item.nameEn || item.nameTh) : (item.nameTh || item.nameEn) }}
               </h3>
 
-              <p :class="['text-xs leading-relaxed', isDarkMode ? 'text-slate-300' : 'text-slate-600']">
+              <p :class="['text-sm leading-relaxed', isDarkMode ? 'text-slate-300' : 'text-[#64748B]']">
                 {{ locale === 'en' ? (item.howToEn || item.howToTh) : (item.howToTh || item.howToEn) }}
               </p>
             </div>
 
-            <div class="space-y-3 pt-3 border-t" :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-200/70'">
-              <div v-if="item.source?.th || item.source?.en" class="space-y-1 text-[11px]">
+            <div class="space-y-3 pt-3 border-t" :class="isDarkMode ? 'border-slate-700/60' : 'border-gray-200'">
+              <div v-if="item.source?.th || item.source?.en" class="space-y-1 text-xs">
                 <div class="flex items-center justify-between gap-2">
                   <a
                     v-if="item.source?.url"
@@ -1056,7 +1023,7 @@
                   </a>
                   <span
                     v-else
-                    class="text-slate-400 truncate"
+                    class="text-[#64748B] truncate"
                     :title="locale === 'en' ? (item.source.en || item.source.th) : (item.source.th || item.source.en)"
                   >
                     {{ locale === 'en' ? (item.source.en || item.source.th) : (item.source.th || item.source.en) }}
@@ -1081,7 +1048,7 @@
                   </a>
                   <span
                     v-else
-                    class="text-slate-400 truncate"
+                    class="text-[#64748B] truncate"
                     :title="locale === 'en' ? (extraSrc.en || extraSrc.th) : (extraSrc.th || extraSrc.en)"
                   >
                     {{ locale === 'en' ? (extraSrc.en || extraSrc.th) : (extraSrc.th || extraSrc.en) }}
@@ -1095,10 +1062,10 @@
                 :disabled="Boolean(togglingActivityMap[item.id])"
                 @click="toggleActivityLogToday(item)"
                 :class="[
-                  'w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
+                  'w-full py-2.5 px-4 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
                   item.loggedToday
-                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
-                    : (isDarkMode ? 'bg-slate-700 hover:bg-[#0D9488] text-white border border-slate-600' : 'bg-white hover:bg-[#0D9488] text-[#045F54] hover:text-white border border-[#0D9488]')
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                    : (isDarkMode ? 'bg-slate-700 hover:bg-[#0D9488] text-white border border-slate-600' : 'bg-white hover:bg-[#0D9488] text-[#1E293B] hover:text-white border border-[#0D9488]')
                 ]"
               >
                 <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -1115,24 +1082,24 @@
         <div
           v-if="showActivityHistory"
           class="mt-6 pt-5 border-t space-y-3"
-          :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-200/80'"
+          :class="isDarkMode ? 'border-slate-700/60' : 'border-gray-200'"
         >
-          <h3 :class="['text-sm font-bold flex items-center gap-2', isDarkMode ? 'text-slate-200' : 'text-slate-700']">
+          <h3 :class="['text-sm font-bold flex items-center gap-2', isDarkMode ? 'text-slate-200' : 'text-[#1E293B]']">
             <svg class="w-4 h-4 text-[#0D9488]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <span>{{ $t('checkin.myActivities.historyTitle') }}</span>
           </h3>
 
-          <div v-if="isLoadingActivityHistory" class="py-4 text-xs text-slate-400 text-center">
+          <div v-if="isLoadingActivityHistory" class="py-4 text-sm text-[#64748B] text-center">
             {{ $t('checkin.myActivities.historyLoading') }}
           </div>
 
-          <div v-else-if="activityHistoryLoadError" class="py-4 text-xs text-rose-500 text-center">
+          <div v-else-if="activityHistoryLoadError" class="py-4 text-sm text-rose-500 text-center">
             {{ $t('checkin.myActivities.loadError') }}
           </div>
 
-          <div v-else-if="myActivityHistory.length === 0" class="py-4 text-xs text-slate-400 text-center">
+          <div v-else-if="myActivityHistory.length === 0" class="py-4 text-sm text-[#64748B] text-center">
             {{ $t('checkin.myActivities.historyEmpty') }}
           </div>
 
@@ -1141,25 +1108,25 @@
               v-for="hItem in myActivityHistory"
               :key="hItem.id"
               :class="[
-                'rounded-xl p-3.5 border flex flex-col sm:flex-row sm:items-center justify-between gap-2',
-                isDarkMode ? 'bg-slate-800/40 border-slate-700/60' : 'bg-slate-50/70 border-slate-200/70'
+                'rounded-lg p-3.5 border flex flex-col sm:flex-row sm:items-center justify-between gap-2',
+                isDarkMode ? 'bg-slate-800/40 border-slate-700/60' : 'bg-slate-50/70 border-gray-200'
               ]"
             >
               <div class="min-w-0">
-                <p :class="['text-xs sm:text-sm font-bold truncate', isDarkMode ? 'text-slate-200' : 'text-slate-800']">
+                <p :class="['text-sm font-bold truncate', isDarkMode ? 'text-slate-200' : 'text-[#1E293B]']">
                   {{ locale === 'en' ? (hItem.nameEn || hItem.nameTh) : (hItem.nameTh || hItem.nameEn) }}
                 </p>
-                <p class="text-[11px] text-slate-400 mt-0.5">
+                <p class="text-xs text-[#64748B] mt-0.5">
                   {{ formatActivityRange(hItem.assignedAt, hItem.expiresAt) }}
                 </p>
               </div>
 
               <div class="flex items-center gap-2 shrink-0">
-                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#0D9488]/10 text-[#0D9488]">
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-[#0D9488]/10 text-[#0D9488]">
                   {{ $t('checkin.myActivities.completedDays', { n: hItem.completedDaysCount || 0 }) }}
                 </span>
                 <span
-                  class="text-[11px] font-bold px-2.5 py-0.5 rounded-full"
+                  class="text-xs font-bold px-2.5 py-0.5 rounded-lg"
                   :class="hItem.deletedAt ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'"
                 >
                   {{ hItem.deletedAt ? $t('checkin.myActivities.statusDeleted') : $t('checkin.myActivities.statusExpired') }}
@@ -1171,35 +1138,34 @@
       </section>
 
       <!-- ==================== STEP 5 : 2.5 คำแนะนำดึงจากรายการกิจกรรม (ACTIVITIES) ==================== -->
-      <section :class="['rounded-3xl border p-6 md:p-8 shadow-sm transition-all', isDarkMode ? 'bg-[#1E293B] border-slate-700/60' : 'bg-white border-slate-100']">
+      <section :class="['rounded-2xl border p-6 md:p-8 transition-all', isDarkMode ? 'bg-[#1E293B] border-slate-700/60' : 'bg-white border-gray-200']">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
           <div>
-            <h2 :class="['font-extrabold text-lg flex items-center gap-2 mb-1', isDarkMode ? 'text-white' : 'text-slate-800']">
+            <h2 :class="['font-bold text-lg flex items-center gap-2 mb-1', isDarkMode ? 'text-white' : 'text-[#1E293B]']">
               <svg class="w-5 h-5 text-[#0D9488]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
               </svg>
               {{ $t('checkin.recTitle') }}
             </h2>
-            <p :class="['text-xs', isDarkMode ? 'text-slate-400' : 'text-slate-500']">
+            <p :class="['text-sm', isDarkMode ? 'text-slate-400' : 'text-[#64748B]']">
               {{ $t('checkin.recByMood') }}
             </p>
           </div>
-          <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#0D9488]/10 text-[#0D9488] self-start sm:self-auto">
+          <span class="text-xs font-semibold px-3 py-1 rounded-lg bg-[#0D9488]/10 text-[#0D9488] self-start sm:self-auto">
             {{ $t('checkin.recSourceBadge') }}
           </span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div
             v-for="act in currentRecommendations"
             :key="act.key"
             :class="[
-              'rounded-2xl p-5 border transition-all duration-300 hover:shadow-md flex flex-col justify-between group',
-              isDarkMode ? 'bg-slate-800/40 border-slate-700/60 hover:border-[#0D9488]/40' : 'bg-[#FAFDFA] border-slate-100 hover:border-[#0D9488]/30'
+              'flex flex-col justify-between'
             ]"
           >
             <div>
-              <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3 bg-[#0D9488]/10 text-[#0D9488] group-hover:scale-105 transition-transform">
+              <div class="mb-3 text-[#0D9488]">
                 <!-- Breathing / Body relaxation -->
                 <svg v-if="act.key === 'deep_breathing' || act.key === 'progressive_muscle_relaxation'" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -1222,17 +1188,17 @@
                 </svg>
               </div>
 
-              <h3 :class="['font-bold text-sm mb-1.5', isDarkMode ? 'text-white' : 'text-slate-800']">
+              <h3 :class="['font-bold text-sm mb-1.5', isDarkMode ? 'text-white' : 'text-[#1E293B]']">
                 {{ locale === 'en' ? act.nameEn : act.nameTh }}
               </h3>
-              <p :class="['text-xs leading-relaxed', isDarkMode ? 'text-slate-300' : 'text-slate-600']">
+              <p :class="['text-sm leading-relaxed', isDarkMode ? 'text-slate-300' : 'text-[#64748B]']">
                 {{ locale === 'en' ? act.howToEn : act.howToTh }}
               </p>
             </div>
 
-            <div class="mt-4 pt-3 border-t space-y-1.5" :class="isDarkMode ? 'border-slate-700/60' : 'border-slate-100'">
+            <div class="mt-4 pt-3 border-t space-y-1.5" :class="isDarkMode ? 'border-slate-700/60' : 'border-gray-200'">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] text-slate-400 truncate" :title="locale === 'en' ? act.source?.en : act.source?.th">
+                <span class="text-xs text-[#64748B] truncate" :title="locale === 'en' ? act.source?.en : act.source?.th">
                   {{ locale === 'en' ? act.source?.en : act.source?.th }}
                 </span>
                 <a
@@ -1251,7 +1217,7 @@
                 :key="`extra-rec-${act.key}-${idx}`"
                 class="flex items-center justify-between gap-2"
               >
-                <span class="text-[10px] text-slate-400 truncate" :title="locale === 'en' ? (extraSrc.en || extraSrc.th) : (extraSrc.th || extraSrc.en)">
+                <span class="text-xs text-[#64748B] truncate" :title="locale === 'en' ? (extraSrc.en || extraSrc.th) : (extraSrc.th || extraSrc.en)">
                   {{ locale === 'en' ? (extraSrc.en || extraSrc.th) : (extraSrc.th || extraSrc.en) }}
                 </span>
                 <a
@@ -1276,45 +1242,41 @@
     <Transition name="toast">
       <div
         v-if="showToast"
-        class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 bg-[#0D9488] text-white px-5 py-3.5 rounded-2xl shadow-2xl min-w-[280px] max-w-md border border-white/20"
+        class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 bg-[#0D9488] text-white px-5 py-3.5 rounded-2xl shadow-xl min-w-[280px] max-w-md border border-white/20"
       >
-        <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <svg class="w-5 h-5 text-white shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
           </svg>
-        </div>
         <div>
           <p class="font-bold text-sm">{{ toastTitle }}</p>
-          <p class="text-xs text-[#D1FAE5]">{{ toastMsg }}</p>
+          <p class="text-sm text-white">{{ toastMsg }}</p>
         </div>
       </div>
     </Transition>
 
     <!-- ========== Single Delete Confirmation Modal ========== -->
     <Transition name="fade">
-      <div v-if="entryToDelete" class="fixed inset-0 z-[300] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div :class="['w-full max-w-sm rounded-2xl p-6 shadow-2xl border', isDarkMode ? 'bg-[#1E293B] border-slate-700 text-white' : 'bg-white border-slate-100 text-slate-800']">
-          <div class="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto mb-4">
-            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <div v-if="entryToDelete" class="fixed inset-0 z-[300] bg-black/50 flex items-center justify-center p-4">
+        <div :class="['w-full max-w-sm rounded-2xl p-6 shadow-2xl border', isDarkMode ? 'bg-[#1E293B] border-slate-700 text-white' : 'bg-white border-gray-200 text-[#1E293B]']">
+          <svg class="w-6 h-6 mx-auto mb-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>
-          </div>
-          <h3 class="font-extrabold text-base text-center mb-1">{{ $t('checkin.deleteModalTitle') }}</h3>
-          <p class="text-xs text-center text-slate-400 mb-6">
+          <h3 class="font-bold text-base text-center mb-1">{{ $t('checkin.deleteModalTitle') }}</h3>
+          <p class="text-sm text-center text-[#64748B] mb-6">
             {{ $t('checkin.confirmDelete') }} ({{ formatHistoryDate(entryToDelete.dateKey || entryToDelete.savedAt) }})
           </p>
           <div class="flex gap-2">
             <button
               type="button"
               @click="entryToDelete = null"
-              :class="['flex-1 py-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer', isDarkMode ? 'border-slate-700 hover:bg-slate-800 text-slate-300' : 'border-slate-200 hover:bg-slate-50 text-slate-600']"
+              :class="['flex-1 py-2.5 rounded-lg text-base font-semibold border transition cursor-pointer', isDarkMode ? 'border-slate-700 hover:bg-slate-800 text-slate-300' : 'border-gray-200 hover:bg-slate-50 text-[#64748B]']"
             >
               {{ $t('checkin.cancel') }}
             </button>
             <button
               type="button"
               @click="executeDelete"
-              class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition cursor-pointer"
+              class="flex-1 py-2.5 rounded-lg text-base font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer"
             >
               {{ $t('checkin.confirmDeleteBtn') }}
             </button>
@@ -1325,29 +1287,27 @@
 
     <!-- ========== Clear All History Confirmation Modal ========== -->
     <Transition name="fade">
-      <div v-if="showClearAllModal" class="fixed inset-0 z-[300] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div :class="['w-full max-w-sm rounded-2xl p-6 shadow-2xl border', isDarkMode ? 'bg-[#1E293B] border-slate-700 text-white' : 'bg-white border-slate-100 text-slate-800']">
-          <div class="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto mb-4">
-            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <div v-if="showClearAllModal" class="fixed inset-0 z-[300] bg-black/50 flex items-center justify-center p-4">
+        <div :class="['w-full max-w-sm rounded-2xl p-6 shadow-2xl border', isDarkMode ? 'bg-[#1E293B] border-slate-700 text-white' : 'bg-white border-gray-200 text-[#1E293B]']">
+          <svg class="w-6 h-6 mx-auto mb-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>
-          </div>
-          <h3 class="font-extrabold text-base text-center mb-1">{{ $t('checkin.clearAllHistory') }}</h3>
-          <p class="text-xs text-center text-slate-400 mb-6">
+          <h3 class="font-bold text-base text-center mb-1">{{ $t('checkin.clearAllHistory') }}</h3>
+          <p class="text-sm text-center text-[#64748B] mb-6">
             {{ $t('checkin.confirmClearAll') }}
           </p>
           <div class="flex gap-2">
             <button
               type="button"
               @click="showClearAllModal = false"
-              :class="['flex-1 py-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer', isDarkMode ? 'border-slate-700 hover:bg-slate-800 text-slate-300' : 'border-slate-200 hover:bg-slate-50 text-slate-600']"
+              :class="['flex-1 py-2.5 rounded-lg text-base font-semibold border transition cursor-pointer', isDarkMode ? 'border-slate-700 hover:bg-slate-800 text-slate-300' : 'border-gray-200 hover:bg-slate-50 text-[#64748B]']"
             >
               {{ $t('checkin.cancel') }}
             </button>
             <button
               type="button"
               @click="executeClearAll"
-              class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition cursor-pointer"
+              class="flex-1 py-2.5 rounded-lg text-base font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer"
             >
               {{ $t('checkin.confirmClearAllBtn') }}
             </button>
@@ -1358,15 +1318,13 @@
 
     <!-- ========== Delete UserActivity Confirmation Modal ========== -->
     <Transition name="fade">
-      <div v-if="activityToDelete" class="fixed inset-0 z-[300] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div :class="['w-full max-w-sm rounded-2xl p-6 shadow-2xl border', isDarkMode ? 'bg-[#1E293B] border-slate-700 text-white' : 'bg-white border-slate-100 text-slate-800']">
-          <div class="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto mb-4">
-            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <div v-if="activityToDelete" class="fixed inset-0 z-[300] bg-black/50 flex items-center justify-center p-4">
+        <div :class="['w-full max-w-sm rounded-2xl p-6 shadow-2xl border', isDarkMode ? 'bg-[#1E293B] border-slate-700 text-white' : 'bg-white border-gray-200 text-[#1E293B]']">
+          <svg class="w-6 h-6 mx-auto mb-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>
-          </div>
-          <h3 class="font-extrabold text-base text-center mb-1">{{ $t('checkin.myActivities.deleteModalTitle') }}</h3>
-          <p class="text-xs text-center text-slate-400 mb-6">
+          <h3 class="font-bold text-base text-center mb-1">{{ $t('checkin.myActivities.deleteModalTitle') }}</h3>
+          <p class="text-sm text-center text-[#64748B] mb-6">
             {{ $t('checkin.myActivities.deleteModalBody') }}
           </p>
           <div class="flex gap-2">
@@ -1374,7 +1332,7 @@
               type="button"
               :disabled="isDeletingActivity"
               @click="activityToDelete = null"
-              :class="['flex-1 py-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer disabled:opacity-50', isDarkMode ? 'border-slate-700 hover:bg-slate-800 text-slate-300' : 'border-slate-200 hover:bg-slate-50 text-slate-600']"
+              :class="['flex-1 py-2.5 rounded-lg text-base font-semibold border transition cursor-pointer disabled:opacity-50', isDarkMode ? 'border-slate-700 hover:bg-slate-800 text-slate-300' : 'border-gray-200 hover:bg-slate-50 text-[#64748B]']"
             >
               {{ $t('checkin.myActivities.deleteModalCancel') }}
             </button>
@@ -1382,7 +1340,7 @@
               type="button"
               :disabled="isDeletingActivity"
               @click="executeDeleteActivity"
-              class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition cursor-pointer disabled:opacity-50"
+              class="flex-1 py-2.5 rounded-lg text-base font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer disabled:opacity-50"
             >
               {{ $t('checkin.myActivities.deleteModalConfirm') }}
             </button>
@@ -1392,7 +1350,7 @@
     </Transition>
 
     <!-- ========== Footer (SVG Icons Instead of Emojis) ========== -->
-    <footer class="mt-auto w-full bg-gradient-to-r from-[#045F54] via-[#0D9488] to-[#059669] text-white pt-12 pb-6 shadow-inner">
+    <footer class="mt-auto w-full bg-[#0D9488] text-white pt-12 pb-6">
       <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-4 gap-8 pb-8 border-b border-white/20 text-sm">
         <div>
           <div class="flex items-center gap-1.5 mb-3">
@@ -1401,11 +1359,11 @@
             </div>
             <span class="font-bold text-lg">{{ $t('common.brand') }}</span>
           </div>
-          <p class="text-xs text-[#D1FAE5] leading-relaxed">{{ $t('common.footerDesc') }}</p>
+          <p class="text-sm text-white leading-relaxed">{{ $t('common.footerDesc') }}</p>
         </div>
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerServices') }}</h4>
-          <ul class="space-y-2 text-xs text-[#D1FAE5]">
+          <ul class="space-y-2 text-sm text-white">
             <li><router-link to="/daily-checkin" class="hover:underline">{{ $t('common.footerCheckin') }}</router-link></li>
             <li><router-link to="/activity-tracker" class="hover:underline">{{ $t('common.footerActivity') }}</router-link></li>
             <li><router-link to="/blog" class="hover:underline">{{ $t('common.footerBlog') }}</router-link></li>
@@ -1413,7 +1371,7 @@
         </div>
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerContact') }}</h4>
-          <ul class="space-y-2 text-xs text-[#D1FAE5]">
+          <ul class="space-y-2 text-sm text-white">
             <li class="flex items-center gap-2">
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -1430,10 +1388,10 @@
         </div>
         <div>
           <router-link to="/admin" class="font-bold mb-3 block hover:underline">{{ $t('common.footerHotline') }}</router-link>
-          <p class="text-xs text-[#D1FAE5]">{{ $t('common.hotlineText') }}</p>
+          <p class="text-sm text-white">{{ $t('common.hotlineText') }}</p>
         </div>
       </div>
-      <div class="text-center text-xs text-[#A7F3D0] pt-6">{{ $t('common.copyright') }}</div>
+      <div class="text-center text-sm text-white pt-6">{{ $t('common.copyright') }}</div>
     </footer>
 
   </div>
@@ -2247,23 +2205,18 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 50%;
   background: #0D9488;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(13, 148, 136, 0.4);
   border: 2px solid white;
-  transition: transform 0.15s ease-out;
-}
-input[type="range"]::-webkit-slider-thumb:hover {
-  transform: scale(1.2);
 }
 
 /* Toast Transition */
 .toast-enter-active,
 .toast-leave-active {
-  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.2s ease-out;
 }
 .toast-enter-from,
 .toast-leave-to {
   opacity: 0;
-  transform: translate(-50%, 20px) scale(0.95);
+  transform: translate(-50%, 8px);
 }
 
 /* Modal Fade */
@@ -2274,13 +2227,5 @@ input[type="range"]::-webkit-slider-thumb:hover {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
-}
-
-@keyframes spinSlow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-.animate-spin-slow {
-  animation: spinSlow 3s linear infinite;
 }
 </style>
