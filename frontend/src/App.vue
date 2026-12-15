@@ -359,6 +359,18 @@ body {
   color: #34d399 !important;
 }
 
+/* ลดการเคลื่อนไหวตามการตั้งค่าของผู้ใช้ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Preserve LanguageSwitcher pill contrast inside dark-mode pages */
 .dark-mode :is(.page-dark-surface, .dark-mode-page) [class~="bg-[#045F54]"] button[class~="bg-white"] {
   background-color: #ffffff !important;

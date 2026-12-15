@@ -4,6 +4,10 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import i18n from './i18n'
 import router from './router' //  1. ต้องนำเข้า router ที่เราสร้างไว้
+import '@fontsource/ibm-plex-sans-thai/400.css'
+import '@fontsource/ibm-plex-sans-thai/500.css'
+import '@fontsource/ibm-plex-sans-thai/600.css'
+import '@fontsource/ibm-plex-sans-thai/700.css'
 import './style.css' // (นำเข้า Tailwind )
 
 const CHUNK_RELOAD_KEY = 'phuenjai_chunk_reload_at'
