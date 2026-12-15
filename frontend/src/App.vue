@@ -248,6 +248,14 @@ body {
   color: #f8fafc !important;
 }
 
+.dark-mode .admin-page [class*="text-[#64748B]"] {
+  color: #cbd5e1 !important;
+}
+
+.dark-mode .admin-page [class~="text-[#0D9488]"] {
+  color: #2dd4bf !important;
+}
+
 .dark-mode .admin-page input {
   background-color: #334155 !important;
   border-color: #64748b !important;
