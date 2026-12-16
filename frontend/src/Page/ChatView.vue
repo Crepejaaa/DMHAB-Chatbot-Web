@@ -1758,6 +1758,7 @@ const maybeAutoStartChatTour = () => {
     showAnswersDrawer.value ||
     ttsUnavailableNotice.value ||
     showReferralBlockedModal.value ||
+    isMobileHistoryOpen.value ||
     hasSeenChatTour()
   ) {
     return
