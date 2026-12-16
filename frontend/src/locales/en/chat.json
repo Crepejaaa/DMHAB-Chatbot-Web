@@ -254,6 +254,38 @@
       "lightMode": "Light mode",
       "language": "Language"
     },
-    "translationIncomplete": "Some messages couldn't be translated and are shown in their original language."
+    "translationIncomplete": "Some messages couldn't be translated and are shown in their original language.",
+    "tour": {
+      "helpBtn": "How to use this page",
+      "introTitle": "First time in the chat?",
+      "introBody": "A quick 5-step guide, under a minute. Replay it anytime with the ? button at the top right.",
+      "introStart": "Show me",
+      "introSkip": "Maybe later",
+      "stepCounter": "Step {n}/{total}",
+      "skip": "Skip",
+      "back": "Back",
+      "next": "Next",
+      "done": "Got it",
+      "send": {
+        "title": "Type and send",
+        "body": "Write what's on your mind here, then tap the arrow to send. Nong Muk will reply right away."
+      },
+      "mic": {
+        "title": "Speak instead of typing",
+        "body": "Tap the mic and talk. Your words become text you can edit before sending."
+      },
+      "speaker": {
+        "title": "Listen",
+        "body": "Tap the speaker under Nong Muk's message to hear it read aloud."
+      },
+      "history": {
+        "title": "Chat history",
+        "body": "Your earlier chats are here. Open one to read it or carry on."
+      },
+      "endChat": {
+        "title": "End chat",
+        "body": "When you're done, end the chat to get a short summary and small activities for your daily check-in. Replay this guide with the ? button next to it."
+      }
+    }
   }
 }

@@ -310,6 +310,7 @@
 
     <!-- History Sidebar (Desktop static + Mobile drawer) -->
     <aside
+      data-tour="history"
       :class="[
         'history-sidebar fixed inset-y-0 left-0 z-40 w-80 bg-white border-r border-teal-100 flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 shrink-0',
         isMobileHistoryOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
@@ -528,6 +529,7 @@
           <!-- Mobile History Drawer Toggle -->
           <button
             type="button"
+            data-tour="history"
             @click="isMobileHistoryOpen = true"
             class="p-1.5 sm:p-2 text-[#045F54] hover:bg-teal-50 rounded-full transition-colors lg:hidden shrink-0"
             :title="$t('chat.history.title')"
@@ -571,6 +573,7 @@
           <button
             v-if="currentSessionId && !isCompleted"
             type="button"
+            data-tour="endChat"
             @click="openEndConfirmModal"
             class="cloud-end-btn group relative inline-flex items-center justify-center gap-1.5 w-10 h-10 sm:w-auto sm:h-auto p-0 sm:px-4 sm:py-2 text-xs sm:text-sm font-bold text-[#045F54] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#0D9488]"
             :title="$t('chat.endChat.cloudSub')"
@@ -581,6 +584,23 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
             </svg>
             <span class="hidden sm:inline">{{ $t('chat.endChat.cloudBtn') }}</span>
+          </button>
+
+          <!-- ปุ่ม ? ดูทัวร์วิธีใช้ซ้ำ -->
+          <button
+            type="button"
+            :disabled="isEmergency"
+            @click="openChatTourManual"
+            :aria-label="$t('chat.tour.helpBtn')"
+            :title="$t('chat.tour.helpBtn')"
+            :class="[
+              'inline-flex items-center justify-center w-10 h-10 rounded-full border-2 border-[#0D9488] text-sm font-extrabold transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer',
+              isDarkMode
+                ? 'bg-slate-800/80 text-teal-300 hover:bg-slate-700'
+                : 'bg-white text-[#045F54] hover:bg-teal-50'
+            ]"
+          >
+            ?
           </button>
 
           <!-- ปุ่มสลับดูหน้าคำแนะนำเมื่อเซสชันจบแล้ว -->
@@ -1000,6 +1020,7 @@
                   <button
                     v-if="msg.sender === 'BOT'"
                     type="button"
+                    :data-tour="index === firstBotMessageIndex ? 'speaker' : undefined"
                     @click="toggleSpeak(msg.text, index)"
                     class="text-slate-400 hover:text-[#0D9488] focus:outline-none transition-colors"
                     :title="$t('chat.readAloud')"
@@ -1146,7 +1167,7 @@
           </div>
         </div>
 
-        <form @submit.prevent="sendMessage()" class="flex items-center space-x-2 max-w-4xl mx-auto">
+        <form data-tour="send" @submit.prevent="sendMessage()" class="flex items-center space-x-2 max-w-4xl mx-auto">
           <div class="relative flex-1">
             <input
               v-model="newMessage"
@@ -1167,6 +1188,7 @@
             />
             <button
               type="button"
+              data-tour="mic"
               @click="toggleRecording"
               :disabled="isCompleted || isSending || currentPhase === 'SCALE'"
               class="absolute right-2 top-1/2 transform -translate-y-1/2 p-2 rounded-full focus:outline-none transition-colors"
@@ -1370,6 +1392,16 @@
       :closable="true"
       @close="showReferralBlockedModal = false"
     />
+
+    <GuidedTour
+      v-model:open="isChatTourOpen"
+      :steps="chatTourSteps"
+      intro-title-key="chat.tour.introTitle"
+      intro-body-key="chat.tour.introBody"
+      :start-at-step="chatTourStartStep"
+      @finish="markChatTourDone"
+      @skip="markChatTourDone"
+    />
   </div>
 </template>
 
@@ -1377,6 +1409,7 @@
 import { dateLocale } from '../i18n'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 import ReferralModal from '../components/ReferralModal.vue'
+import GuidedTour from '../components/GuidedTour.vue'
 import { showToast } from '../utils/notify'
 import { ref, computed, inject, onMounted, nextTick, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
@@ -1673,6 +1706,71 @@ const isMessageTooLong = computed(() => newMessageLength.value > MAX_CHAT_MESSAG
 const micTruncatedNotice = ref(false)
 let micTruncatedTimer = null
 const sessionHasCrisisOrSevere = ref(false)
+
+// ==================== Guided Tour (R17a) ====================
+const CHAT_TOUR_STORAGE_KEY = 'pjz_tour_chat_v1'
+const isChatTourOpen = ref(false)
+const chatTourStartStep = ref(0)
+let chatTourAutoChecked = false
+
+const chatTourSteps = [
+  { target: 'send', titleKey: 'chat.tour.send.title', bodyKey: 'chat.tour.send.body' },
+  { target: 'mic', titleKey: 'chat.tour.mic.title', bodyKey: 'chat.tour.mic.body' },
+  { target: 'speaker', titleKey: 'chat.tour.speaker.title', bodyKey: 'chat.tour.speaker.body' },
+  { target: 'history', titleKey: 'chat.tour.history.title', bodyKey: 'chat.tour.history.body' },
+  { target: 'endChat', titleKey: 'chat.tour.endChat.title', bodyKey: 'chat.tour.endChat.body' }
+]
+
+const firstBotMessageIndex = computed(() =>
+  messages.value.findIndex((m) => m.sender === 'BOT')
+)
+
+const hasSeenChatTour = () => {
+  try {
+    return localStorage.getItem(CHAT_TOUR_STORAGE_KEY) === 'done'
+  } catch {
+    return false
+  }
+}
+
+const markChatTourDone = () => {
+  try {
+    localStorage.setItem(CHAT_TOUR_STORAGE_KEY, 'done')
+  } catch {
+    // ignore storage errors
+  }
+}
+
+const openChatTourManual = () => {
+  if (isEmergency.value) return
+  chatTourStartStep.value = 1
+  isChatTourOpen.value = true
+}
+
+const maybeAutoStartChatTour = () => {
+  if (chatTourAutoChecked) return
+  chatTourAutoChecked = true
+  if (
+    isEmergency.value ||
+    sessionHasCrisisOrSevere.value ||
+    showEndConfirmModal.value ||
+    showThankYouPopup.value ||
+    showAnswersDrawer.value ||
+    ttsUnavailableNotice.value ||
+    showReferralBlockedModal.value ||
+    hasSeenChatTour()
+  ) {
+    return
+  }
+  chatTourStartStep.value = 0
+  isChatTourOpen.value = true
+}
+
+watch(isEmergency, (active) => {
+  if (active && isChatTourOpen.value) {
+    isChatTourOpen.value = false
+  }
+})
 const hasShownSevereModalInSession = ref(false)
 const rateLimitSecondsLeft = ref(0)
 let rateLimitInterval = null
@@ -2511,6 +2609,9 @@ const initializeChatRoute = async () => {
   } else if (queryTopic && VALID_TOPICS.includes(queryTopic)) {
     await createNewSessionWithTopic(queryTopic)
   }
+
+  await nextTick()
+  maybeAutoStartChatTour()
 }
 
 onMounted(() => {
