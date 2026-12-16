@@ -6,12 +6,12 @@
     ]"
   >
     <!-- Header / Navbar -->
-    <header class="bg-gradient-to-r from-[#045F54] via-[#0D9488] to-[#059669] text-white px-4 sm:px-6 py-3.5 flex items-center justify-between shadow-md sticky top-0 z-40">
-      <div class="flex items-center gap-2 sm:gap-3">
+    <header class="bg-gradient-to-r from-[#045F54] via-[#0D9488] to-[#059669] text-white px-3 sm:px-6 py-3.5 flex items-center justify-between gap-2 shadow-md sticky top-0 z-40">
+      <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
         <button
           type="button"
           @click="$router.push('/')"
-          class="p-2 rounded-full hover:bg-black/15 transition-colors text-white flex items-center justify-center"
+          class="p-1.5 sm:p-2 shrink-0 rounded-full hover:bg-black/15 transition-colors text-white flex items-center justify-center"
           :title="$t('chat.topicPicker.backHome')"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -19,18 +19,18 @@
           </svg>
         </button>
 
-        <router-link to="/" class="flex items-center gap-2.5">
+        <router-link to="/" class="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden ring-2 ring-emerald-200/50 shrink-0">
             <img src="/phuenjaizone-logo.jpg" alt="PhuenJaiZone Logo" class="w-full h-full object-cover" />
           </div>
-          <div>
-            <span class="text-base sm:text-lg font-bold tracking-wide block leading-tight">PhuenJaiZone</span>
-            <span class="text-[11px] text-emerald-100 block leading-tight">{{ $t('chat.botName') }}</span>
+          <div class="min-w-0 hidden min-[430px]:block">
+            <span class="text-base sm:text-lg font-bold tracking-wide block leading-tight truncate">PhuenJaiZone</span>
+            <span class="text-[11px] text-emerald-100 block leading-tight truncate">{{ $t('chat.botName') }}</span>
           </div>
         </router-link>
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         <button
           v-if="recentSessionId"
           type="button"
@@ -52,7 +52,7 @@
           @click="openTopicsTourManual"
           :aria-label="$t('chat.tour.helpBtn')"
           :title="$t('chat.tour.helpBtn')"
-          class="inline-flex items-center justify-center w-10 h-10 rounded-full border-2 border-white/85 text-white text-sm font-extrabold hover:bg-white/15 transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          class="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-white/85 text-white text-sm font-extrabold hover:bg-white/15 transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           ?
         </button>
