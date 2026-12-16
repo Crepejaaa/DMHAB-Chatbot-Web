@@ -2,7 +2,7 @@
   "blog": {
     "back": "Back",
     "title": "Blog",
-    "subtitle1": "\"Read and learn stories that help you understand yourself better\"",
+    "subtitle1": "Read and learn stories that help you understand yourself better",
     "subtitle2": "Discover mental health care articles and inspiration you may need each day.",
     "grid": "Icon",
     "list": "List",
@@ -42,7 +42,7 @@
   "login": {
     "back": "Back",
     "title": "Login",
-    "subtitle": "\"Please log in to enjoy the best experience\"",
+    "subtitle": "Please log in to enjoy the best experience",
     "cardTitle": "Login to your account",
     "email": "Email",
     "emailPlaceholder": "Your email, e.g : johndoe{'@'}gmail.com",
@@ -59,7 +59,7 @@
   "register": {
     "back": "Back",
     "title": "Register",
-    "subtitle": "\"Start taking care of yourself the way only you can... because there is only one you in the world\"",
+    "subtitle": "Start taking care of yourself the way only you can... because there is only one you in the world",
     "yourAvatar": "Your avatar",
     "avatarPrompt": "Choose your avatar ({label})",
     "avatars": {
@@ -102,7 +102,7 @@
   "forgotPassword": {
     "backHome": "Back to home",
     "title": "Forgot Password",
-    "subtitle": "\"Forgetting a password is only natural, but forgetting to look after your health... that's not okay!\"",
+    "subtitle": "Forgetting a password is only natural, but forgetting to look after your health... that's not okay!",
     "cardTitle": "Forgot your password?",
     "description": "Please enter the email you registered with. We will send you a link to reset your password.",
     "email": "Email",

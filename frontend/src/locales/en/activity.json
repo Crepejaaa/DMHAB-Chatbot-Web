@@ -7,20 +7,20 @@
     "choicesLabel": "Pick the emotion emoji that matches the open card",
     "movesLabel": "Attempts",
     "matchedLabel": "Matched",
-    "playAgain": "🔄 Play again",
+    "playAgain": "Play again",
     "backToServices": "Back to services",
     "goToAssessment": "Go to assessment",
-    "completeTitle": "Great job! You matched every pair 🎉",
+    "completeTitle": "Great job! You matched every pair",
     "completeDescNext": "Taking you to the mental health assessment...",
     "completeDescDefault": "We hope that helped you feel a little more relaxed.",
     "completeScoreSummary": "Matched {matched} of {total} pairs • {moves} attempts in total",
     "pairs": {
-      "p1": { "emotion": "Happy 😊", "situation": "Reunited with a friend you hadn't seen in ages" },
-      "p2": { "emotion": "Anxious 😰", "situation": "An exam is close and you're not ready" },
-      "p3": { "emotion": "Exhausted 😴", "situation": "You haven't slept enough for days" },
-      "p4": { "emotion": "Angry 😠", "situation": "Someone was disrespectful to you" },
-      "p5": { "emotion": "Lonely 🥺", "situation": "Spending a long holiday all by yourself" },
-      "p6": { "emotion": "Proud 🥰", "situation": "You finally finished something you worked hard on" }
+      "p1": { "emotion": "Happy", "situation": "Reunited with a friend you hadn't seen in ages" },
+      "p2": { "emotion": "Anxious", "situation": "An exam is close and you're not ready" },
+      "p3": { "emotion": "Exhausted", "situation": "You haven't slept enough for days" },
+      "p4": { "emotion": "Angry", "situation": "Someone was disrespectful to you" },
+      "p5": { "emotion": "Lonely", "situation": "Spending a long holiday all by yourself" },
+      "p6": { "emotion": "Proud", "situation": "You finally finished something you worked hard on" }
     }
   }
 }

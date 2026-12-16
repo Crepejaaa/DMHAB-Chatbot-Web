@@ -1,8 +1,8 @@
 <template>
-  <div :class="['min-h-screen flex flex-col bg-[#FAF9F5] font-sans text-[#1E293B] transition-all duration-500', isDarkMode ? 'dark-mode-page' : '']">
+  <div :class="['min-h-screen flex flex-col bg-[#FAF9F5] font-sans text-[#1E293B] transition-all duration-200', isDarkMode ? 'dark-mode-page' : '']">
 
     <!-- 1. Navbar -->
-    <nav class="bg-gradient-to-r from-[#045F54] via-[#0D9488] to-[#059669] text-white px-6 py-3 flex justify-between items-center shadow-md sticky top-0 z-[100]">
+    <nav class="bg-[#0D9488] text-white border-b border-white/20 px-6 py-3 flex justify-between items-center sticky top-0 z-[100]">
       <div class="flex items-center gap-2 sm:gap-3">
 
 
@@ -16,26 +16,27 @@
       </div>
       
       <div class="hidden md:flex gap-8 items-center text-sm font-medium">
-        <router-link to="/" exact class="hover:text-[#D1FAE5] transition" active-class="text-white font-bold underline decoration-2 underline-offset-4">{{ $t('nav.home') }}</router-link>
-        <router-link to="/about" class="hover:text-[#D1FAE5] transition" active-class="text-white font-bold underline decoration-2 underline-offset-4">{{ $t('nav.about') }}</router-link>
-        <router-link to="/services" class="hover:text-[#D1FAE5] transition" active-class="text-white font-bold underline decoration-2 underline-offset-4">{{ $t('nav.services') }}</router-link>
-        <router-link to="/blog" class="hover:text-[#D1FAE5] transition" active-class="text-white font-bold underline decoration-2 underline-offset-4">{{ $t('nav.blog') }}</router-link>
+        <router-link to="/" exact class="hover:underline underline-offset-4 transition" active-class="text-white font-bold underline decoration-2 underline-offset-4">{{ $t('nav.home') }}</router-link>
+        <router-link to="/about" class="hover:underline underline-offset-4 transition" active-class="text-white font-bold underline decoration-2 underline-offset-4">{{ $t('nav.about') }}</router-link>
+        <router-link to="/services" class="hover:underline underline-offset-4 transition" active-class="text-white font-bold underline decoration-2 underline-offset-4">{{ $t('nav.services') }}</router-link>
+        <router-link to="/blog" class="hover:underline underline-offset-4 transition" active-class="text-white font-bold underline decoration-2 underline-offset-4">{{ $t('nav.blog') }}</router-link>
         <AdminNavLink />
       </div>
       
       <div class="flex gap-3 items-center text-sm">
         <LanguageSwitcher />
 
-        <div class="hidden md:flex items-center gap-2 mr-2 bg-black/10 px-3 py-1.5 rounded-full border border-white/20 shadow-sm" :title="$t('nav.darkModeTitle')">
+        <div class="hidden md:flex items-center gap-2 mr-2 bg-black/10 px-3 py-1.5 rounded-lg border border-white/20" :title="$t('nav.darkModeTitle')">
           <span class="text-xs font-semibold text-white">{{ $t('nav.darkMode') }}</span>
           <button
             @click="isDarkMode = !isDarkMode"
-            :class="isDarkMode ? 'bg-white' : 'bg-[#045F54]'"
-            class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-300 focus:outline-none shadow-inner border border-white/30"
+            :aria-label="$t('profileMenu.toggleDarkMode')"
+            :class="isDarkMode ? 'bg-white' : 'bg-black/20'"
+            class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-200 focus:outline-none border border-white/30"
           >
             <span
               :class="isDarkMode ? 'translate-x-4 bg-[#1E293B]' : 'translate-x-1 bg-white'"
-              class="inline-block h-3 w-3 transform rounded-full transition-transform duration-300"
+              class="inline-block h-3 w-3 transform rounded-full transition-transform duration-200"
             ></span>
           </button>
         </div>
@@ -45,25 +46,15 @@
     </nav>
 
     <!-- 2. Green Banner Header -->
-    <header class="bg-gradient-to-r from-[#045F54] via-[#0D9488] to-[#059669] text-white pt-4 pb-16 px-6 lg:px-12 relative overflow-hidden shadow-md">
-      <!-- Background Decorative Curve Line -->
-      <div class="absolute right-0 top-0 w-1/2 h-full opacity-10 pointer-events-none">
-        <svg viewBox="0 0 500 500" class="w-full h-full">
-          <path d="M 0,250 C 150,100 350,400 500,250" fill="none" stroke="currentColor" stroke-width="8"/>
-        </svg>
-      </div>
-
-
-
+    <header class="bg-[#0D9488] text-white py-10 px-6 lg:px-12">
       <!-- Page Title Header -->
-      <div class="container mx-auto px-6 lg:px-10 pt-6 pb-20 relative z-10">
-        <div class="flex gap-4 items-stretch">
-          <div class="w-1.5 bg-white/80 rounded-full"></div>
+      <div class="container mx-auto px-6 lg:px-10">
+        <div>
           <div>
-            <h1 class="text-3xl md:text-4xl font-extrabold text-white mb-3 tracking-tight">
+            <h1 class="text-3xl md:text-4xl font-bold text-white mb-3 tracking-tight">
               {{ $t('about.title') }}
             </h1>
-            <p class="text-xs md:text-sm text-[#D1FAE5] max-w-2xl leading-relaxed italic">
+            <p class="text-sm text-white max-w-2xl leading-relaxed">
               {{ $t('about.heroLine1') }}<br />
               {{ $t('about.heroLine2') }}<br />
               {{ $t('about.heroLine3') }}
@@ -80,8 +71,8 @@
       <section class="grid md:grid-cols-2 gap-12 items-center">
         <!-- Illustration Left -->
         <div class="flex justify-center">
-          <div class="w-full max-w-sm bg-gradient-to-b from-[#E0F2FE] to-[#BAE6FD] rounded-3xl p-8 shadow-sm border border-sky-100 flex flex-col items-center justify-center relative overflow-hidden group hover:shadow-md transition">
-            <svg class="w-48 h-64 text-[#0369A1] transition-transform duration-500 group-hover:scale-105" viewBox="0 0 200 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <div class="w-full max-w-sm bg-gradient-to-b from-[#E0F2FE] to-[#BAE6FD] rounded-2xl p-8 border border-sky-100 flex flex-col items-center justify-center relative overflow-hidden group transition">
+            <svg class="w-48 h-64 text-[#0369A1] transition-transform duration-200" viewBox="0 0 200 260" fill="none" xmlns="http://www.w3.org/2000/svg">
               <!-- Background elements -->
               <circle cx="100" cy="100" r="70" fill="white" fill-opacity="0.6"/>
               <path d="M40 240C40 200 70 170 100 170C130 170 160 200 160 240" stroke="#0284C7" stroke-width="8" stroke-linecap="round"/>
@@ -99,11 +90,10 @@
 
         <!-- Content Right -->
         <div class="space-y-4">
-          <h2 class="text-2xl md:text-3xl font-extrabold text-[#1E293B]">
+          <h2 class="text-2xl md:text-3xl font-bold text-[#1E293B]">
             {{ $t('about.missionTitle') }}
           </h2>
-          <div class="w-12 h-1 bg-[#0D9488] rounded-full"></div>
-          <p class="text-sm md:text-base text-[#475569] leading-relaxed pt-2">
+          <p class="text-sm md:text-base text-[#64748B] leading-relaxed">
             {{ $t('about.missionLine1') }}<br />
             {{ $t('about.missionLine2') }}<br />
             {{ $t('about.missionLine3') }}
@@ -115,11 +105,10 @@
       <section class="grid md:grid-cols-2 gap-12 items-center">
         <!-- Content Left on desktop -->
         <div class="space-y-4 order-2 md:order-1">
-          <h2 class="text-2xl md:text-3xl font-extrabold text-[#1E293B]">
+          <h2 class="text-2xl md:text-3xl font-bold text-[#1E293B]">
             {{ $t('about.highlightsTitle') }}
           </h2>
-          <div class="w-12 h-1 bg-[#0D9488] rounded-full"></div>
-          <p class="text-sm md:text-base text-[#475569] leading-relaxed pt-2">
+          <p class="text-sm md:text-base text-[#64748B] leading-relaxed">
             {{ $t('about.highlightsLine1') }}<br />
             {{ $t('about.highlightsLine2') }}<br />
             {{ $t('about.highlightsLine3') }}
@@ -128,8 +117,8 @@
 
         <!-- Illustration Right -->
         <div class="flex justify-center order-1 md:order-2">
-          <div class="w-full max-w-sm bg-gradient-to-b from-[#FEF3C7] to-[#FDE68A] rounded-3xl p-8 shadow-sm border border-amber-100 flex flex-col items-center justify-center relative overflow-hidden group hover:shadow-md transition">
-            <svg class="w-48 h-64 text-[#D97706] transition-transform duration-500 group-hover:scale-105" viewBox="0 0 200 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <div class="w-full max-w-sm bg-gradient-to-b from-[#FEF3C7] to-[#FDE68A] rounded-2xl p-8 border border-amber-100 flex flex-col items-center justify-center relative overflow-hidden group transition">
+            <svg class="w-48 h-64 text-[#D97706] transition-transform duration-200" viewBox="0 0 200 260" fill="none" xmlns="http://www.w3.org/2000/svg">
               <!-- Smartphone frame -->
               <rect x="50" y="30" width="110" height="200" rx="20" fill="#1E293B"/>
               <rect x="58" y="45" width="94" height="170" rx="10" fill="#F8FAFC"/>
@@ -150,8 +139,8 @@
       <section class="grid md:grid-cols-2 gap-12 items-center">
         <!-- Illustration Left -->
         <div class="flex justify-center">
-          <div class="w-full max-w-sm bg-gradient-to-b from-[#F0FDF4] to-[#DCFCE7] rounded-3xl p-8 shadow-sm border border-emerald-100 flex flex-col items-center justify-center relative overflow-hidden group hover:shadow-md transition">
-            <svg class="w-48 h-64 transition-transform duration-500 group-hover:scale-105" viewBox="0 0 200 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <div class="w-full max-w-sm bg-gradient-to-b from-[#F0FDF4] to-[#DCFCE7] rounded-2xl p-8 border border-emerald-100 flex flex-col items-center justify-center relative overflow-hidden group transition">
+            <svg class="w-48 h-64 transition-transform duration-200" viewBox="0 0 200 260" fill="none" xmlns="http://www.w3.org/2000/svg">
               <!-- Sun in background -->
               <circle cx="140" cy="70" r="32" fill="#F59E0B"/>
               <path d="M140 25 V15 M140 125 V115 M85 70 H95 M185 70 H195 M101 31 L108 38 M172 102 L179 109 M101 109 L108 102 M172 38 L179 31" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
@@ -175,11 +164,10 @@
 
         <!-- Content Right -->
         <div class="space-y-4">
-          <h2 class="text-2xl md:text-3xl font-extrabold text-[#1E293B]">
+          <h2 class="text-2xl md:text-3xl font-bold text-[#1E293B]">
             {{ $t('about.commitmentTitle') }}
           </h2>
-          <div class="w-12 h-1 bg-[#0D9488] rounded-full"></div>
-          <p class="text-sm md:text-base text-[#475569] leading-relaxed pt-2">
+          <p class="text-sm md:text-base text-[#64748B] leading-relaxed">
             {{ $t('about.commitmentLine1') }}<br />
             {{ $t('about.commitmentLine2') }}
           </p>
@@ -189,7 +177,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="mt-auto w-full bg-gradient-to-r from-[#045F54] via-[#0D9488] to-[#059669] text-white pt-12 pb-6 shadow-inner">
+    <footer class="mt-auto w-full bg-[#0D9488] text-white pt-12 pb-6">
       <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-4 gap-8 pb-8 border-b border-white/20 text-sm">
         <div>
           <!-- โลโก้ Footer -->
@@ -199,11 +187,11 @@
             </div>
             <span class="font-bold text-lg">{{ $t('common.brand') }}</span>
           </div>
-          <p class="text-xs text-[#D1FAE5] leading-relaxed">{{ $t('common.footerDesc') }}</p>
+          <p class="text-sm text-white leading-relaxed">{{ $t('common.footerDesc') }}</p>
         </div>
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerServices') }}</h4>
-          <ul class="space-y-2 text-xs text-[#D1FAE5]">
+          <ul class="space-y-2 text-sm text-white">
             <li><a href="#" class="hover:underline">{{ $t('common.footerService1') }}</a></li>
             <li><a href="#" class="hover:underline">{{ $t('common.footerService2') }}</a></li>
             <li><router-link to="/blog" class="hover:underline">{{ $t('common.footerService3') }}</router-link></li>
@@ -211,17 +199,17 @@
         </div>
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerContact') }}</h4>
-          <ul class="space-y-2 text-xs text-[#D1FAE5]">
-            <li>📞 02-XXX-XXXX</li>
-            <li>✉️ PhuenJaiZone@Domain.com</li>
+          <ul class="space-y-2 text-sm text-white">
+            <li class="flex items-center gap-2"><Phone :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> 02-XXX-XXXX</li>
+            <li class="flex items-center gap-2"><Mail :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> PhuenJaiZone@Domain.com</li>
           </ul>
         </div>
         <div>
           <router-link to="/admin" class="font-bold mb-3 block hover:underline">{{ $t('common.footerHotline') }}</router-link>
-          <p class="text-xs text-[#D1FAE5]">{{ $t('common.hotlineText') }}</p>
+          <p class="text-sm text-white">{{ $t('common.hotlineText') }}</p>
         </div>
       </div>
-      <div class="text-center text-xs text-[#A7F3D0] pt-6">
+      <div class="text-center text-sm text-white pt-6">
         {{ $t('common.copyright') }}
       </div>
     </footer>
@@ -230,6 +218,7 @@
 </template>
 
 <script setup>
+import { Phone, Mail } from '@lucide/vue'
 import { inject } from 'vue'
 import ProfileMenu from '../components/ProfileMenu.vue'
 import AdminNavLink from '../components/AdminNavLink.vue'

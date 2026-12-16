@@ -1,18 +1,13 @@
 <template>
-  <div :class="['page-dark-surface min-h-screen flex flex-col font-sans bg-[#FCFBF8] text-[#1E293B]', isDarkMode ? 'dark-mode-page' : '']">
+  <div :class="['page-dark-surface min-h-screen flex flex-col font-sans bg-[#FAF9F5] text-[#1E293B]', isDarkMode ? 'dark-mode-page' : '']">
     
     <!-- Header & Hero Section -->
-    <div class="bg-gradient-to-r from-[#21776A] to-[#349E8D] text-white relative overflow-hidden">
-      <div class="absolute top-0 left-0 w-full h-full opacity-20 pointer-events-none">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
-          <path d="M0,50 Q25,80 50,50 T100,50" fill="none" stroke="white" stroke-width="0.5"/>
-        </svg>
-      </div>
-
+    <div class="bg-[#0D9488] text-white">
       <!-- Top Navbar -->
-      <div class="container mx-auto px-6 py-4 flex items-center justify-between relative z-10">
+      <div class="border-b border-white/20">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between">
         <div class="flex items-center gap-4">
-          <router-link to="/login" class="hover:bg-white/20 p-2 rounded-full transition" title="กลับไปหน้าเข้าสู่ระบบ">
+          <router-link to="/login" class="hover:bg-white/20 p-2 rounded-lg transition" title="กลับไปหน้าเข้าสู่ระบบ" aria-label="กลับไปหน้าเข้าสู่ระบบ">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
@@ -24,29 +19,23 @@
           <span class="text-xl font-bold tracking-wide text-white">PhuenJaiZone</span>
         </div>
       </div>
+      </div>
 
       <!-- Hero Title -->
-      <div class="container mx-auto px-10 pt-10 pb-28 relative z-10">
-        <div class="border-l-4 border-white pl-4">
+      <div class="container mx-auto px-6 py-10">
+        <div>
           <h1 class="text-3xl font-bold mb-2">ตั้งรหัสผ่านใหม่</h1>
-          <p class="text-sm text-white/80 italic">"กำหนดรหัสผ่านใหม่เพื่อความปลอดภัยของบัญชีคุณ"</p>
+          <p class="text-sm text-white">กำหนดรหัสผ่านใหม่เพื่อความปลอดภัยของบัญชีคุณ</p>
         </div>
       </div>
     </div>
 
     <!-- Form Section -->
-    <main class="flex-1 container mx-auto px-4 -mt-20 relative z-20 pb-16 flex justify-center">
-      <div class="bg-white rounded-[2rem] shadow-xl w-full max-w-lg pt-14 pb-10 px-8 sm:px-12 relative">
+    <main class="flex-1 container mx-auto px-4 pt-10 pb-16 flex justify-center">
+      <div class="bg-white border border-gray-200 rounded-2xl w-full max-w-lg py-10 px-8 sm:px-12 relative">
         
-        <!-- ไอคอนแม่กุญแจด้านบน -->
-        <div class="absolute -top-10 left-1/2 transform -translate-x-1/2 w-20 h-20 bg-[#F1F5F9] rounded-full border-4 border-white shadow-sm flex items-center justify-center">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-9 w-9 text-[#349E8D]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-        </div>
-
-        <h2 class="text-center text-xl font-bold text-gray-800 mb-2">กำหนดรหัสผ่านใหม่</h2>
-        <p class="text-center text-xs text-gray-500 mb-8 leading-relaxed">
+        <h2 class="text-center text-xl font-bold text-[#1E293B] mb-2">กำหนดรหัสผ่านใหม่</h2>
+        <p class="text-center text-sm text-[#64748B] mb-8 leading-relaxed">
           กรุณากรอกรหัสผ่านใหม่ความยาวอย่างน้อย 8 ตัวอักษร และยืนยันรหัสผ่านให้ตรงกัน
         </p>
 
@@ -57,7 +46,7 @@
           </p>
           <router-link
             to="/forgot-password"
-            class="inline-block px-5 py-2.5 bg-[#29CBAE] hover:bg-[#25B89D] text-white text-sm font-bold rounded-xl shadow-sm transition"
+            class="inline-block px-5 py-2.5 bg-[#0D9488] hover:bg-[#0D9488]/90 text-white text-base font-bold rounded-lg transition"
           >
             ขอรับลิงก์รีเซ็ตรหัสผ่านใหม่
           </router-link>
@@ -66,7 +55,7 @@
         <form v-else @submit.prevent="handleConfirmReset" class="space-y-5">
           <!-- รหัสผ่านใหม่ -->
           <div>
-            <label class="block text-sm font-bold text-gray-700 mb-1">รหัสผ่านใหม่ (New Password)</label>
+            <label class="block text-sm font-bold text-[#1E293B] mb-1">รหัสผ่านใหม่ (New Password)</label>
             <div class="relative">
               <input
                 v-model="newPassword"
@@ -75,14 +64,14 @@
                 :disabled="isLoading"
                 placeholder="กรอกรหัสผ่านใหม่ อย่างน้อย 8 ตัวอักษร"
                 required
-                class="w-full bg-[#F1F5F9] border-none rounded-xl pl-4 pr-11 py-3 text-sm focus:ring-2 focus:ring-[#349E8D] outline-none placeholder-gray-400 disabled:opacity-60"
+                class="w-full bg-[#F1F5F9] border border-gray-200 rounded-lg pl-4 pr-11 py-3 text-sm focus:ring-2 focus:ring-[#0D9488] outline-none placeholder-gray-400 disabled:opacity-60"
               />
               <button
                 type="button"
                 @click="showPassword = !showPassword"
                 :title="showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
                 :aria-label="showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
-                class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-[#21776A] transition-colors cursor-pointer focus:outline-none"
+                class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#64748B] hover:text-[#0D9488] transition-colors cursor-pointer focus:outline-none"
               >
                 <svg v-if="showPassword" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -97,7 +86,7 @@
 
           <!-- ยืนยันรหัสผ่านใหม่ -->
           <div>
-            <label class="block text-sm font-bold text-gray-700 mb-1">ยืนยันรหัสผ่านใหม่ (Confirm Password)</label>
+            <label class="block text-sm font-bold text-[#1E293B] mb-1">ยืนยันรหัสผ่านใหม่ (Confirm Password)</label>
             <div class="relative">
               <input
                 v-model="confirmPassword"
@@ -106,14 +95,14 @@
                 :disabled="isLoading"
                 placeholder="กรอกรหัสผ่านใหม่อีกครั้ง"
                 required
-                class="w-full bg-[#F1F5F9] border-none rounded-xl pl-4 pr-11 py-3 text-sm focus:ring-2 focus:ring-[#349E8D] outline-none placeholder-gray-400 disabled:opacity-60"
+                class="w-full bg-[#F1F5F9] border border-gray-200 rounded-lg pl-4 pr-11 py-3 text-sm focus:ring-2 focus:ring-[#0D9488] outline-none placeholder-gray-400 disabled:opacity-60"
               />
               <button
                 type="button"
                 @click="showConfirmPassword = !showConfirmPassword"
                 :title="showConfirmPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
                 :aria-label="showConfirmPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
-                class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-[#21776A] transition-colors cursor-pointer focus:outline-none"
+                class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#64748B] hover:text-[#0D9488] transition-colors cursor-pointer focus:outline-none"
               >
                 <svg v-if="showConfirmPassword" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -127,12 +116,12 @@
           </div>
 
           <!-- แจ้งเตือนสำเร็จ -->
-          <div v-if="successMessage" class="p-3.5 rounded-xl bg-teal-50 border border-teal-200 text-center">
-            <p class="text-sm font-semibold text-[#0D9488]">{{ successMessage }}</p>
+          <div v-if="successMessage" class="p-3.5 rounded-lg bg-[#0D9488]/15 border border-gray-200 text-center">
+            <p class="text-sm font-semibold text-[#1E293B]">{{ successMessage }}</p>
           </div>
 
           <!-- แจ้งเตือนข้อผิดพลาด -->
-          <div v-if="errorMessage" class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-center">
+          <div v-if="errorMessage" class="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-center">
             <p class="text-sm font-semibold text-rose-600">{{ errorMessage }}</p>
           </div>
 
@@ -142,10 +131,10 @@
               type="submit"
               :disabled="isLoading || !newPassword || !confirmPassword"
               :class="[
-                'w-full font-bold py-3.5 px-4 rounded-xl shadow-md transition transform flex items-center justify-center gap-2',
+                'w-full font-bold py-3.5 px-4 rounded-lg transition flex items-center justify-center gap-2',
                 (isLoading || !newPassword || !confirmPassword)
-                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-70'
-                  : 'bg-[#29CBAE] hover:bg-[#25B89D] text-white active:scale-95 cursor-pointer'
+                  ? 'bg-gray-100 border border-gray-200 text-[#64748B] cursor-not-allowed'
+                  : 'bg-[#0D9488] hover:bg-[#0D9488]/90 text-white cursor-pointer'
               ]"
             >
               <svg v-if="isLoading" class="animate-spin h-5 w-5 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -158,9 +147,9 @@
 
           <!-- Back to Login Link -->
           <div class="text-center pt-3">
-            <p class="text-sm text-gray-600">
+            <p class="text-sm text-[#64748B]">
               กลับไปยังหน้า
-              <router-link to="/login" class="text-[#349E8D] font-bold hover:underline transition ml-1">
+              <router-link to="/login" class="text-[#0D9488] font-bold hover:underline transition ml-1">
                 เข้าสู่ระบบ
               </router-link>
             </p>
@@ -170,7 +159,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-gradient-to-r from-[#21776A] to-[#349E8D] text-white py-10 text-sm">
+    <footer class="bg-[#0D9488] text-white py-10 text-sm">
       <div class="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
         <div>
           <div class="flex items-center gap-1 mb-3">
@@ -179,30 +168,30 @@
             </div>
             <span class="font-bold text-lg">PhuenJaiZone</span>
           </div>
-          <p class="text-white/70 text-xs leading-relaxed">
+          <p class="text-white text-sm leading-relaxed">
             ผู้ช่วยประเมินสุขภาพจิตประจำวัน ให้คุณอุ่นใจได้เสมอ
           </p>
         </div>
         <div>
           <h4 class="font-bold mb-4">Services</h4>
-          <ul class="space-y-2 text-white/80 text-xs">
-            <li><a href="#" class="hover:text-white">Daily Check-in</a></li>
-            <li><a href="#" class="hover:text-white">Personalized Feedback</a></li>
-            <li><router-link to="/blog" class="hover:text-white">Self-Care Resource Library</router-link></li>
+          <ul class="space-y-2 text-white text-sm">
+            <li><a href="#" class="hover:underline">Daily Check-in</a></li>
+            <li><a href="#" class="hover:underline">Personalized Feedback</a></li>
+            <li><router-link to="/blog" class="hover:underline">Self-Care Resource Library</router-link></li>
           </ul>
         </div>
         <div>
           <h4 class="font-bold mb-4">Contact</h4>
-          <ul class="space-y-2 text-white/80 text-xs">
-            <li class="flex items-center gap-2">✉️ PhuenJaiZone@gmail.com</li>
+          <ul class="space-y-2 text-white text-sm">
+            <li class="flex items-center gap-2"><Mail :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> PhuenJaiZone@gmail.com</li>
           </ul>
         </div>
         <div>
           <h4 class="font-bold mb-4">Hotline</h4>
-          <p class="text-white/80 text-xs">1323 (สายด่วนสุขภาพจิต)</p>
+          <p class="text-white text-sm">1323 (สายด่วนสุขภาพจิต)</p>
         </div>
       </div>
-      <div class="container mx-auto px-6 mt-8 pt-6 border-t border-white/20 text-center text-white/60 text-xs">
+      <div class="container mx-auto px-6 mt-8 pt-6 border-t border-white/20 text-center text-white text-sm">
         <p>© PhuenJaiZone 2024. All rights reserved.</p>
       </div>
     </footer>
@@ -210,6 +199,7 @@
 </template>
 
 <script setup>
+import { Mail } from '@lucide/vue'
 import { ref, computed, inject } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '../api/axios'

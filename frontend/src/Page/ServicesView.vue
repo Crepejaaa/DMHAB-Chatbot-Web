@@ -1,8 +1,8 @@
 <template>
-  <div :class="['min-h-screen flex flex-col bg-[#FAF9F5] font-sans text-[#1E293B] transition-all duration-500', isDarkMode ? 'dark-mode-page' : '']">
+  <div :class="['min-h-screen flex flex-col bg-[#FAF9F5] font-sans text-[#1E293B] transition-all duration-200', isDarkMode ? 'dark-mode-page' : '']">
 
     <!-- 1. Navbar -->
-    <nav class="bg-gradient-to-r from-[#045F54] via-[#0D9488] to-[#059669] text-white px-6 py-3 flex justify-between items-center shadow-md sticky top-0 z-[100]">
+    <nav class="bg-[#0D9488] text-white border-b border-white/20 px-6 py-3 flex justify-between items-center sticky top-0 z-[100]">
       <div class="flex items-center gap-2 sm:gap-3">
 
         <router-link to="/" class="flex items-center gap-1.5 sm:gap-2">
@@ -15,26 +15,27 @@
       </div>
       
       <div class="hidden md:flex gap-8 items-center text-sm font-medium">
-        <router-link to="/" exact class="hover:text-[#D1FAE5] transition" active-class="text-white font-bold underline decoration-2 underline-offset-4">{{ $t('nav.home') }}</router-link>
-        <router-link to="/about" class="hover:text-[#D1FAE5] transition" active-class="text-white font-bold underline decoration-2 underline-offset-4">{{ $t('nav.about') }}</router-link>
-        <router-link to="/services" class="hover:text-[#D1FAE5] transition" active-class="text-white font-bold underline decoration-2 underline-offset-4">{{ $t('nav.services') }}</router-link>
-        <router-link to="/blog" class="hover:text-[#D1FAE5] transition" active-class="text-white font-bold underline decoration-2 underline-offset-4">{{ $t('nav.blog') }}</router-link>
+        <router-link to="/" exact class="hover:underline underline-offset-4 transition" active-class="text-white font-bold underline decoration-2 underline-offset-4">{{ $t('nav.home') }}</router-link>
+        <router-link to="/about" class="hover:underline underline-offset-4 transition" active-class="text-white font-bold underline decoration-2 underline-offset-4">{{ $t('nav.about') }}</router-link>
+        <router-link to="/services" class="hover:underline underline-offset-4 transition" active-class="text-white font-bold underline decoration-2 underline-offset-4">{{ $t('nav.services') }}</router-link>
+        <router-link to="/blog" class="hover:underline underline-offset-4 transition" active-class="text-white font-bold underline decoration-2 underline-offset-4">{{ $t('nav.blog') }}</router-link>
         <AdminNavLink />
       </div>
       
       <div class="flex gap-3 items-center text-sm">
         <LanguageSwitcher />
 
-        <div class="hidden md:flex items-center gap-2 mr-2 bg-black/10 px-3 py-1.5 rounded-full border border-white/20 shadow-sm" :title="$t('nav.darkModeTitle')">
+        <div class="hidden md:flex items-center gap-2 mr-2 bg-black/10 px-3 py-1.5 rounded-lg border border-white/20" :title="$t('nav.darkModeTitle')">
           <span class="text-xs font-semibold text-white">{{ $t('nav.darkMode') }}</span>
           <button
             @click="isDarkMode = !isDarkMode"
-            :class="isDarkMode ? 'bg-white' : 'bg-[#045F54]'"
-            class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-300 focus:outline-none shadow-inner border border-white/30"
+            :aria-label="$t('profileMenu.toggleDarkMode')"
+            :class="isDarkMode ? 'bg-white' : 'bg-black/20'"
+            class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-200 focus:outline-none border border-white/30"
           >
             <span
               :class="isDarkMode ? 'translate-x-4 bg-[#1E293B]' : 'translate-x-1 bg-white'"
-              class="inline-block h-3 w-3 transform rounded-full transition-transform duration-300"
+              class="inline-block h-3 w-3 transform rounded-full transition-transform duration-200"
             ></span>
           </button>
         </div>
@@ -44,23 +45,15 @@
     </nav>
 
     <!-- 2. Green Banner Header -->
-    <header class="bg-gradient-to-r from-[#045F54] via-[#0D9488] to-[#059669] text-white pt-4 pb-16 px-6 lg:px-12 relative overflow-hidden shadow-md">
-      <!-- Background Decorative Curve Line -->
-      <div class="absolute right-0 top-0 w-1/2 h-full opacity-10 pointer-events-none">
-        <svg viewBox="0 0 500 500" class="w-full h-full">
-          <path d="M 0,250 C 150,100 350,400 500,250" fill="none" stroke="currentColor" stroke-width="8"/>
-        </svg>
-      </div>
-
+    <header class="bg-[#0D9488] text-white py-10 px-6 lg:px-12">
       <!-- Page Title Header -->
-      <div class="container mx-auto px-6 lg:px-10 pt-6 pb-20 relative z-10">
-        <div class="flex gap-4 items-stretch">
-          <div class="w-1.5 bg-white/80 rounded-full"></div>
+      <div class="container mx-auto px-6 lg:px-10">
+        <div>
           <div>
-            <h1 class="text-3xl md:text-4xl font-extrabold text-white mb-3 tracking-tight">
+            <h1 class="text-3xl md:text-4xl font-bold text-white mb-3 tracking-tight">
               {{ $t('services.title') }}
             </h1>
-            <p class="text-xs md:text-sm text-[#D1FAE5] max-w-2xl leading-relaxed italic">
+            <p class="text-sm text-white max-w-2xl leading-relaxed">
               {{ $t('services.heroLine1') }}<br />
               {{ $t('services.heroLine2') }}<br />
               {{ $t('services.heroLine3') }}
@@ -73,19 +66,18 @@
     <!-- 2. Main Services Content -->
     <main class="flex-1 w-full max-w-5xl mx-auto px-6 py-16">
       <div class="text-center">
-        <h4 class="text-sm font-bold text-[#0D9488] mb-2 uppercase tracking-wider">{{ $t('services.title') }}</h4>
-        <h2 class="text-3xl md:text-4xl font-extrabold text-[#1E293B] mb-14">{{ $t('services.sectionTitle') }}</h2>
+        <h2 class="text-3xl md:text-4xl font-bold text-[#1E293B] mb-14">{{ $t('services.sectionTitle') }}</h2>
 
         <!-- Services Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <!-- Render Cards from Data -->
           <div 
             v-for="(service, index) in servicesList" 
             :key="index"
-            class="bg-[#4b4b4b] rounded-[2rem] aspect-[4/3] flex flex-col items-center justify-center p-8 text-white shadow-xl hover:scale-105 transition-transform duration-300"
+            class="bg-white border border-gray-200 rounded-2xl flex flex-col items-center justify-center p-8 md:p-10"
           >
-            <h3 class="text-xl md:text-2xl font-bold mb-4">{{ service.title }}</h3>
-            <p class="text-gray-300 text-sm mb-8 text-center px-4">{{ service.description }}</p>
+            <h3 class="text-xl md:text-2xl font-bold mb-3 text-[#1E293B]">{{ service.title }}</h3>
+            <p class="text-[#64748B] text-base mb-6 text-center">{{ service.description }}</p>
             
             <!-- ปุ่มเข้าใช้งาน หรือ ดูรายละเอียด -->
             <div class="flex flex-col sm:flex-row items-center gap-3">
@@ -93,20 +85,20 @@
                 v-if="service.route && service.id === 'assessment'"
                 type="button"
                 @click="startAssessment"
-                class="bg-gradient-to-r from-[#045F54] to-[#0D9488] text-white px-6 py-2 rounded-full text-sm font-semibold hover:opacity-90 transition shadow-md inline-block"
+                class="bg-[#0D9488] text-white px-6 py-2 rounded-lg text-base font-semibold hover:bg-[#0D9488]/90 transition inline-block"
               >
                 {{ service.buttonText || $t('services.getStarted') }}
               </button>
               <router-link
                 v-else-if="service.route"
                 :to="service.route"
-                class="bg-gradient-to-r from-[#045F54] to-[#0D9488] text-white px-6 py-2 rounded-full text-sm font-semibold hover:opacity-90 transition shadow-md inline-block"
+                class="bg-[#0D9488] text-white px-6 py-2 rounded-lg text-base font-semibold hover:bg-[#0D9488]/90 transition inline-block"
               >
                 {{ service.buttonText || $t('services.getStarted') }}
               </router-link>
               <router-link
                 :to="'/services/' + service.id"
-                :class="service.route ? 'text-xs text-gray-300 hover:text-white underline underline-offset-4 transition' : 'bg-gradient-to-r from-[#045F54] to-[#0D9488] text-white px-8 py-2 rounded-full text-sm font-semibold hover:opacity-90 transition shadow-md inline-block'"
+                :class="service.route ? 'text-sm text-[#0D9488] underline underline-offset-4' : 'bg-[#0D9488] text-white px-8 py-2 rounded-lg text-base font-semibold hover:bg-[#0D9488]/90 transition inline-block'"
               >
                 {{ service.route ? $t('services.viewDetails') : (service.buttonText || $t('services.seeDetail')) }}
               </router-link>
@@ -118,7 +110,7 @@
     </main>
 
     <!-- 3. Footer -->
-    <footer class="mt-auto w-full bg-gradient-to-r from-[#045F54] via-[#0D9488] to-[#059669] text-white pt-12 pb-6 shadow-inner">
+    <footer class="mt-auto w-full bg-[#0D9488] text-white pt-12 pb-6">
       <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-4 gap-8 pb-8 border-b border-white/20 text-sm">
         <div>
           <!-- โลโก้ Footer -->
@@ -128,11 +120,11 @@
             </div>
             <span class="font-bold text-lg">{{ $t('common.brand') }}</span>
           </div>
-          <p class="text-xs text-[#D1FAE5] leading-relaxed">{{ $t('common.footerDesc') }}</p>
+          <p class="text-sm text-white leading-relaxed">{{ $t('common.footerDesc') }}</p>
         </div>
         <div>
           <h4 class="font-bold mb-3">{{ $t('services.title') }}</h4>
-          <ul class="space-y-2 text-xs text-[#D1FAE5]">
+          <ul class="space-y-2 text-sm text-white">
             <li><router-link to="/services" class="hover:underline">{{ $t('common.footerService1') }}</router-link></li>
             <li><router-link to="/services" class="hover:underline">{{ $t('common.footerService2') }}</router-link></li>
             <li><router-link to="/blog" class="hover:underline">{{ $t('common.footerService3') }}</router-link></li>
@@ -140,17 +132,17 @@
         </div>
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerContact') }}</h4>
-          <ul class="space-y-2 text-xs text-[#D1FAE5]">
-            <li>📞 02-XXX-XXXX</li>
-            <li>✉️ PhuenJaiZone@Domain.com</li>
+          <ul class="space-y-2 text-sm text-white">
+            <li class="flex items-center gap-2"><Phone :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> 02-XXX-XXXX</li>
+            <li class="flex items-center gap-2"><Mail :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> PhuenJaiZone@Domain.com</li>
           </ul>
         </div>
         <div>
           <router-link to="/admin" class="font-bold mb-3 block hover:underline">{{ $t('common.footerHotline') }}</router-link>
-          <p class="text-xs text-[#D1FAE5]">{{ $t('common.hotlineText') }}</p>
+          <p class="text-sm text-white">{{ $t('common.hotlineText') }}</p>
         </div>
       </div>
-      <div class="text-center text-xs text-[#A7F3D0] pt-6">
+      <div class="text-center text-sm text-white pt-6">
         {{ $t('common.copyright') }}
       </div>
     </footer>
@@ -158,13 +150,13 @@
     <!-- Popup ถามก่อนเริ่มแบบประเมิน: เล่นมินิเกมก่อนหรือไม่ (เหมือนหน้าหลัก) -->
     <div
       v-if="showGamePopup"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60"
     >
-      <div class="relative bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-7 text-center border-t-4 border-[#0D9488] modal-surface">
+      <div class="relative bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-7 text-center border border-gray-200 modal-surface">
         <button
           type="button"
           @click="showGamePopup = false"
-          class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center cursor-pointer transition active:scale-95"
+          class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 text-[#64748B] hover:text-[#1E293B] hover:bg-slate-200 flex items-center justify-center cursor-pointer transition"
           :title="$t('assessmentHelp.close')"
           :aria-label="$t('assessmentHelp.close')"
         >
@@ -173,14 +165,12 @@
           </svg>
         </button>
 
-        <div class="mx-auto flex items-center justify-center h-14 w-14 rounded-full bg-teal-50 border border-teal-200 text-2xl mb-4">
-          🎮
-        </div>
+        <Gamepad2 :size="24" :stroke-width="2" class="mx-auto mb-4 text-[#0D9488]" aria-hidden="true" />
 
-        <h3 class="text-lg sm:text-xl font-extrabold text-[#1E293B] mb-2">
+        <h3 class="text-lg sm:text-xl font-bold text-[#1E293B] mb-2">
           {{ $t('home.gamePopup.title') }}
         </h3>
-        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
+        <p class="text-sm text-[#64748B] leading-relaxed mb-6">
           {{ $t('home.gamePopup.description') }}
         </p>
 
@@ -188,14 +178,14 @@
           <button
             type="button"
             @click="skipGameAndAssess"
-            class="flex-1 px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors"
+            class="flex-1 px-4 py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[#1E293B] text-sm font-semibold transition-colors"
           >
             {{ $t('home.gamePopup.skipBtn') }}
           </button>
           <button
             type="button"
             @click="playGameBeforeAssessment"
-            class="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-[#045F54] to-[#0D9488] hover:from-[#0D9488] hover:to-[#059669] text-white text-sm font-semibold shadow-md transition-all"
+            class="flex-1 px-4 py-3 rounded-lg bg-[#0D9488] hover:bg-[#0D9488]/90 text-white text-base font-semibold transition-all"
           >
             {{ $t('home.gamePopup.playBtn') }}
           </button>
@@ -207,6 +197,7 @@
 </template>
 
 <script setup>
+import { Phone, Mail, Gamepad2 } from '@lucide/vue'
 import { inject, computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import ProfileMenu from '../components/ProfileMenu.vue'

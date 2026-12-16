@@ -9,7 +9,7 @@
       :key="toast.id"
       role="status"
       :class="[
-        'pointer-events-auto rounded-xl border px-3.5 py-2.5 shadow-lg text-xs sm:text-sm font-medium flex items-start justify-between gap-2.5 transition-all',
+        'pointer-events-auto rounded-lg border px-3.5 py-2.5 shadow-lg text-sm font-medium flex items-start justify-between gap-2.5 transition-all',
         toastClass(toast.type)
       ]"
     >
@@ -36,7 +36,7 @@
   >
     <div class="flex min-h-screen items-center justify-center p-4">
       <div
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px]"
+        class="fixed inset-0 bg-slate-900/60"
         @click="notificationState.confirmDialog.resolve(false)"
       ></div>
       <div
@@ -44,14 +44,14 @@
           'relative z-10 w-full max-w-sm rounded-2xl border p-5 shadow-2xl space-y-4',
           isDarkMode
             ? 'bg-[#0f172a] border-slate-700 text-slate-100'
-            : 'bg-white border-slate-200 text-slate-900'
+            : 'bg-white border-gray-200 text-[#1E293B]'
         ]"
       >
         <div class="space-y-1.5">
           <h3 v-if="notificationState.confirmDialog.title" class="text-base font-bold">
             {{ notificationState.confirmDialog.title }}
           </h3>
-          <p :class="['text-xs sm:text-sm leading-relaxed', isDarkMode ? 'text-slate-300' : 'text-slate-600']">
+          <p :class="['text-sm leading-relaxed', isDarkMode ? 'text-slate-300' : 'text-[#64748B]']">
             {{ notificationState.confirmDialog.message }}
           </p>
         </div>
@@ -60,10 +60,10 @@
             type="button"
             @click="notificationState.confirmDialog.resolve(false)"
             :class="[
-              'px-4 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer',
+              'px-4 py-2 rounded-lg border text-sm font-semibold cursor-pointer',
               isDarkMode
                 ? 'bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700'
-                : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                : 'bg-white border-slate-300 text-[#1E293B] hover:bg-slate-50'
             ]"
           >
             {{ notificationState.confirmDialog.cancelText || $t('assessmentResult.cancel') }}
@@ -71,7 +71,7 @@
           <button
             type="button"
             @click="notificationState.confirmDialog.resolve(true)"
-            class="px-4 py-2 rounded-xl bg-[#0D9488] hover:bg-[#045F54] text-white text-xs sm:text-sm font-semibold cursor-pointer"
+            class="px-4 py-2 rounded-lg bg-[#0D9488] hover:bg-[#0D9488]/90 text-white text-base font-semibold cursor-pointer"
           >
             {{ notificationState.confirmDialog.confirmText || 'OK' }}
           </button>

@@ -86,7 +86,7 @@ body {
   color: #e2e8f0 !important;
 }
 
-.dark-mode .mobile-menu-toggle-line {
+.dark-mode .mobile-menu-toggle-line:not(#_) {
   background-color: #ffffff !important;
 }
 
@@ -248,6 +248,14 @@ body {
   color: #f8fafc !important;
 }
 
+.dark-mode .admin-page [class*="text-[#64748B]"] {
+  color: #cbd5e1 !important;
+}
+
+.dark-mode .admin-page [class~="text-[#0D9488]"] {
+  color: #2dd4bf !important;
+}
+
 .dark-mode .admin-page input {
   background-color: #334155 !important;
   border-color: #64748b !important;
@@ -359,14 +367,36 @@ body {
   color: #34d399 !important;
 }
 
-/* Preserve LanguageSwitcher pill contrast inside dark-mode pages */
-.dark-mode :is(.page-dark-surface, .dark-mode-page) [class~="bg-[#045F54]"] button[class~="bg-white"] {
-  background-color: #ffffff !important;
-  color: #045F54 !important;
+/* ลดการเคลื่อนไหวตามการตั้งค่าของผู้ใช้ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-.dark-mode :is(.page-dark-surface, .dark-mode-page) [class~="bg-[#045F54]"] button[class~="hover:bg-white/10"] {
+/* ปุ่มสลับภาษาบนแถบเขียว: ภาษาที่เลือกเป็นพื้นขาวตัวเขียวเสมอ รวมถึงโหมดมืด */
+.dark-mode [class~="bg-black/20"]:not(#_) button[class~="bg-white"] {
+  background-color: #ffffff !important;
+  color: #0D9488 !important;
+}
+
+.dark-mode [class~="bg-black/20"]:not(#_) button[class~="hover:bg-white/10"] {
   background-color: transparent !important;
   color: #ffffff !important;
+}
+
+/* วงโฟกัสที่เห็นชัดเมื่อใช้คีย์บอร์ด */
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #0D9488 !important;
+  outline-offset: 2px;
+}
+
+:is(nav, header, footer, [class~="bg-[#0D9488]"]) > * :is(a, button):focus-visible {
+  outline-color: #ffffff !important;
 }
 </style>

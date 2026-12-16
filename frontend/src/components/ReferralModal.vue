@@ -93,7 +93,7 @@
                 href="tel:1323"
                 class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 transition-colors"
               >
-                <span>📞</span>
+                <Phone :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" />
                 <span>{{ $t('assessmentResult.referral.hotline1323Btn') }}</span>
               </a>
             </div>
@@ -129,7 +129,7 @@
                 href="tel:1669"
                 class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-600 px-3 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
               >
-                <span>🚑</span>
+                <Ambulance :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" />
                 <span>{{ $t('assessmentResult.referral.hotline1669Btn') }}</span>
               </a>
             </div>
@@ -158,10 +158,10 @@
               href="https://ooca.co/"
               target="_blank"
               rel="noopener"
-              class="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0D9488] px-3 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-[#045F54] focus:outline-none focus:ring-2 focus:ring-[#0D9488] transition-colors"
+              class="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0D9488] px-3 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-[#0D9488]/90 focus:outline-none focus:ring-2 focus:ring-[#0D9488] transition-colors"
             >
               <span>{{ $t('assessmentResult.referral.oocaBtn') }}</span>
-              <span aria-hidden="true">↗</span>
+              <ExternalLink :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" />
             </a>
           </div>
 
@@ -191,7 +191,7 @@
                     : 'bg-amber-100 border-amber-400 text-amber-900'
                 ]"
               >
-                <span>⚠️</span>
+                <TriangleAlert :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" />
                 <span>{{ $t('assessmentResult.referral.alljitNonMedicalBadge') }}</span>
               </span>
             </div>
@@ -207,7 +207,7 @@
               ]"
             >
               <span>{{ $t('assessmentResult.referral.alljitBtn') }}</span>
-              <span aria-hidden="true">↗</span>
+              <ExternalLink :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -236,6 +236,7 @@
 </template>
 
 <script setup>
+import { Phone, Ambulance, ExternalLink, TriangleAlert } from '@lucide/vue'
 import { inject, ref } from 'vue'
 
 const props = defineProps({
