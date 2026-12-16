@@ -34,6 +34,7 @@
         <button
           v-if="recentSessionId"
           type="button"
+          data-tour="topicHistory"
           @click="openRecentHistory"
           class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-black/15 hover:bg-black/25 text-white border border-emerald-200/30 transition-colors"
         >
@@ -42,6 +43,18 @@
           </svg>
           <span class="hidden sm:inline">{{ $t('chat.topicPicker.historyBtn') }}</span>
           <span class="px-1.5 py-0.5 text-[11px] rounded-full bg-emerald-400/25 text-emerald-50">{{ historyCount }}</span>
+        </button>
+
+        <!-- ปุ่ม ? ดูทัวร์วิธีใช้ซ้ำ -->
+        <button
+          type="button"
+          :disabled="isBlockedByReferral"
+          @click="openTopicsTourManual"
+          :aria-label="$t('chat.tour.helpBtn')"
+          :title="$t('chat.tour.helpBtn')"
+          class="inline-flex items-center justify-center w-10 h-10 rounded-full border-2 border-white/85 text-white text-sm font-extrabold hover:bg-white/15 transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+        >
+          ?
         </button>
 
         <div class="bg-[#045F54] rounded-full">
@@ -74,6 +87,7 @@
         <div class="mt-5">
           <button
             type="button"
+            data-tour="helper"
             @click="openHelper"
             :class="[
               'inline-flex items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0D9488]',
@@ -93,9 +107,10 @@
       <!-- 8 Topic Cards Grid (ไม่มี "เรื่องอื่น ๆ") -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <button
-          v-for="topic in topics"
+          v-for="(topic, idx) in topics"
           :key="topic.key"
           type="button"
+          :data-tour="idx === 0 ? 'topicCard' : undefined"
           @click="selectTopic(topic.key)"
           class="topic-card group text-left bg-white rounded-2xl p-5 border border-teal-100 shadow-sm hover:shadow-lg hover:border-[#0D9488] hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:ring-offset-2"
         >
@@ -462,16 +477,27 @@
         </button>
       </template>
     </ReferralModal>
+
+    <GuidedTour
+      v-model:open="isTopicsTourOpen"
+      :steps="topicsTourSteps"
+      intro-title-key="chat.tour.topics.introTitle"
+      intro-body-key="chat.tour.topics.introBody"
+      :start-at-step="topicsTourStartStep"
+      @finish="markTopicsTourDone"
+      @skip="markTopicsTourDone"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, inject, onMounted } from 'vue'
+import { ref, computed, inject, nextTick, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import axios from '../api/axios'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 import ReferralModal from '../components/ReferralModal.vue'
+import GuidedTour from '../components/GuidedTour.vue'
 
 const router = useRouter()
 const { locale } = useI18n()
@@ -511,6 +537,55 @@ const historyCount = ref(0)
 const isCheckingAccess = ref(true)
 const isBlockedByReferral = ref(false)
 const showDassRetakeModal = ref(false)
+
+// ==================== Guided Tour (R17b) ====================
+const TOPICS_TOUR_STORAGE_KEY = 'pjz_tour_topics_v1'
+const isTopicsTourOpen = ref(false)
+const topicsTourStartStep = ref(0)
+let topicsTourAutoChecked = false
+
+const topicsTourSteps = [
+  { target: 'topicCard', titleKey: 'chat.tour.topics.topicCard.title', bodyKey: 'chat.tour.topics.topicCard.body' },
+  { target: 'helper', titleKey: 'chat.tour.topics.helper.title', bodyKey: 'chat.tour.topics.helper.body' },
+  { target: 'topicHistory', titleKey: 'chat.tour.topics.topicHistory.title', bodyKey: 'chat.tour.topics.topicHistory.body' }
+]
+
+const hasSeenTopicsTour = () => {
+  try {
+    return localStorage.getItem(TOPICS_TOUR_STORAGE_KEY) === 'done'
+  } catch {
+    return false
+  }
+}
+
+const markTopicsTourDone = () => {
+  try {
+    localStorage.setItem(TOPICS_TOUR_STORAGE_KEY, 'done')
+  } catch {
+    // ignore storage errors
+  }
+}
+
+const openTopicsTourManual = () => {
+  if (isBlockedByReferral.value) return
+  topicsTourStartStep.value = 1
+  isTopicsTourOpen.value = true
+}
+
+const maybeAutoStartTopicsTour = () => {
+  if (topicsTourAutoChecked) return
+  topicsTourAutoChecked = true
+  if (
+    showDassRetakeModal.value ||
+    showHelperModal.value ||
+    isBlockedByReferral.value ||
+    hasSeenTopicsTour()
+  ) {
+    return
+  }
+  topicsTourStartStep.value = 0
+  isTopicsTourOpen.value = true
+}
 
 const DASS_RETAKE_DISMISSED_KEY = 'phuenjai_dass_retake_dismissed_date'
 const getTodayLocalDateKey = () => {
@@ -665,9 +740,11 @@ const openRecentHistory = () => {
 }
 
 onMounted(async () => {
+  let didRedirect = false
   try {
     const token = localStorage.getItem('token')
     if (!token) {
+      didRedirect = true
       router.replace('/login')
       return
     }
@@ -677,6 +754,7 @@ onMounted(async () => {
       if (accessRes.data.error === 'CHAT_BLOCKED_REFERRAL') {
         isBlockedByReferral.value = true
       } else if (accessRes.data.error === 'CHAT_NEEDS_ASSESSMENT') {
+        didRedirect = true
         router.replace(accessRes.data.target || '/assessment')
         return
       }
@@ -696,6 +774,10 @@ onMounted(async () => {
     console.warn('Could not check chat access or preload session count:', err)
   } finally {
     isCheckingAccess.value = false
+    if (!didRedirect) {
+      await nextTick()
+      maybeAutoStartTopicsTour()
+    }
   }
 })
 </script>

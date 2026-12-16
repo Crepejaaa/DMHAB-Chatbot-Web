@@ -285,6 +285,22 @@
       "endChat": {
         "title": "End chat",
         "body": "When you're done, end the chat to get a short summary and small activities for your daily check-in. Replay this guide with the ? button next to it."
+      },
+      "topics": {
+        "introTitle": "First time here?",
+        "introBody": "A 3-step guide to picking a topic. Replay it with the ? button at the top right.",
+        "topicCard": {
+          "title": "Pick a topic",
+          "body": "Tap the topic that's on your mind to start chatting with Nong Muk."
+        },
+        "helper": {
+          "title": "Let Nong Muk help",
+          "body": "Not sure where to start? Tap here and Nong Muk will ask a few quick questions and suggest a topic."
+        },
+        "topicHistory": {
+          "title": "Chat history",
+          "body": "See your earlier chats and pick up where you left off."
+        }
       }
     }
   }
