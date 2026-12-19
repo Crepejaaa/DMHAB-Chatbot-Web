@@ -95,7 +95,7 @@
     }
   },
   "assessment": {
-    "title": "DASS-21 ",
+    "title": "A Quick Check-in With Yourself ",
     "guideTitle": "DASS-21 assessment guide and steps",
     "intro": "The <b class=\"text-[#1E293B]\">DASS-21</b> screens your mood, anxiety and stress levels. The result is an initial screening only, not a diagnosis.",
     "stepsTitle": "How to complete the assessment (4 steps):",
@@ -104,7 +104,7 @@
     "step3": "<b>Step 3 (important):</b> <u>You must answer all 21 statements</u>. Otherwise the submit button stays disabled.",
     "step4": "<b>Step 4:</b> Once everything is answered, press <b>\"Submit Assessment\"</b> at the bottom to see your results and initial suggestions.",
     "hotline": "Mental health hotline (free, 24 hrs):",
-    "heroDesc": "Your digital companion for a better life<br /> Explore your depression, anxiety and stress levels over the past week",
+    "heroDesc": "There are no right or wrong answers here<br />Just answer based on how you've felt over the past week",
     "question": "Question",
     "dassHeading": "Please choose the answer that best describes you over the past week",
     "dassInstruction": "Read each statement and tick exactly one box per statement. There are no right or wrong answers, and you do not need to spend long on any one item.",
