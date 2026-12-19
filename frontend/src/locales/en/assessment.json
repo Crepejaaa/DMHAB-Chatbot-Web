@@ -165,11 +165,11 @@
         "8": "Moving or speaking so slowly that other people could have noticed? Or the opposite – being so fidgety or restless that you were moving around a lot more than usual?",
         "9": "Thoughts that you would be better off dead, or of hurting yourself in some way?"
       },
-      "extraHeading": "Additional questions for your safety",
-      "extraNote": "Very heavy stress or sadness can sometimes lead to thoughts like these, and many people experience them. These 2 questions are not added to the 0–27 score. Please answer honestly so we can support you appropriately.",
+      "extraHeading": "Additional safety screening questions",
+      "extraNote": "These 2 questions are not added to the 0–27 score, and are used only to help keep you safe.",
       "extraQ": {
-        "1": "In the past month, has there been a time when you seriously felt you did not want to be alive, or wished your life would end?",
-        "2": "At any time in your life, have you ever done something to try to end your own life?"
+        "1": "Has there been a time in the past month when you have had serious thoughts about ending your life?",
+        "2": "Have you EVER, in your WHOLE LIFE, tried to kill yourself or made a suicide attempt?"
       },
       "yes": "Yes",
       "no": "No",
