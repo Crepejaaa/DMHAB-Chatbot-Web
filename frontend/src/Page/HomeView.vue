@@ -73,7 +73,7 @@
       <div class="flex justify-center">
         <!-- ที่ว่างสำหรับรูปหน้าจอแชท (ทีมจะใส่รูปจริงทีหลัง) -->
         <div class="w-80 h-64 rounded-2xl bg-[#D1FAE5] overflow-hidden">
-          <img src="C:\Users\acer\OneDrive\Pictures\Saved Pictures\PheunjaiHome.jpeg" alt="เพื่อนใจโซน"
+          <img src="/pheunjai-home.jpeg" alt="เพื่อนใจโซน"
             class="w-full h-full object-cover" />
         </div>
       </div>
