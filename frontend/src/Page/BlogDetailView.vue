@@ -197,7 +197,6 @@
           <h4 class="font-bold mb-3">{{ $t('blog.footer.contact') }}</h4>
           <ul class="space-y-2 text-sm text-white">
             <li class="flex items-center gap-2"><Phone :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> 02-XXX-XXXX</li>
-            <li class="flex items-center gap-2"><Mail :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> PhuenJaiZone@Domain.com</li>
           </ul>
         </div>
         <div>
@@ -213,7 +212,7 @@
 </template>
 
 <script setup>
-import { Phone, Mail } from '@lucide/vue'
+import { Phone } from '@lucide/vue'
 import { dateLocale } from '../i18n'
 import ProfileMenu from '../components/ProfileMenu.vue'
 import AdminNavLink from '../components/AdminNavLink.vue'
