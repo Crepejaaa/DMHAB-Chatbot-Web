@@ -147,6 +147,24 @@
             {{ isSaving ? $t('profile.saving') : $t('profile.save') }}
           </button>
         </div>
+
+        <div
+          v-if="authStore.user?.role !== 'ADMIN'"
+          :class="['mt-8 pt-6 border-t', isDarkMode ? 'border-slate-700' : 'border-gray-200']"
+        >
+          <button
+            type="button"
+            @click="openDeleteModal"
+            :class="[
+              'w-full rounded-lg border px-4 py-3 text-base font-bold transition cursor-pointer',
+              isDarkMode
+                ? 'border-rose-400/70 text-rose-400 hover:bg-rose-500/15'
+                : 'border-rose-300 text-rose-600 hover:bg-rose-50'
+            ]"
+          >
+            {{ $t('profile.deleteAccount') }}
+          </button>
+        </div>
       </div>
     </main>
 
@@ -208,11 +226,79 @@
           <button type="submit" :disabled="isChangingPassword" class="rounded-lg bg-[#0D9488] px-4 py-2.5 font-bold text-white hover:bg-[#0D9488]/90 cursor-pointer disabled:opacity-60">{{ isChangingPassword ? $t('profile.saving') : $t('profile.confirmChange') }}</button>
         </div>
       </form>
-    </div>  </div>
+    </div>
+
+    <!-- Modal ยืนยันการลบบัญชีถาวร -->
+    <div
+      v-if="showDeleteModal"
+      class="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 px-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-account-title"
+      @click.self="closeDeleteModal"
+    >
+      <form
+        @submit.prevent="deleteAccount"
+        :class="['w-full max-w-md rounded-2xl p-6 space-y-4 border', isDarkMode ? 'bg-[#1E293B] text-white border-slate-700' : 'bg-white text-[#1E293B] border-gray-200']"
+      >
+        <h3 id="delete-account-title" :class="['text-xl font-bold text-center', isDarkMode ? 'text-rose-400' : 'text-rose-600']">
+          {{ $t('profile.deleteTitle') }}
+        </h3>
+
+        <p
+          :class="[
+            'text-sm rounded-lg border p-3 leading-relaxed',
+            isDarkMode ? 'bg-rose-950/40 border-rose-500/40 text-rose-200' : 'bg-rose-50 border-rose-200 text-rose-700'
+          ]"
+        >
+          {{ $t('profile.deleteWarning') }}
+        </p>
+
+        <div>
+          <label for="delete-account-password" :class="['block text-sm font-semibold mb-1', isDarkMode ? 'text-slate-300' : 'text-[#1E293B]']">
+            {{ $t('profile.deletePasswordLabel') }}
+          </label>
+          <input
+            id="delete-account-password"
+            v-model="deletePassword"
+            type="password"
+            autocomplete="current-password"
+            :disabled="isDeleting"
+            :placeholder="$t('profile.deletePasswordLabel')"
+            :class="['w-full rounded-lg border px-4 py-2.5 outline-none focus:ring-2 focus:ring-rose-500', isDarkMode ? 'bg-[#0F172A] border-slate-700 text-white placeholder-slate-500' : 'bg-[#F8FAFC] border-gray-200 text-[#1E293B]']"
+          />
+        </div>
+
+        <p v-if="deleteError" class="text-sm text-rose-500">{{ deleteError }}</p>
+
+        <div class="grid grid-cols-2 gap-3 pt-2">
+          <button
+            type="button"
+            :disabled="isDeleting"
+            @click="closeDeleteModal"
+            :class="[
+              'rounded-lg border px-3 py-2.5 text-sm sm:text-base font-bold transition cursor-pointer disabled:opacity-60',
+              isDarkMode ? 'border-slate-600 bg-slate-800 text-white hover:bg-slate-700' : 'border-gray-300 bg-white text-[#1E293B] hover:bg-gray-50'
+            ]"
+          >
+            {{ $t('profile.cancel') }}
+          </button>
+          <button
+            type="submit"
+            :disabled="isDeleting"
+            class="rounded-lg bg-rose-600 px-3 py-2.5 text-sm sm:text-base font-bold text-white hover:bg-rose-700 transition cursor-pointer disabled:opacity-60"
+          >
+            {{ isDeleting ? $t('profile.deleting') : $t('profile.deleteConfirm') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 </template>
 
 <script setup>
 import { inject, ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
 import { showToast } from '../utils/notify'
 import axios from '../api/axios'
@@ -228,6 +314,7 @@ import birdAvatar from '../assets/avatars/bird.png'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+const router = useRouter()
 
 const isDarkMode = inject('isDarkMode')
 const authStore = useAuthStore()
@@ -339,6 +426,49 @@ const changePassword = async () => {
     isChangingPassword.value = false
   }
 }
+
+// ===== ลบบัญชีถาวร =====
+const showDeleteModal = ref(false)
+const isDeleting = ref(false)
+const deletePassword = ref('')
+const deleteError = ref('')
+
+const openDeleteModal = () => {
+  deletePassword.value = ''
+  deleteError.value = ''
+  showDeleteModal.value = true
+}
+
+const closeDeleteModal = () => {
+  if (isDeleting.value) return
+  deletePassword.value = ''
+  deleteError.value = ''
+  showDeleteModal.value = false
+}
+
+const deleteAccount = async () => {
+  if (isDeleting.value) return
+  deleteError.value = ''
+  if (!deletePassword.value || !deletePassword.value.trim()) {
+    deleteError.value = t('profile.deletePasswordLabel')
+    return
+  }
+
+  isDeleting.value = true
+  try {
+    await axios.delete('/api/profile', { data: { password: deletePassword.value } })
+    deletePassword.value = ''
+    showDeleteModal.value = false
+    authStore.logout()
+    await router.push('/')
+    showToast(t('profile.deleteSuccess'), 'success')
+  } catch (error) {
+    deleteError.value = error.response?.data?.error || t('profile.deleteFailed')
+  } finally {
+    isDeleting.value = false
+  }
+}
+
 onMounted(() => {
   const storedUser = JSON.parse(localStorage.getItem('user') || 'null')
   const sourceUser = storedUser || authStore.user || {}

@@ -64,7 +64,15 @@
     "passwordRequired": "กรุณากรอกข้อมูลให้ครบทุกช่อง",
     "passwordChanged": "เปลี่ยนรหัสผ่านเรียบร้อยแล้ว",
     "passwordChangeFailed": "ไม่สามารถเปลี่ยนรหัสผ่านได้",
-    "confirmChange": "ยืนยันการเปลี่ยนรหัสผ่าน"
+    "confirmChange": "ยืนยันการเปลี่ยนรหัสผ่าน",
+    "deleteAccount": "ลบบัญชี",
+    "deleteTitle": "ลบบัญชีถาวร",
+    "deleteWarning": "ผลประเมิน แชท กิจกรรม และบันทึกใจทั้งหมดจะถูกลบ และกู้คืนไม่ได้",
+    "deletePasswordLabel": "กรอกรหัสผ่านเพื่อยืนยัน",
+    "deleteConfirm": "ลบบัญชีถาวร",
+    "deleting": "กำลังลบ...",
+    "deleteSuccess": "ลบบัญชีเรียบร้อยแล้ว",
+    "deleteFailed": "ไม่สามารถลบบัญชีได้"
   },
   "homeExtra": {
     "heroImageAlt": "คุณหมอผู้เชี่ยวชาญด้านการดูแลสุขภาพจิต",
