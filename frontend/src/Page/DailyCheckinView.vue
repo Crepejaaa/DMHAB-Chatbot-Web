@@ -57,7 +57,7 @@
     <header class="bg-[#0D9488] text-white py-10 px-6 lg:px-12">
       <div class="container mx-auto max-w-5xl">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
+          <div class="min-w-0">
             <div>
               <div class="flex items-center gap-x-4 gap-y-1 mb-1 flex-wrap">
                 <span class="text-sm font-semibold text-white">
@@ -68,17 +68,17 @@
                   Database Synced
                 </span>
               </div>
-              <h1 class="text-3xl md:text-4xl font-bold text-white tracking-tight">
+              <h1 class="text-3xl md:text-4xl font-bold text-white tracking-tight break-words">
                 {{ $t('checkin.title') }}
               </h1>
-              <p class="text-sm text-white max-w-xl mt-1 leading-relaxed">
+              <p class="text-sm text-white max-w-xl mt-1 leading-relaxed break-words">
                 {{ $t('checkin.subtitle') }}
               </p>
             </div>
           </div>
 
           <!-- Quick Today Status Widget -->
-          <div class="border border-white/40 rounded-2xl p-4 flex items-center gap-4 text-xs shrink-0 self-start md:self-auto">
+          <div class="border border-white/40 rounded-2xl p-4 flex items-center gap-4 text-xs max-w-full min-w-0 md:shrink-0 self-start md:self-auto">
             <div class="shrink-0">
               <svg v-if="todayCheckin" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
@@ -87,7 +87,7 @@
                 <circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="12" />
               </svg>
             </div>
-            <div>
+            <div class="min-w-0 break-words">
               <p class="font-bold text-white text-sm">
                 {{ todayCheckin ? $t('checkin.checkedIn') : $t('checkin.notCheckedIn') }}
               </p>
