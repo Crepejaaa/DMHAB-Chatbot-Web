@@ -540,11 +540,8 @@
           </button>
 
           <!-- Bot Line SVG Avatar -->
-          <div class="h-9 w-9 sm:h-10 sm:w-10 bg-gradient-to-br from-teal-100 to-emerald-100 border border-teal-200 text-[#045F54] rounded-full flex items-center justify-center shrink-0 bot-avatar-circle">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m-6 7a6 6 0 0112 0v3a3 3 0 01-3 3H9a3 3 0 01-3-3v-3z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v2a2 2 0 002 2M20 12v2a2 2 0 01-2 2M9.5 12.5h.01M14.5 12.5h.01M10 15.5c.6.5 1.3.75 2 .75s1.4-.25 2-.75" />
-            </svg>
+          <div class="h-9 w-9 sm:h-10 sm:w-10 bg-gradient-to-br from-teal-100 to-emerald-100 border border-teal-200 text-[#045F54] rounded-full overflow-hidden flex items-center justify-center shrink-0 bot-avatar-circle">
+            <img src="/nong-muk-avatar.png" alt="" aria-hidden="true" class="h-full w-full rounded-full object-cover" />
           </div>
 
           <div class="min-w-0 flex-1 overflow-hidden">
@@ -997,12 +994,9 @@
             <!-- Bot Line SVG Avatar -->
             <div
               v-if="msg.sender === 'BOT'"
-              class="h-8 w-8 bg-teal-100 border border-teal-200 text-[#045F54] rounded-full flex items-center justify-center mr-2.5 shrink-0 self-end mb-1 bot-avatar-circle"
+              class="h-8 w-8 bg-teal-100 border border-teal-200 text-[#045F54] rounded-full overflow-hidden flex items-center justify-center mr-2.5 shrink-0 self-end mb-1 bot-avatar-circle"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m-6 7a6 6 0 0112 0v3a3 3 0 01-3 3H9a3 3 0 01-3-3v-3z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v2a2 2 0 002 2M20 12v2a2 2 0 01-2 2M9.5 12.5h.01M14.5 12.5h.01M10 15.5c.6.5 1.3.75 2 .75s1.4-.25 2-.75" />
-              </svg>
+              <img src="/nong-muk-avatar.png" alt="" aria-hidden="true" class="h-full w-full rounded-full object-cover" />
             </div>
 
             <!-- Message Bubble -->
@@ -1060,11 +1054,8 @@
 
           <!-- Typing Indicator -->
           <div v-if="isSending" class="flex justify-start max-w-4xl mx-auto">
-            <div class="h-8 w-8 bg-teal-100 border border-teal-200 text-[#045F54] rounded-full flex items-center justify-center mr-2.5 shrink-0 self-end mb-1 bot-avatar-circle">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m-6 7a6 6 0 0112 0v3a3 3 0 01-3 3H9a3 3 0 01-3-3v-3z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.5h.01M14.5 12.5h.01M10 15.5c.6.5 1.3.75 2 .75s1.4-.25 2-.75" />
-              </svg>
+            <div class="h-8 w-8 bg-teal-100 border border-teal-200 text-[#045F54] rounded-full overflow-hidden flex items-center justify-center mr-2.5 shrink-0 self-end mb-1 bot-avatar-circle">
+              <img src="/nong-muk-avatar.png" alt="" aria-hidden="true" class="h-full w-full rounded-full object-cover" />
             </div>
             <div class="bg-white border border-teal-100 rounded-2xl rounded-bl-none px-4 py-3 shadow-xs flex items-center gap-1.5 bot-bubble">
               <span class="w-2 h-2 rounded-full bg-[#0D9488] animate-bounce"></span>

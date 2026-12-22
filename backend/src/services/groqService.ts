@@ -1,7 +1,17 @@
 import Groq from "groq-sdk";
 import dotenv from "dotenv";
+import { getActivityByKey } from "../data/activities";
 
 dotenv.config();
+
+const deepBreathingActivity = getActivityByKey("deep_breathing");
+if (!deepBreathingActivity) {
+  throw new Error('Missing required activity "deep_breathing" in activities catalog');
+}
+
+export const BREATHING_RULE_TH = `การหายใจ: ถ้าจะชวนฝึกหายใจ ให้ใช้วิธีนี้เท่านั้น (ชุดการ์ดเทคนิคการคลายเครียดด้วยตัวเอง กรมสุขภาพจิต): ${deepBreathingActivity.howToTh} ห้ามแนะนำวิธีหายใจแบบอื่น ห้ามใช้ตัวเลขนับแบบอื่น เช่น 4-7-8 หรือ box breathing และห้ามกำหนดจำนวนรอบเอง`;
+
+export const BREATHING_RULE_EN = `Breathing: if you suggest a breathing exercise, use only this method (Department of Mental Health Thailand self-help stress relief cards): ${deepBreathingActivity.howToEn} Do not suggest any other breathing method or counts, such as 4-7-8 or box breathing, and do not set a number of rounds.`;
 
 export type ChatTopicKey =
   | "love"
@@ -226,6 +236,7 @@ export const SYSTEM_PROMPT = (
   topic?: string | null,
   locale: "th" | "en" = "th"
 ): string => {
+  const breathingRule = locale === "en" ? BREATHING_RULE_EN : BREATHING_RULE_TH;
   const basePrompt =
     locale === "en"
       ? BASE_SYSTEM_PROMPT.replace(
@@ -237,10 +248,10 @@ export const SYSTEM_PROMPT = (
         )
       : BASE_SYSTEM_PROMPT;
   if (!topic || !isValidTopic(topic)) {
-    return basePrompt;
+    return `${basePrompt}\n${breathingRule}\n`;
   }
   const config = CHAT_TOPICS[topic];
-  return `${basePrompt}\n${config.guardrailPrompt}\n`;
+  return `${basePrompt}\n${config.guardrailPrompt}\n${breathingRule}\n`;
 };
 
 const LEVEL_GUIDANCE_COMMON = `LEVEL GUIDANCE (ใช้กำหนดวิธีพูดเท่านั้น):
@@ -475,7 +486,7 @@ const buildFallbackSummary = (
         {
           title: "Slow down your breathing to release physical tension",
           description:
-            "Try inhaling gently for a count of 1 to 4, then exhaling slowly for a count of 1 to 6 for 3–5 cycles. This helps signal to your body and mind that it is safe to rest right now.",
+            "Try breathing in deeply so your belly rises for a count of 4, hold for 1–2 seconds, then breathe out slowly so your belly falls for a count of 6. This helps signal to your body and mind that it is safe to rest right now.",
         },
         {
           title: "Separate what you can handle today from what can wait until tomorrow",
@@ -500,7 +511,7 @@ const buildFallbackSummary = (
       {
         title: "พักหายใจช้า ๆ ให้ร่างกายคลายความตึงตัว",
         description:
-          "ลองสูดลมหายใจเข้าลึก ๆ นับ 1-4 และผ่อนออกช้า ๆ นับ 1-6 สัก 3-5 รอบ เพื่อส่งสัญญาณให้ร่างกายและสมองรู้ว่าตอนนี้ปลอดภัยที่จะพักแล้วค่ะ",
+          "ลองหายใจเข้าลึก ๆ ให้ท้องพองออก นับ 1–4 กลั้นไว้ 1–2 วินาที แล้วหายใจออกยาว ๆ ให้ท้องแฟบลง นับ 1–6 เพื่อส่งสัญญาณให้ร่างกายและสมองรู้ว่าตอนนี้ปลอดภัยที่จะพักแล้วค่ะ",
       },
       {
         title: "แยกเรื่องที่จัดการได้วันนี้ ออกจากเรื่องของวันพรุ่งนี้",
@@ -563,6 +574,7 @@ Provide exactly 3 actionable_steps tailored to the user's conversation.`
 }
 โดยให้มี actionable_steps จำนวน 3 ข้อ ที่สอดคล้องกับเรื่องราวที่ผู้ใช้เล่าจริง ๆ`;
 
+  const breathingRule = locale === "en" ? BREATHING_RULE_EN : BREATHING_RULE_TH;
   const summarySystemPrompt = `
 คุณคือ "น้องมุกห่วงใย" ผู้ช่วยรับฟังจาก PhuenJaiZone ทำหน้าที่สรุปบทสนทนาและให้คำแนะนำการดูแลใจเบื้องต้นหลังจบการสนทนาในหัวข้อ "${topicConfig.labelTh}" เมื่อพูดถึงตัวเอง ให้ใช้ "น้องมุก" เสมอ ห้ามใช้ "ฉัน" หรือ "ดิฉัน"
 
@@ -574,6 +586,8 @@ ${languageRule}
 ${topicConfig.guardrailPrompt}
 
 ${outputFormatBlock}
+
+${breathingRule}
 `;
 
   const answersSummary =
