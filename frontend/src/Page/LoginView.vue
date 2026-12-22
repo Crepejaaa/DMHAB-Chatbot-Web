@@ -133,7 +133,7 @@
           </ul>
         </div>
         <div>
-          <router-link to="/admin" class="font-bold mb-4 block hover:underline">{{ $t('common.footerHotline') }}</router-link>
+          <h4 class="font-bold mb-4">{{ $t('common.footerHotline') }}</h4>
           <p class="text-white text-sm">{{ $t('blog.footer.hotlineLine') }}</p>
         </div>
       </div>

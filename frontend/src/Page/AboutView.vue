@@ -205,7 +205,7 @@
           </ul>
         </div>
         <div>
-          <router-link to="/admin" class="font-bold mb-3 block hover:underline">{{ $t('common.footerHotline') }}</router-link>
+          <h4 class="font-bold mb-3">{{ $t('common.footerHotline') }}</h4>
           <p class="text-sm text-white">{{ $t('common.hotlineText') }}</p>
         </div>
       </div>
