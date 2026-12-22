@@ -49,6 +49,11 @@ import {
   NO_INVITE_RETRY_TH,
   shouldBlockProfessionalInvite,
 } from "../services/professionalInvite";
+import {
+  BREATHING_RETRY_EN,
+  BREATHING_RETRY_TH,
+  mentionsUnsourcedBreathing,
+} from "../services/breathingGuard";
 
 type AllowedChatAccess = Extract<ChatAccessResult, { allowed: true }>;
 
@@ -979,6 +984,7 @@ const generateGuardedChatResponse = async (params: {
       .filter(Boolean)
       .join("\n\n");
 
+    let resolvedProfessional = false;
     try {
       const retried = await generateChatResponse(
         aiMessages,
@@ -988,11 +994,12 @@ const generateGuardedChatResponse = async (params: {
       );
       if (!mentionsProfessional(retried.reply_message)) {
         aiResponse.reply_message = retried.reply_message;
-        return aiResponse;
+        resolvedProfessional = true;
+      } else {
+        console.warn(
+          `Level 3 professional invite persisted after retry in session ${sessionId}; using fallback reply.`
+        );
       }
-      console.warn(
-        `Level 3 professional invite persisted after retry in session ${sessionId}; using fallback reply.`
-      );
     } catch (retryErr) {
       console.warn(
         `Level 3 professional invite retry failed in session ${sessionId}; using fallback reply.`,
@@ -1000,8 +1007,49 @@ const generateGuardedChatResponse = async (params: {
       );
     }
 
-    aiResponse.reply_message =
-      locale === "en" ? NO_INVITE_FALLBACK_EN : NO_INVITE_FALLBACK_TH;
+    if (!resolvedProfessional) {
+      aiResponse.reply_message =
+        locale === "en" ? NO_INVITE_FALLBACK_EN : NO_INVITE_FALLBACK_TH;
+    }
+  }
+
+  if (!crisisDetected && mentionsUnsourcedBreathing(aiResponse.reply_message)) {
+    const breathingRetryInstruction =
+      locale === "en" ? BREATHING_RETRY_EN : BREATHING_RETRY_TH;
+    const breathingRetryExtraSystem = [effectiveExtraSystem, breathingRetryInstruction]
+      .filter(Boolean)
+      .join("\n\n");
+
+    let resolvedBreathing = false;
+    try {
+      const retried = await generateChatResponse(
+        aiMessages,
+        topic,
+        locale,
+        breathingRetryExtraSystem
+      );
+      if (
+        !mentionsUnsourcedBreathing(retried.reply_message) &&
+        (!blockInvite || !mentionsProfessional(retried.reply_message))
+      ) {
+        aiResponse.reply_message = retried.reply_message;
+        resolvedBreathing = true;
+      } else {
+        console.warn(
+          `Unsourced breathing method persisted after retry in session ${sessionId}; using fallback reply.`
+        );
+      }
+    } catch (retryErr) {
+      console.warn(
+        `Unsourced breathing retry failed in session ${sessionId}; using fallback reply.`,
+        retryErr
+      );
+    }
+
+    if (!resolvedBreathing) {
+      aiResponse.reply_message =
+        locale === "en" ? NO_INVITE_FALLBACK_EN : NO_INVITE_FALLBACK_TH;
+    }
   }
 
   return aiResponse;
