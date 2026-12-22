@@ -175,8 +175,8 @@
         <div>
           <h4 class="font-bold mb-4">Services</h4>
           <ul class="space-y-2 text-white text-sm">
-            <li><a href="#" class="hover:underline">Daily Check-in</a></li>
-            <li><a href="#" class="hover:underline">Personalized Feedback</a></li>
+            <li><router-link to="/daily-checkin" class="hover:underline">Daily Check-in</router-link></li>
+            <li><router-link to="/assessment" class="hover:underline">Personalized Feedback</router-link></li>
             <li><router-link to="/blog" class="hover:underline">Self-Care Resource Library</router-link></li>
           </ul>
         </div>

@@ -291,8 +291,8 @@
         <div>
           <h4 class="font-bold mb-4">{{ $t('common.footerServices') }}</h4>
           <ul class="space-y-2 text-white text-sm">
-            <li><a href="#" class="hover:underline">{{ $t('common.footerCheckin') }}</a></li>
-            <li><a href="#" class="hover:underline">{{ $t('common.footerService2') }}</a></li>
+            <li><router-link to="/daily-checkin" class="hover:underline">{{ $t('common.footerCheckin') }}</router-link></li>
+            <li><router-link to="/assessment" class="hover:underline">{{ $t('common.footerService2') }}</router-link></li>
             <li><router-link to="/blog" class="hover:underline">{{ $t('common.footerService3') }}</router-link></li>
           </ul>
         </div>
