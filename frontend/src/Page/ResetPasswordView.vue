@@ -182,9 +182,7 @@
         </div>
         <div>
           <h4 class="font-bold mb-4">Contact</h4>
-          <ul class="space-y-2 text-white text-sm">
-            <li class="flex items-center gap-2"><Mail :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> PhuenJaiZone@gmail.com</li>
-          </ul>
+          <router-link to="/contact" class="text-sm text-white hover:underline">{{ $t('common.footerContactLink') }}</router-link>
         </div>
         <div>
           <h4 class="font-bold mb-4">Hotline</h4>
@@ -199,7 +197,6 @@
 </template>
 
 <script setup>
-import { Mail } from '@lucide/vue'
 import { ref, computed, inject } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '../api/axios'
