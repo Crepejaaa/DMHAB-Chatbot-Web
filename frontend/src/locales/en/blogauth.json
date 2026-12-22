@@ -85,10 +85,11 @@
       "intro": "Terms and conditions for using the PhuenJaiZone system:",
       "privacyHeading": "1. Personal Data Protection (Privacy Policy):",
       "privacy1": "The system stores your data (nickname, email, avatar, assessment results) confidentially and securely using HTTPS/SSL encryption.",
-      "privacy2": "All data is used only to analyze and track your emotional state and is never disclosed to third parties.",
-      "privacy3": "You have the right to access, edit, or request deletion of your personal data at any time through account settings.",
+      "privacy2": "All data is used only to analyze and track your emotional state.",
+      "privacy3": "You can view and edit your account details, or delete your account and all its data, on the profile page.",
       "disclaimer": "Important notice: The PhuenJaiZone chatbot is only a tool for preliminary emotional assessment and screening. **It is not for diagnosing psychiatric conditions and never prescribes medication.**",
       "emergency": "2. If you are experiencing severe stress or have thoughts of harming yourself, please call the Mental Health Hotline 1323 or see a medical professional immediately.",
+      "groqNotice": "Note: Chat messages are sent to Groq, an external AI provider, for processing.",
       "close": "Close",
       "accept": "Accept"
     },

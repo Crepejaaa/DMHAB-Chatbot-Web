@@ -251,6 +251,9 @@
               <p class="text-sm text-[#1E293B]">
                 {{ $t('register.modal.emergency') }}
               </p>
+              <p class="text-sm text-[#64748B]">
+                {{ $t('register.modal.groqNotice') }}
+              </p>
             </div>
           </div>
 
