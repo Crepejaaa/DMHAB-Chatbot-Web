@@ -31,6 +31,10 @@ import {
   redeemHandoffCode,
 } from "../services/loginHandoffService";
 import { aggregateAssessmentStats } from "../services/adminStatsService";
+import {
+  evaluateAccountDeletion,
+  validateDeletePassword,
+} from "../services/accountDeletion";
 
 if (!process.env.JWT_SECRET) {
   throw new Error("Missing JWT_SECRET environment variable");
@@ -717,6 +721,59 @@ export const changePassword = async (req: AuthRequest, res: Response): Promise<v
   } catch (error) {
     console.error("Error changing password:", error);
     res.status(500).json({ error: "ไม่สามารถเปลี่ยนรหัสผ่านได้" });
+  }
+};
+
+// ลบบัญชีของตนเอง: ใช้ userId จาก token เท่านั้น และยืนยันรหัสผ่านก่อนลบ
+export const deleteOwnAccount = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = Number(req.user?.userId);
+    if (!Number.isInteger(userId) || userId <= 0) {
+      res.status(401).json({ error: "ไม่พบข้อมูลผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่" });
+      return;
+    }
+
+    const password = req.body?.password;
+    const passwordCheck = validateDeletePassword(password);
+    if (!passwordCheck.allowed) {
+      res.status(passwordCheck.status!).json({ error: passwordCheck.error });
+      return;
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, role: true, passwordHash: true },
+    });
+
+    const passwordMatches = user?.passwordHash
+      ? await bcrypt.compare(password as string, user.passwordHash)
+      : false;
+
+    const authoredArticleCount =
+      user && passwordMatches && user.role !== "ADMIN"
+        ? await prisma.article.count({ where: { createdById: userId } })
+        : 0;
+
+    const decision = evaluateAccountDeletion({
+      password,
+      user,
+      passwordMatches,
+      authoredArticleCount,
+    });
+
+    if (!decision.allowed) {
+      res.status(decision.status!).json({ error: decision.error });
+      return;
+    }
+
+    await prisma.user.delete({ where: { id: userId } });
+    res.status(200).json({ message: "ลบบัญชีและข้อมูลทั้งหมดแล้ว" });
+  } catch (error) {
+    console.error(
+      "Error deleting own account:",
+      error instanceof Error ? error.message : "Unknown error"
+    );
+    res.status(500).json({ error: "ไม่สามารถลบบัญชีได้" });
   }
 };
 

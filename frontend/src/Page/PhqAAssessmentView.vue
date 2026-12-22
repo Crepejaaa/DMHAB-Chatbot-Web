@@ -269,6 +269,7 @@
         </div>
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerContact') }}</h4>
+          <router-link to="/contact" class="text-sm text-white hover:underline">{{ $t('common.footerContactLink') }}</router-link>
         </div>
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerHotline') }}</h4>

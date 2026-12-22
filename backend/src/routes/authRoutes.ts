@@ -11,6 +11,7 @@ import {
   getLatestTestResult,
   updateProfile,
   changePassword,
+  deleteOwnAccount,
   forgotPassword,
   resetPassword,
   createAuthHandoff,
@@ -39,6 +40,7 @@ router.post("/auth/reset-password", authLimiter, resetPassword);
 router.post("/reset-password", authLimiter, resetPassword);
 router.put("/profile", verifyToken, updateProfile);
 router.patch("/profile", verifyToken, updateProfile);
+router.delete("/profile", verifyToken, authLimiter, deleteOwnAccount);
 router.put("/change-password", verifyToken, authLimiter, changePassword);
 router.get("/admin/users", verifyToken, verifyAdmin, getAllUsers);
 router.patch("/admin/users/:id/role", verifyToken, verifyAdmin, updateUserRole);
