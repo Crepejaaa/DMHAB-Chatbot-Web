@@ -170,7 +170,6 @@
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerContact') }}</h4>
           <ul class="space-y-2 text-sm text-white">
-            <li class="flex items-center gap-2"><Phone :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> +123 456 789</li>
           </ul>
         </div>
         <div>
@@ -214,7 +213,6 @@
 </template>
 
 <script setup>
-import { Phone } from '@lucide/vue'
 import { inject, ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '../stores/authStore'
 import { showToast } from '../utils/notify'

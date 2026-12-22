@@ -254,22 +254,14 @@
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerServices') }}</h4>
           <ul class="space-y-2 text-sm text-white">
-            <li><a href="#" class="hover:underline">{{ $t('common.footerService1') }}</a></li>
-            <li><a href="#" class="hover:underline">{{ $t('common.footerService2') }}</a></li>
+            <li><router-link to="/chat/topics" class="hover:underline">{{ $t('common.footerService1') }}</router-link></li>
+            <li><router-link to="/assessment" class="hover:underline">{{ $t('common.footerService2') }}</router-link></li>
             <li><router-link to="/blog" class="hover:underline">{{ $t('common.footerService3') }}</router-link></li>
           </ul>
         </div>
         <div>
           <router-link to="/contact" class="font-bold mb-3 block hover:underline">{{ $t('common.footerContact')
           }}</router-link>
-          <ul class="space-y-2 text-sm text-white">
-            <li class="flex items-center gap-2">
-              <Phone :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> 02-XXX-XXXX
-            </li>
-            <li class="flex items-center gap-2">
-              <Mail :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> PhuenJaiZone@Domain.com
-            </li>
-          </ul>
         </div>
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerHotline') }}</h4>
@@ -319,7 +311,7 @@
 </template>
 
 <script setup>
-import { Phone, Mail, Heart, Clock, ShieldCheck, ClipboardCheck, Lightbulb, Gamepad2 } from '@lucide/vue'
+import { Heart, Clock, ShieldCheck, ClipboardCheck, Lightbulb, Gamepad2 } from '@lucide/vue'
 import { dateLocale } from '../i18n'
 import { inject, onMounted, ref, computed } from 'vue'
 import { useRouter } from 'vue-router'

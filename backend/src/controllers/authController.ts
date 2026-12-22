@@ -30,6 +30,7 @@ import {
   HANDOFF_TTL_SEC,
   redeemHandoffCode,
 } from "../services/loginHandoffService";
+import { aggregateAssessmentStats } from "../services/adminStatsService";
 
 if (!process.env.JWT_SECRET) {
   throw new Error("Missing JWT_SECRET environment variable");
@@ -442,7 +443,7 @@ export const deleteUser = async (req: AuthRequest, res: Response): Promise<void>
   }
 };
 
-// ฟังก์ชันสำหรับดึงสถิติ 3 ด้านหลักจากฐานข้อมูล สำหรับ Admin Dashboard
+// ฟังก์ชันสำหรับดึงสถิติจากฐานข้อมูล สำหรับ Admin Dashboard (แยกตามประเภทแบบประเมิน DASS-21 / PHQ-A)
 export const getAdminStats = async (req: Request, res: Response): Promise<void> => {
   try {
     // 1. จำนวนผู้ใช้ทั้งหมด + จำแนกสิทธิ์
@@ -450,44 +451,20 @@ export const getAdminStats = async (req: Request, res: Response): Promise<void> 
     const userRoleCount = await prisma.user.count({ where: { role: 'USER' } });
     const adminRoleCount = await prisma.user.count({ where: { role: 'ADMIN' } });
 
-    // 2. การประเมินสำเร็จ + จำแนกระดับผลลัพธ์
-    const assessmentsCompleted = await prisma.testResult.count();
-    const normalCount = await prisma.testResult.count({ where: { totalScore: { lt: 7 } } });
-    const moderateCount = await prisma.testResult.count({ where: { totalScore: { gte: 7, lte: 18 } } });
-    const severeCount = await prisma.testResult.count({ where: { totalScore: { gt: 18 } } });
-
-    // 3. คะแนนประเมินเฉลี่ย + การกระจายตัวของคะแนน
-    const avgScoreAgg = await prisma.testResult.aggregate({
-      _avg: { totalScore: true }
+    // 2. ดึงผลแบบประเมินทั้งหมดแล้วจำแนกด้วย parseTestResultInterpretation
+    const testResults = await prisma.testResult.findMany({
+      select: { interpretation: true, totalScore: true },
     });
-    const avgScoreVal = avgScoreAgg._avg.totalScore ? Number(avgScoreAgg._avg.totalScore.toFixed(1)) : 0;
-
-    // ช่วงคะแนน
-    const range0to6 = await prisma.testResult.count({ where: { totalScore: { lte: 6 } } });
-    const range7to12 = await prisma.testResult.count({ where: { totalScore: { gte: 7, lte: 12 } } });
-    const range13to18 = await prisma.testResult.count({ where: { totalScore: { gte: 13, lte: 18 } } });
-    const range19to21 = await prisma.testResult.count({ where: { totalScore: { gte: 19 } } });
+    const assessmentStats = aggregateAssessmentStats(testResults);
 
     res.setHeader("Cache-Control", "no-store");
     res.status(200).json({
       totalUsers,
-      assessmentsCompleted,
-      avgScore: avgScoreVal,
       userRoles: {
         users: userRoleCount,
         admins: adminRoleCount
       },
-      assessmentLevels: {
-        normal: normalCount,
-        moderate: moderateCount,
-        severe: severeCount
-      },
-      scoreDistribution: [
-        { label: '0-6 คะแนน (ปกติ)', count: range0to6, description: 'สุขภาพจิตปกติ' },
-        { label: '7-12 คะแนน (เครียดเล็กน้อย)', count: range7to12, description: 'เริ่มมีความเครียด' },
-        { label: '13-18 คะแนน (เสี่ยงปานกลาง)', count: range13to18, description: 'ควรติดตามอาการ' },
-        { label: '19-27 คะแนน (เสี่ยงรุนแรง)', count: range19to21, description: 'ควรปรึกษาแพทย์' }
-      ]
+      ...assessmentStats
     });
   } catch (error) {
     console.error("Error fetching admin stats:", error);
