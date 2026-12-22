@@ -19,7 +19,7 @@
           <div class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center shrink-0">
             <img src="/phuenjaizone-logo.jpg" alt="PhuenJaiZone Logo" class="w-full h-full object-contain rounded-full" />
           </div>
-          <span class="text-xl font-bold tracking-wide">{{ $t('common.brand') }}</span>
+          <span class="hidden min-[430px]:inline text-xl font-bold tracking-wide">{{ $t('common.brand') }}</span>
         </router-link>
       </div>
 
