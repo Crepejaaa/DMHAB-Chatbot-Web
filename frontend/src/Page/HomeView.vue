@@ -262,11 +262,6 @@
         <div>
           <router-link to="/contact" class="font-bold mb-3 block hover:underline">{{ $t('common.footerContact')
           }}</router-link>
-          <ul class="space-y-2 text-sm text-white">
-            <li class="flex items-center gap-2">
-              <Phone :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" /> 02-XXX-XXXX
-            </li>
-          </ul>
         </div>
         <div>
           <h4 class="font-bold mb-3">{{ $t('common.footerHotline') }}</h4>
@@ -316,7 +311,7 @@
 </template>
 
 <script setup>
-import { Phone, Heart, Clock, ShieldCheck, ClipboardCheck, Lightbulb, Gamepad2 } from '@lucide/vue'
+import { Heart, Clock, ShieldCheck, ClipboardCheck, Lightbulb, Gamepad2 } from '@lucide/vue'
 import { dateLocale } from '../i18n'
 import { inject, onMounted, ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
