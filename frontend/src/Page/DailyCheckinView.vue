@@ -701,9 +701,9 @@
         </div>
 
         <!-- Bar Chart Container -->
-        <div class="flex items-end gap-2 md:gap-3 h-44 pt-4 pb-2 px-2 border-b" :class="isDarkMode ? 'border-slate-700/60' : 'border-gray-200'">
-          <div v-for="(day, i) in chartData" :key="i" class="flex-1 flex flex-col items-center gap-1.5 group h-full justify-end">
-            <span class="text-xs font-bold text-[#0D9488] opacity-0 group-hover:opacity-100 transition-opacity">
+        <div class="flex items-end h-44 pt-4 pb-2 px-2 border-b" :class="[selectedDays === 7 ? 'gap-2 md:gap-3' : selectedDays === 14 ? 'gap-1 md:gap-2' : 'gap-0.5 md:gap-1', isDarkMode ? 'border-slate-700/60' : 'border-gray-200']">
+          <div v-for="(day, i) in chartData" :key="i" class="flex-1 min-w-0 flex flex-col items-center gap-1.5 group h-full justify-end">
+            <span class="text-xs whitespace-nowrap font-bold text-[#0D9488] opacity-0 group-hover:opacity-100 transition-opacity">
               {{ day.score > 0 ? day.score + '/5' : '—' }}
             </span>
             <div
@@ -712,9 +712,9 @@
                 height: day.score > 0 ? (day.score / 5 * 100) + '%' : '6px',
                 background: day.score > 0 ? moodBarColor(day.score) : (isDarkMode ? '#334155' : '#E2E8F0')
               }"
-              :title="day.label + (day.score > 0 ? ': ' + day.score + '/5' : ': ' + $t('checkin.noData'))"
+              :title="day.fullLabel + (day.score > 0 ? ': ' + day.score + '/5' : ': ' + $t('checkin.noData'))"
             ></div>
-            <span :class="['text-xs font-semibold mt-1 truncate shrink-0 max-w-full text-center', day.isToday ? 'text-[#0D9488] font-bold' : (isDarkMode ? 'text-slate-400' : 'text-[#64748B]')]">
+            <span :class="['text-xs font-semibold mt-1 whitespace-nowrap shrink-0 text-center', day.minorLabel ? 'invisible sm:visible' : '', day.isToday ? 'text-[#0D9488] font-bold' : (isDarkMode ? 'text-slate-400' : 'text-[#64748B]')]">
               {{ day.label }}
             </span>
           </div>
@@ -1933,7 +1933,9 @@ const chartData = computed(() => {
     const isToday = i === 0
 
     result.push({
-      label: isToday ? t('checkin.today') : shortDay,
+      label: days === 7 ? (isToday ? t('checkin.today') : shortDay) : String(d.getDate()),
+      fullLabel: d.toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' }),
+      minorLabel: days === 30 && i % 5 !== 0,
       score: entry ? Number(entry.score) : 0,
       isToday,
       dateString: ymd,
