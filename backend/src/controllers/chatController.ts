@@ -39,6 +39,16 @@ import {
   CRISIS_HOTLINE_NOTICE,
   localizeChatMessagesWithCrisisRules,
 } from "../services/crisisTexts";
+import {
+  mentionsProfessional,
+  NO_INVITE_FALLBACK_EN,
+  NO_INVITE_FALLBACK_TH,
+  NO_INVITE_INSTRUCTION_EN,
+  NO_INVITE_INSTRUCTION_TH,
+  NO_INVITE_RETRY_EN,
+  NO_INVITE_RETRY_TH,
+  shouldBlockProfessionalInvite,
+} from "../services/professionalInvite";
 
 type AllowedChatAccess = Extract<ChatAccessResult, { allowed: true }>;
 
@@ -908,6 +918,95 @@ const appendCrisisHotlineNotice = (replyText: string, locale: "th" | "en"): stri
   return `${sanitized}\n\n${hotlineLine}`;
 };
 
+const generateGuardedChatResponse = async (params: {
+  sessionId: number;
+  chatLevel: 1 | 2 | 3;
+  crisisDetected: boolean;
+  userMessage: string;
+  aiMessages: { role: "system" | "user" | "assistant"; content: string }[];
+  topic?: string | null;
+  locale: "th" | "en";
+  baseExtraSystem?: string;
+}): Promise<AIResponse> => {
+  const {
+    sessionId,
+    chatLevel,
+    crisisDetected,
+    userMessage,
+    aiMessages,
+    topic,
+    locale,
+    baseExtraSystem,
+  } = params;
+
+  let blockInvite = false;
+  if (chatLevel === 3 && !crisisDetected) {
+    const [allBotMessages, userTurnCount] = await Promise.all([
+      prisma.chatMessage.findMany({
+        where: { sessionId, sender: "BOT" },
+        select: { message: true },
+      }),
+      prisma.chatMessage.count({
+        where: { sessionId, sender: "USER" },
+      }),
+    ]);
+
+    blockInvite = shouldBlockProfessionalInvite({
+      level: chatLevel,
+      userTurnCount,
+      botMessages: allBotMessages.map((m: { message: string }) => m.message),
+      userMessage,
+    });
+  }
+
+  const noInviteInstruction =
+    locale === "en" ? NO_INVITE_INSTRUCTION_EN : NO_INVITE_INSTRUCTION_TH;
+  const effectiveExtraSystem = blockInvite
+    ? [baseExtraSystem, noInviteInstruction].filter(Boolean).join("\n\n")
+    : baseExtraSystem;
+
+  const aiResponse = await generateChatResponse(
+    aiMessages,
+    topic,
+    locale,
+    effectiveExtraSystem
+  );
+
+  if (blockInvite && mentionsProfessional(aiResponse.reply_message)) {
+    const retryInstruction =
+      locale === "en" ? NO_INVITE_RETRY_EN : NO_INVITE_RETRY_TH;
+    const retryExtraSystem = [effectiveExtraSystem, retryInstruction]
+      .filter(Boolean)
+      .join("\n\n");
+
+    try {
+      const retried = await generateChatResponse(
+        aiMessages,
+        topic,
+        locale,
+        retryExtraSystem
+      );
+      if (!mentionsProfessional(retried.reply_message)) {
+        aiResponse.reply_message = retried.reply_message;
+        return aiResponse;
+      }
+      console.warn(
+        `Level 3 professional invite persisted after retry in session ${sessionId}; using fallback reply.`
+      );
+    } catch (retryErr) {
+      console.warn(
+        `Level 3 professional invite retry failed in session ${sessionId}; using fallback reply.`,
+        retryErr
+      );
+    }
+
+    aiResponse.reply_message =
+      locale === "en" ? NO_INVITE_FALLBACK_EN : NO_INVITE_FALLBACK_TH;
+  }
+
+  return aiResponse;
+};
+
 // 6.2 POST /api/chat — ส่งข้อความสนทนา (รองรับทั้ง OPENING, OFFER, FREE_CHAT และเซสชันแบบเดิม)
 export const sendMessage = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
@@ -1032,12 +1131,16 @@ export const sendMessage = async (req: AuthRequest, res: Response): Promise<void
 
       let aiResponse: AIResponse;
       try {
-        aiResponse = await generateChatResponse(
+        aiResponse = await generateGuardedChatResponse({
+          sessionId: session.id,
+          chatLevel: access.chatLevel,
+          crisisDetected,
+          userMessage: trimmedMessage,
           aiMessages,
-          session.topic,
+          topic: session.topic,
           locale,
-          levelGuidance
-        );
+          baseExtraSystem: levelGuidance,
+        });
       } catch (groqErr) {
         if (crisisDetected) {
           aiResponse = buildCrisisFallbackAIResponse(locale);
@@ -1111,12 +1214,16 @@ export const sendMessage = async (req: AuthRequest, res: Response): Promise<void
 
     let aiResponse: AIResponse;
     try {
-      aiResponse = await generateChatResponse(
+      aiResponse = await generateGuardedChatResponse({
+        sessionId: session.id,
+        chatLevel: access.chatLevel,
+        crisisDetected,
+        userMessage: trimmedMessage,
         aiMessages,
-        session.topic,
+        topic: session.topic,
         locale,
-        combinedExtraSystem
-      );
+        baseExtraSystem: combinedExtraSystem,
+      });
     } catch (groqErr) {
       if (crisisDetected) {
         aiResponse = buildCrisisFallbackAIResponse(locale);

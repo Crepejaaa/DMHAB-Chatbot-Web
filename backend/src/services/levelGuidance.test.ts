@@ -76,3 +76,15 @@ test("R3: crisis signal detection remains active and independent of level 1/2/3"
     );
   }
 });
+
+test("R21: detects 5 new sourced crisis keywords and excludes วิธีตายตัว", () => {
+  assert.equal(hasCrisisSignal("บางทีค้นหาวิธีตายในเน็ต"), true);
+  assert.equal(hasCrisisSignal("บางทีคิดว่าตายไปจะดีกว่า"), true);
+  assert.equal(hasCrisisSignal("รู้สึกว่าตายไปเสียจะดีกว่า"), true);
+  assert.equal(hasCrisisSignal("เคยคิดอยากทำให้ตัวเองตาย"), true);
+  assert.equal(hasCrisisSignal("อยากทำให้ตัวเองบาดเจ็บ"), true);
+
+  assert.equal(hasCrisisSignal("เรื่องนี้ไม่มีวิธีตายตัวหรอก"), false);
+  assert.equal(hasCrisisSignal("ไม่มีวิธีตายตัว แต่บางทีก็อยากตาย"), true);
+  assert.equal(hasCrisisSignal("อยากตาย"), true);
+});
