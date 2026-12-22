@@ -703,17 +703,22 @@
         <!-- Bar Chart Container -->
         <div class="flex items-end h-44 pt-4 pb-2 px-2 border-b" :class="[selectedDays === 7 ? 'gap-2 md:gap-3' : selectedDays === 14 ? 'gap-1 md:gap-2' : 'gap-0.5 md:gap-1', isDarkMode ? 'border-slate-700/60' : 'border-gray-200']">
           <div v-for="(day, i) in chartData" :key="i" class="flex-1 min-w-0 flex flex-col items-center gap-1.5 group h-full justify-end">
-            <span class="text-xs whitespace-nowrap font-bold text-[#0D9488] opacity-0 group-hover:opacity-100 transition-opacity">
-              {{ day.score > 0 ? day.score + '/5' : '—' }}
-            </span>
-            <div
-              class="w-full max-w-[36px] rounded-t-lg relative cursor-pointer"
-              :style="{
-                height: day.score > 0 ? (day.score / 5 * 100) + '%' : '6px',
-                background: day.score > 0 ? moodBarColor(day.score) : (isDarkMode ? '#334155' : '#E2E8F0')
-              }"
-              :title="day.fullLabel + (day.score > 0 ? ': ' + day.score + '/5' : ': ' + $t('checkin.noData'))"
-            ></div>
+            <div class="relative flex-1 min-h-0 w-full flex items-end justify-center">
+              <span
+                class="absolute left-1/2 -translate-x-1/2 mb-0.5 text-xs whitespace-nowrap font-bold text-[#0D9488] opacity-0 group-hover:opacity-100 transition-opacity"
+                :style="{ bottom: day.score > 0 ? (day.score / 5 * 100) + '%' : '6px' }"
+              >
+                {{ day.score > 0 ? day.score + '/5' : '—' }}
+              </span>
+              <div
+                class="w-full max-w-[36px] rounded-t-lg cursor-pointer"
+                :style="{
+                  height: day.score > 0 ? (day.score / 5 * 100) + '%' : '6px',
+                  background: day.score > 0 ? moodBarColor(day.score) : (isDarkMode ? '#334155' : '#E2E8F0')
+                }"
+                :title="day.fullLabel + (day.score > 0 ? ': ' + day.score + '/5' : ': ' + $t('checkin.noData'))"
+              ></div>
+            </div>
             <span :class="['text-xs font-semibold mt-1 whitespace-nowrap shrink-0 text-center', day.minorLabel ? 'invisible sm:visible' : '', day.isToday ? 'text-[#0D9488] font-bold' : (isDarkMode ? 'text-slate-400' : 'text-[#64748B]')]">
               {{ day.label }}
             </span>
