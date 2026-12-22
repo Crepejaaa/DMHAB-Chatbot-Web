@@ -333,6 +333,15 @@ const CRISIS_PATTERNS = [
   "ผูกคอ",
   "กระโดดตึก",
   "กินยาเกินขนาด",
+  // คำเสี่ยงเพิ่มเติม (R6):
+  // S1: Benjachairat P. (2565) วิทยานิพนธ์ จุฬาฯ หัวข้อ 3.2 หน้า 37 (วิธีตาย)
+  // S2: แบบประเมินการฆ่าตัวตาย 8 คำถาม (8Q) กรมสุขภาพจิต (ตายไปจะดีกว่า, ทำให้ตัวเองบาดเจ็บ)
+  // S3: PHQ-A ฉบับภาษาไทย (Panyawong et al., 2020) ข้อ 9 และคำถามเพิ่มเติม 2 ข้อ (ตายไปเสียจะดีกว่า, ทำให้ตัวเองตาย)
+  "วิธีตาย",
+  "ตายไปจะดีกว่า",
+  "ตายไปเสียจะดีกว่า",
+  "ทำให้ตัวเองตาย",
+  "ทำให้ตัวเองบาดเจ็บ",
   "suicide",
   "kill myself",
   "hurt myself",
@@ -343,9 +352,14 @@ const CRISIS_PATTERNS = [
   "overdose",
 ];
 
+const CRISIS_EXCLUSIONS = ["วิธีตายตัว"];
+
 export const hasCrisisSignal = (text: string): boolean => {
   if (!text) return false;
-  const normalized = text.trim().toLowerCase();
+  let normalized = text.trim().toLowerCase();
+  for (const exclusion of CRISIS_EXCLUSIONS) {
+    normalized = normalized.split(exclusion.toLowerCase()).join(" ");
+  }
   return CRISIS_PATTERNS.some((keyword) => normalized.includes(keyword.toLowerCase()));
 };
 
