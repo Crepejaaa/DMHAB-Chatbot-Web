@@ -99,7 +99,12 @@
 
             <div
               v-if="phqaSuicideRisk"
-              class="mt-5 p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium max-w-xl mx-auto leading-relaxed"
+              :class="[
+                'mt-5 p-4 rounded-lg border text-sm font-medium max-w-xl mx-auto leading-relaxed',
+                isDarkMode
+                  ? 'bg-rose-950/45 border-rose-700 text-rose-100'
+                  : 'bg-rose-50 border-rose-200 text-rose-800'
+              ]"
             >
               {{ $t('assessmentResult.phqaSuicideAlert') }}
             </div>
@@ -321,25 +326,35 @@ const hasAnyDassSevere = computed(() => {
   )
 })
 
-const SEVERITY_STYLES = [
-  { card: 'border-green-200 bg-green-50', text: 'text-green-700' },
-  { card: 'border-lime-200 bg-lime-50', text: 'text-lime-700' },
-  { card: 'border-yellow-200 bg-yellow-50', text: 'text-yellow-700' },
-  { card: 'border-orange-200 bg-orange-50', text: 'text-orange-700' },
-  { card: 'border-rose-300 bg-rose-50', text: 'text-rose-700' },
-]
+const SEVERITY_STYLES = {
+  light: [
+    { card: 'border-green-200 bg-green-50', text: 'text-green-700' },
+    { card: 'border-lime-200 bg-lime-50', text: 'text-lime-700' },
+    { card: 'border-yellow-200 bg-yellow-50', text: 'text-yellow-700' },
+    { card: 'border-orange-200 bg-orange-50', text: 'text-orange-700' },
+    { card: 'border-rose-300 bg-rose-50', text: 'text-rose-700' },
+  ],
+  dark: [
+    { card: 'border-green-700/80 bg-green-950/50', text: 'text-green-300' },
+    { card: 'border-lime-700/80 bg-lime-950/50', text: 'text-lime-300' },
+    { card: 'border-yellow-700/80 bg-yellow-950/50', text: 'text-yellow-300' },
+    { card: 'border-orange-700/80 bg-orange-950/50', text: 'text-orange-300' },
+    { card: 'border-rose-700/80 bg-rose-950/55', text: 'text-rose-300' },
+  ],
+}
 
 // DASS-21: แสดงผลแยกรายด้าน ไม่รวมเป็นคะแนนรวม
 const dimensionCards = computed(() => {
   const dims = assessmentResult.value.dimensions || {}
+  const styles = isDarkMode.value ? SEVERITY_STYLES.dark : SEVERITY_STYLES.light
   return ['depression', 'anxiety', 'stress'].map((key) => {
     const severity = Math.min(Math.max(Number(dims[key]?.severity) || 0, 0), 4)
     return {
       key,
       label: t(`assessmentResult.dim.${key}`),
       levelLabel: t(`assessmentResult.severity.${severity}`),
-      cardClass: SEVERITY_STYLES[severity].card,
-      textClass: SEVERITY_STYLES[severity].text,
+      cardClass: styles[severity].card,
+      textClass: styles[severity].text,
     }
   })
 })
@@ -348,7 +363,10 @@ const dimensionCards = computed(() => {
 const phqaSeverity = computed(() =>
   Math.min(Math.max(Number(assessmentResult.value.phqa?.severity) || 0, 0), 4)
 )
-const phqaStyle = computed(() => SEVERITY_STYLES[phqaSeverity.value])
+const phqaStyle = computed(() => {
+  const styles = isDarkMode.value ? SEVERITY_STYLES.dark : SEVERITY_STYLES.light
+  return styles[phqaSeverity.value]
+})
 const phqaSuicideRisk = computed(() => Boolean(assessmentResult.value.phqa?.suicideRisk))
 
 const isSevere = computed(() => assessmentResult.value.level === 'SEVERE')
